@@ -33,7 +33,7 @@ const AWARDS=[
  ['fix1','🔧','Kerékcserélő','Egy defekt megjavítva',s=>s.fixes>=1],['fast','💨','Száguldó család','130 km/h-val az autópályán',s=>s.vmax>=130],
  ['album10','🖼️','Képeslapgyűjtő','10 képeslap az albumban',(s,p)=>Object.keys(p.album).length>=10],['album22','📚','Teljes album','Mind a 22 képeslap',(s,p)=>Object.keys(p.album).length>=22],
  ['hour','⏱️','Egy óra az úton','Egy óra játék',s=>s.playS>=3600],
- ['tmPast','🦖','Dínók között','Időutazás a krétakorba',s=>s.tmPast>=1],['tmFut','🛸','A jövő utasa','Időutazás 2126-ba',s=>s.tmFut>=1],['amber','🟠','Borostyánvadász','10 borostyán a krétakorból',s=>s.amber>=10]];
+ ['tmPast','🦖','Dínók között','Időutazás a krétakorba',s=>s.tmPast>=1],['tmFut','🛸','A jövő utasa','Időutazás 2126-ba',s=>s.tmFut>=1],['amber','🟠','Borostyánvadász','10 borostyán a krétakorból',s=>s.amber>=10],['tmAll','⌛','Időutazó család','Mind a 8 idősík egy úton, haza 2026-ba',s=>s.tmAll>=1]];
 function checkAwards(){let got=0;for(const a of AWARDS)if(!PROF.awards[a[0]]&&a[4](PROF.stats,PROF)){PROF.awards[a[0]]=Date.now();got++;
   setTimeout(()=>{flash('🏅 Új kitüntetés: '+a[2]+'!','#ffd84a',260);try{SFX.win();}catch(e){}},got*1600);elog('info','Kitüntetés: '+a[2]);}
  if(got)saveProf();}

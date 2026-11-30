@@ -7,10 +7,20 @@
    ========================================================= */
 const TM={era:'now',view:'now',armed:true,hold:0,fx:null,legDist:null,hide:false,trails:[],ents:[],rex:null,ban:0,flags:{},arc:null,hc:null,sky:null,panelR:null,svc:false};
 const TM_PXK=PXKM/DIST_X,ERA_PX=2*TM_PXK,TM_V=88,TM_HOLD=300;/* 2 km; 88 km/h; 5 mp (60 kép/mp) */
-const TM_NEXT={now:'past',past:'future',future:'now'};
-const TM_YR={now:2026,past:-66000000,future:2126};
-const TM_TGT={now:'2026',past:'KRÉTAKOR',future:'2126'};
-const TM_NAME={now:'2026, a jelen',past:'Krétakor',future:'2126, a jövő'};
+/* idősíkok sorrendben; mindegyikben 3 "időüzemanyagot" kell gyűjteni a továbbutazáshoz (a rajzok és feladatok: eras.js) */
+const ERA={
+ past:{y:-66e6,nm:'Krétakor',tgt:'KRÉTAKOR',sub:'66 MILLIÓ ÉVVEL EZELŐTT',hud:'KRÉTAKOR, I. E. 66 MILLIÓ',col:'#ffb35a',it:'borostyán',amp:0.95,task:'Gyűjts 3 borostyánt, és vigyázz a T-rexre!',say:[['Apa! Dínók!!!','anna'],['Nagyon hosszú a nyakuk!','petra']]},
+ stone:{y:-10000,nm:'Kőkorszak',tgt:'KŐKORSZAK',sub:'AZ ŐSEMBEREK KORA, 12 000 ÉVE',hud:'KŐKORSZAK, I. E. 10 000',col:'#bfe0ff',it:'tűzkő',amp:0.8,task:'Gyűjts 3 tűzkövet, és várd meg, amíg átkel a mamutcsorda!',say:[['Ott egy mamut!','petra'],['Az ősemberek tüzet raknak!','anna']]},
+ west:{y:1888,nm:'Vadnyugat, 1888',tgt:'1888',sub:'KAKTUSZOK, SZALON, GŐZMOZDONY',hud:'VADNYUGAT, 1888',col:'#ffc46a',it:'aranyrög',amp:0.6,task:'Gyűjts 3 aranyrögöt, és kerüld ki a guruló ördögszekereket!',say:[['Mint egy westernfilmben!','anya'],['Nézd, gőzmozdony!','anna']]},
+ ww2:{y:1944,nm:'1944',tgt:'1944',sub:'HÁBORÚS IDŐK, ELSÖTÉTÍTÉS',hud:'1944, ELSÖTÉTÍTÉS',col:'#a9b8e0',it:'benzinkanna',amp:0.45,task:'Gyűjts 3 benzinkannát! Elsötétítés: kapcsold le a lámpát (L), ha jön a fénycsóva!',say:[['Miért van ilyen sötét?','petra'],['Kapcsold le a lámpát, elsötétítés van!','anya']]},
+ s70:{y:1975,nm:'A 70-es évek',tgt:'1975',sub:'DISZKÓ ÉS OLAJVÁLSÁG',hud:'1975, OLAJVÁLSÁG',col:'#ffb070',it:'benzinjegy',amp:0.15,task:'Olajválság! Gyűjts 3 benzinjegyet, és előzd meg a lassú veterán autókat!',say:[['Milyen fura régi autók!','anna'],['Ez a nagymama fiatalkora!','anya']]},
+ s90:{y:1995,nm:'Filmváros, 1995',tgt:'1995',sub:'A 90-ES ÉVEK FILMSZTÁRJAI',hud:'FILMVÁROS, 1995',col:'#ffe066',it:'filmtekercs',amp:0.1,task:'Gyűjts 3 filmtekercset! Kaszkadőrjelenet: a forgatáson 60-80 km/h-val hajts át!',say:[['Filmforgatás! Szerepelhetünk?','anna'],['Ott a vörös szőnyeg!','petra']]},
+ future:{y:2126,nm:'2126, a jövő',tgt:'2126',sub:'100 ÉVVEL KÉSŐBB',hud:'2126, A JÖVŐ',col:'#c9a2ff',it:'energiacella',amp:0,task:'Gyűjts 3 energiacellát! A nano-szerviz kapuja ingyen javít.',say:[['Repülnek az autók!','petra'],['Ez 2126? Itt mindenki lebeg!','anya']]},
+ nano:{y:2500,nm:'Nanokor, 2500',tgt:'2500',sub:'MINDENT NANOROBOTOK ÉPÍTENEK',hud:'NANOKOR, 2500',col:'#7ff0e0',it:'nanomag',amp:0,task:'Gyűjts 3 nanomagot, és kerüld el a nanorobot-felhőket! Utána haza.',say:[['Minden csillog!','petra'],['Ez a felhő robotokból van!','anna']]}};
+const CHAIN=['past','stone','west','ww2','s70','s90','future','nano'],TM_NEED=3,HOVV={future:1,nano:1};
+const TM_YR={now:2026},TM_TGT={now:'2026'},TM_NAME={now:'2026, a jelen'};for(const k in ERA){TM_YR[k]=ERA[k].y;TM_TGT[k]=ERA[k].tgt;TM_NAME[k]=ERA[k].nm;}
+function tmAt(){return clamp(tmProf().at|0,0,CHAIN.length-1);}
+function nextOf(e){if(e==='now')return CHAIN[tmAt()];const i=CHAIN.indexOf(e);return i>=0&&i+1<CHAIN.length?CHAIN[i+1]:'now';}
 const DESIGNS=[
  {k:'family',nm:'Családi egyterű',d:'az eredeti, a választott színnel'},
  {k:'kronos',nm:'Kronosz időgép',d:'88 km/h-n 5 mp: időutazás',tm:true,pal:['#f3f5f6','#cfd5d9','#acb3b8','#878e94','#5b6167']},
@@ -28,12 +38,12 @@ function tmNextDesign(){if(TM.era!=='now'||TM.fx){tmSay('Dizájnt csak 2026-ban 
  tmSay('Autó dizájn: '+d.nm+(d.tm?' - gyorsíts 88 km/h-ra, és tartsd 5 mp-ig!':'')+(lock?' ('+lock+' még zárva: időutazással nyílik)':''),'#9fe8ff',300);}
 function tmToggle(){if(!tmCan()&&TM.era==='now'){tmSay('Időutazáshoz válts Kronosz időgép dizájnra (Apa garázsa vagy Szünet menü)!','#ffb347');return;}
  TM.armed=!TM.armed;TM.hold=0;SFX.click();tmSay(TM.armed?'Időgép élesítve: 88 km/h, 5 másodperc!':'Időgép kikapcsolva','#9fe8ff',160);}
-function tmReset(){TM.era='now';TM.view='now';TM.fx=null;TM.legDist=null;TM.hide=false;TM.hold=0;TM.trails=[];TM.ents=[];TM.rex=null;TM.flags={};}
+function tmReset(){TM.fuel=0;TM.era='now';TM.view='now';TM.fx=null;TM.legDist=null;TM.hide=false;TM.hold=0;TM.trails=[];TM.ents=[];TM.rex=null;TM.flags={};}
 function tmFlush(){TM.hc=null;TM.sky=null;}
 function yearStr(v){v=Math.round(v);if(v<0)return 'I. E. '+(v<=-1e6?fmt(-v/1e6,0)+' MILLIÓ':fmt(-v));return String(v);}
 
 /* ---------------- vezérlés: töltés, indulás, átmenet ---------------- */
-function tmReady(){return TM.era==='now'||P.dist>=TM_PXK;}/* korszakban 1 km után töltődik fel újra */
+function tmReady(){return TM.era==='now'||(TM.fuel|0)>=TM_NEED;}/* korszakban 3 időüzemanyag kell */
 function tmOkNow(){const T=G.trip;return P.sub==='drive'&&P.boarding<0&&!P.arriving&&!P.rev&&!P.flat&&!T.lostW&&!P.engineOff&&!P.chase&&!(P.ev&&P.ev.type==='help'&&P.ev.hs);}
 function tmCharge(){if(K.kronoP){K.kronoP=false;tmToggle();}
  if(TAPD&&TM.panelR&&inRect(TAPD,TM.panelR)){TAPD=null;tmToggle();}
@@ -44,7 +54,7 @@ function tmCharge(){if(K.kronoP){K.kronoP=false;tmToggle();}
   if(TM.hold===1){SFX.click();if(!TM.flags.h1){TM.flags.h1=1;say(TM.era==='now'?'Apa, mit csinál az autó?!':'Gyerünk, gyerünk!','anna');}}
   if(TM.hold%15===0)tone(260+k*900,0.14,'sawtooth',0.022+k*0.02);
   if(k>0.45&&G.t%3===0)for(const wx of WHEELS)parts.push({type:'dot',x:P.dist+wx-8,y:P.y-1,vx:rnd(-3,-1),vy:rnd(-2,-0.4),life:16,max:16,col:pick(['#bff4ff','#7fd8ff','#ffffff']),world:true});
-  if(TM.hold>=TM_HOLD)tmStart(TM_NEXT[TM.era]);}
+  if(TM.hold>=TM_HOLD)tmStart(nextOf(TM.era));}
  else if(TM.hold>0){TM.hold=Math.max(0,TM.hold-4);}}
 function tmStart(to){TM.hold=0;TM.fx={t:0,to:to,from:TM.era,white:0,tun:false};P.cruise=P.cruise||0;P.auto=null;
  TM.trails=[{x0:P.dist+WHEELS[0]-4,x1:P.dist+WHEELS[0]-4,dy:0,live:true},{x0:P.dist+WHEELS[0]-1,x1:P.dist+WHEELS[0]-1,dy:-6,live:true}];
@@ -61,7 +71,7 @@ function tmFxUpd(){const f=TM.fx;f.t++;
  else if(f.t===45){TM.hide=true;for(const tr of TM.trails)tr.live=false;f.white=1;G.shake=12;vib([90,40,160]);engine(0,0);
   noise(0.9,0.55,0,900);tone(70,0.9,'sine',0.35,0,-40);tone(1800,0.25,'square',0.05,0,-1500);
   const cx=P.dist+56,cy=P.y-26;for(let k=0;k<34;k++){const a=k/34*TAU;parts.push({type:'dot',x:cx,y:cy,vx:Math.cos(a)*rnd(1.5,4.5),vy:Math.sin(a)*rnd(1,3.2)-1,life:30,max:30,col:pick(['#ffffff','#bff4ff','#7fd8ff']),world:true});}}
- else if(f.t<120){engine(0,0);if(f.t===80)say(f.to==='past'?'Hova tűnt az autó?!':f.to==='future'?'Megint eltűntünk!':'Hazafelé!','anya');}
+ else if(f.t<120){engine(0,0);if(f.t===80)say(f.to==='now'?'Hazafelé!':f.from==='now'?'Hova tűnt az autó?!':'Megint eltűntünk!','anya');}
  else if(f.t===120){f.tun=true;noise(1.6,0.25,0,700);tone(120,1.4,'sawtooth',0.05,0,900);}
  else if(f.t<205){engine(0,0);}
  else if(f.t===205){tmEnter(f.to);f.tun=false;TM.hide=false;f.white=1;G.shake=9;vib([60,30,60]);noise(0.5,0.45,0,2600);tone(1200,0.3,'square',0.04,0,-900);
@@ -69,26 +79,27 @@ function tmFxUpd(){const f=TM.fx;f.t++;
  else{tmMove();tmSusp(0,0);const ra=Math.abs(P.kmh);engine(850+Math.min(1,ra/186)*4600,0.3);
   if(f.t%5===0&&f.t<250)parts.push({type:'puff',x:P.dist+rnd(10,100),y:P.y-rnd(10,40),vx:-0.4,vy:-0.3,life:50,max:50,col:'rgba(230,245,255,0.55)',world:true});
   if(f.t>=270){TM.fx=null;tmArrived(f.to);}}}
-function tmEnter(to){const from=TM.era;
- if(from==='now')TM.legDist=P.dist;
+function tmEnter(to){const from=TM.era,done=from==='nano'&&(TM.fuel|0)>=TM_NEED,pr=tmProf();
+ if(from==='now')TM.legDist=P.dist;TM.justDone=done;TM.fuel=0;TM.dyn=null;TM.herd=null;TM.stunt=null;
  ents=[];parts=[];P.ev=null;P.chase=null;P.auto=null;P.skids=[];P.skid=null;P.looseW=null;G.chips=[];TM.trails=[];TM.rex=null;TM.flags={};TM.svc=false;
- if(to==='now'){P.dist=TM.legDist;TM.legDist=null;TM.era=TM.view='now';TM.ents=[];nextSpawn=P.dist+W+150;TM.armed=false;}
- else{P.dist=0;TM.era=TM.view=to;tmBuildEra(to);const pr=tmProf();const first=!pr[to];pr[to]=pr[to]||Date.now();stat(to==='past'?'tmPast':'tmFut');
+ if(to==='now'){P.dist=TM.legDist;TM.legDist=null;TM.era=TM.view='now';TM.ents=[];nextSpawn=P.dist+W+150;TM.armed=false;if(done){pr.at=0;stat('tmAll');try{saveProf();checkAwards();}catch(e){}}}
+ else{P.dist=0;TM.era=TM.view=to;tmBuildEra(to);const first=!pr[to];pr[to]=pr[to]||Date.now();pr.at=CHAIN.indexOf(to);if(to==='past')stat('tmPast');if(to==='future')stat('tmFut');
   if(first){const d=DESIGNS.find(x=>x.need===to);if(d)setTimeout(()=>tmSay('Új autó dizájn nyílt: '+d.nm+'! (Szünet menü vagy Apa garázsa)','#ffd84a',320),5200);}
   try{saveProf();checkAwards();}catch(e){}}
  P._pd=P.dist;TM.ban=260;}
-function tmArrived(to){if(to==='past'){say('Apa! Dínók!!!','anna');setTimeout(()=>{if(TM.era==='past')say('Nagyon hosszú a nyakuk!','petra');},3500);}
- else if(to==='future'){say('Repülnek az autók!','petra');setTimeout(()=>{if(TM.era==='future')say('Ez 2126? Itt mindenki lebeg!','anya');},3500);}
+function tmArrived(to){const E=ERA[to];if(E){say(E.say[0][0],E.say[0][1]);flash(E.task,'#9fe8ff',360);setTimeout(()=>{if(TM.era===to)say(E.say[1][0],E.say[1][1]);},4200);}
+ else if(TM.justDone){TM.justDone=false;say('Végigutaztuk az egész történelmet!','anya');flash('Minden idősíkot bejártatok! Az időgép pihen: koppints a KRONO panelre (vagy J) az újabb úthoz.','#ffd84a',400);}
  else{say('Itthon vagyunk, 2026-ban. Ezt senki nem hiszi el!','anya');flash('Vissza 2026-ban! Az időgép pihen: koppints a KRONO panelre (vagy J) az újabb úthoz.','#9fe8ff',360);}}
 
 /* ---------------- korszak közbeni vezetés (a szakasz helyzete közben áll) ---------------- */
-function tmSusp(gas,brake){const hov=TM.view==='future'||curDsg().k==='hover',amp=hov?0:TM.view==='past'?0.95:0.12;
+function tmSusp(gas,brake){const hov=HOVV[TM.view]||curDsg().k==='hover',amp=hov?0:ERA[TM.view]?ERA[TM.view].amp:0.12;
  const h=x=>amp?vnoise(x/14)*amp*1.4+vnoise(x/5)*amp*0.5:0,xF=P.dist+WHEELS[1],xR=P.dist+WHEELS[0],k=0.13,c=0.3;
  const tF=-h(xF)+brake*0.9-gas*0.4,tR=-h(xR)-brake*0.4+gas*0.6;P.wF=-h(xF);P.wR=-h(xR);P.vF+=k*(tF-P.yF)-c*P.vF;P.yF+=P.vF;P.vR+=k*(tR-P.yR)-c*P.vR;P.yR+=P.vR;}
 function tmEraUpd(){const T=G.trip,t=G.t;P.auto=null;P.rev=false;
  if(K.cruiseP)K.cruiseTap=true;if(K.cruiseSet!==undefined&&K.cruiseSet!==null){setCruise(K.cruiseSet);K.cruiseSet=null;}
  if(K.cruiseTap){K.cruiseTap=false;if(P.cruise)setCruise(0);else if(P.kmh<25)flash('A tempomat 30 km/h felett kapcsolható be.','#9fd8ff',120);else setCruise(clamp(Math.round(P.kmh/5)*5,30,130));}
  if(K.hazP){P.haz=!P.haz;SFX.click();}if(K.hbP){P.hb=false;}if(K.radioP)radioNext();
+ if(K.lightP){const n=(lightStage(P)+1)%5;P.lightMode=[0,1,2,3,2][n];P.fogF=P.fogR=n===4;SFX.click();flash(['Világítás kikapcsolva','Helyzetjelző','Tompított fényszóró','Reflektor (távolsági)','Tompított + ködlámpák'][n],'#9fd8ff',90);}
  const brake=K.brake||K.pump;let gas=K.gas&&!P.engineOff,a=0,hold=false;
  if(brake&&P.cruise){P.cruise=0;flash('Tempomat kikapcsolva (fék)','#9fd8ff',80);}
  if(P.cruise&&!gas&&!brake){if(P.kmh<P.cruise-0.4)gas=true;else if(P.kmh<P.cruise+0.4){P.kmh=lerp(P.kmh,P.cruise,0.05);hold=true;}else P.kmh-=Math.min(0.25,(P.kmh-P.cruise)*0.12);}
@@ -102,28 +113,37 @@ function tmEraUpd(){const T=G.trip,t=G.t;P.auto=null;P.rev=false;
  {const bo=(t%40)<20,bl=P.blink>0||P.haz;if(bl&&bo!==P.lastBo)blinkTick(bo);P.lastBo=bo;}if(P.blink>0)P.blink--;if(P.inv>0)P.inv--;
  tmSusp(P.gasF,brake?1:0);
  {const gears=[0,20,38,60,90,125,186],av=P.kmh;let gi=1;while(gi<gears.length-1&&av>gears[gi])gi++;const rpm=P.engineOff?0:850+(av-gears[gi-1])/(gears[gi]-gears[gi-1])*4600;
-  engine(TM.view==='future'?rpm*0.6+600:rpm,clamp(P.gasF,0,1));P.rpm=rpm;P.gear=av<1?'N':gi;}
- if(t%8===0&&P.kmh>1&&TM.view==='past')parts.push({type:'puff',x:P.dist+rnd(10,100),y:P.y-1,vx:-0.5,vy:-0.25,life:36,max:36,col:'rgba(190,150,100,0.4)',world:true});
- if(t%3===0&&TM.view==='future'&&P.kmh>1)for(const wx of WHEELS)parts.push({type:'dot',x:P.dist+wx-4,y:P.y-3,vx:rnd(-2.4,-1),vy:rnd(-0.2,0.4),life:10,max:10,col:pick(['#7fe8ff','#c9a2ff']),world:true});
- if(TM.view==='past')tmPastLogic(t);else tmFutLogic(t);
- if(!TM.flags.rdy&&tmReady()){TM.flags.rdy=1;tone(660,0.12,'sine',0.06);tone(990,0.18,'sine',0.06,0.13);flash(TM.era==='past'?'Az időgép feltöltve! 88 km/h 5 mp-ig: irány 2126!':'Az időgép feltöltve! 88 km/h 5 mp-ig: haza 2026-ba!','#9fe8ff',260);}
+  engine(HOVV[TM.view]?rpm*0.6+600:rpm,clamp(P.gasF,0,1));P.rpm=rpm;P.gear=av<1?'N':gi;}
+ if(t%8===0&&P.kmh>1&&ERA[TM.view].amp>0.5)parts.push({type:'puff',x:P.dist+rnd(10,100),y:P.y-1,vx:-0.5,vy:-0.25,life:36,max:36,col:TM.view==='west'?'rgba(225,195,140,0.45)':'rgba(190,150,100,0.4)',world:true});
+ if(t%3===0&&HOVV[TM.view]&&P.kmh>1)for(const wx of WHEELS)parts.push({type:'dot',x:P.dist+wx-4,y:P.y-3,vx:rnd(-2.4,-1),vy:rnd(-0.2,0.4),life:10,max:10,col:pick(['#7fe8ff','#c9a2ff']),world:true});
+ tmItems();if(typeof ERA_LOGIC!=='undefined'&&ERA_LOGIC[TM.view])ERA_LOGIC[TM.view](t);tmEnd();
  tmCharge();
  for(const p of parts){p.x+=p.vx;p.y+=p.vy;if(p.type!=='puff'&&p.type!=='text')p.vy+=0.15;p.life--;}parts=parts.filter(p=>p.life>0);
  if(P.bub){P.bub.t--;if(P.bub.t<=0)P.bub=null;}if(G.msg&&G.msg.t<99999)G.msg.t--;if(G.msg&&G.msg.t<=0)G.msg=null;if(TM.ban>0)TM.ban--;}
 function tmPre(){if(TM.fx){tmFxUpd();return true;}if(TM.era!=='now'){tmEraUpd();return true;}if(P.sub==='drive')tmCharge();else TM.hold=0;return false;}
 
 /* ---------------- a korszakok tartalma ---------------- */
-function tmBuildEra(to){TM.ents=[];
- if(to==='past'){for(let k=0;k<9;k++){const x=(0.25+k*0.16)*TM_PXK+rnd(-200,200),ln=(hsh(k*13+G.t)*3)|0;TM.ents.push({k:'amber',x:x,lane:ln,y:LANE[ln]+0.02,w:12});}}
- else{TM.gateX=0.4*TM_PXK;TM.portX=ERA_PX;}}
-function tmPastLogic(t){const T=G.trip,fr=P.dist+112;
- for(const e of TM.ents)if(e.k==='amber'&&!e.got&&P.lane===e.lane&&Math.abs(P.y-LANE[e.lane])<6&&e.x<fr-4&&e.x+e.w>P.dist+8){e.got=true;book(8000,'income','Borostyán a krétakorból');stat('amber');SFX.cash();
-  for(let k=0;k<10;k++)parts.push({type:'dot',x:e.x+6,y:e.y-6,vx:rnd(-1.5,1.5),vy:rnd(-3,-1),life:24,max:24,col:pick(['#ffb02e','#ffd84a','#fff1b0']),world:true});
-  if(!TM.flags.am){TM.flags.am=1;flash('Borostyán! 8 000 Ft-ot ér otthon. Gyűjtsd a sávokban!','#ffd84a',220);say('Benne van egy szúnyog!','anna');}}
- TM.ents=TM.ents.filter(e=>e.k!=='amber'||!e.got);
+function tmBuildEra(to){TM.ents=[];TM.portX=ERA_PX;TM.gateX=0.4*TM_PXK;TM.dynCD=120;
+ const n=to==='past'?9:to==='ww2'||to==='nano'?9:7;for(let k=0;k<n;k++){const x=(0.15+k*(1.55/n))*TM_PXK+rnd(-150,150),ln=(hsh(k*13+G.t)*3)|0;TM.ents.push({k:'item',x:x,lane:ln,y:LANE[ln]+0.02,w:12});}
+ if(typeof ERA_SETUP!=='undefined'&&ERA_SETUP[to])ERA_SETUP[to]();}
+/* időüzemanyag felvétele a sávban */
+function tmItems(){const fr=P.dist+112,E=ERA[TM.view];
+ for(const e of TM.ents)if(e.k==='item'&&!e.got&&P.lane===e.lane&&Math.abs(P.y-LANE[e.lane])<6&&e.x<fr-4&&e.x+e.w>P.dist+8){e.got=true;TM.fuel=(TM.fuel|0)+1;SFX.cash();
+  for(let k=0;k<10;k++)parts.push({type:'dot',x:e.x+6,y:e.y-6,vx:rnd(-1.5,1.5),vy:rnd(-3,-1),life:24,max:24,col:pick(['#ffffff','#ffd84a',E.col]),world:true});
+  if(TM.view==='past'){book(8000,'income','Borostyán a krétakorból');stat('amber');if(!TM.flags.am){TM.flags.am=1;say('Benne van egy szúnyog!','anna');}}
+  if(TM.fuel===TM_NEED){tone(660,0.12,'sine',0.06);tone(990,0.18,'sine',0.06,0.13);flash('Megvan az időüzemanyag! 88 km/h 5 mp-ig: irány '+TM_NAME[nextOf(TM.era)]+'!','#7cff9c',300);}
+  else if(TM.fuel<TM_NEED)flash(E.it.charAt(0).toUpperCase()+E.it.slice(1)+': '+TM.fuel+'/'+TM_NEED+(TM.view==='past'?' (+8 000 Ft)':''),'#ffd84a',160);}
+ TM.ents=TM.ents.filter(e=>e.k!=='item'||!e.got);}
+/* az idősík végén: ha megvan az üzemanyag, továbbvisz, különben haza */
+function tmEnd(){if(TM.fx)return;const fr=P.dist+112;if(fr<(TM.view==='past'?ERA_PX-60:TM.portX+20))return;
+ if(tmReady()){flash('Az időkapu továbbvisz: '+TM_NAME[nextOf(TM.era)]+'!','#9fe8ff',260);tmStart(nextOf(TM.era));}
+ else{flash((TM.view==='past'?'Lávafolyam! ':'')+'Kevés az időüzemanyag ('+(TM.fuel|0)+'/'+TM_NEED+'): a Kronomodul hazaránt 2026-ba. Legközelebb innen folytatod!','#ff8a5a',340);tmStart('now');}}
+function tmBump(d,msg,z){const T=G.trip;G.shake=Math.max(G.shake,9);vib([80,40,80]);SFX.hit();
+ if(!PROF.easy){T.hp=Math.max(20,hpOf(T)-d);const dz=dzOf(T);dz[z||'f']=Math.min(1,dz[z||'f']+d/34);}crashFX(z||'f',d);P.scare=1;flash(msg+' ('+hpOf(T)+'%)','#ff8a5a',220);}
+function tmPastLogic(t){const T=G.trip;
  // T-rex üldözés 0,8 km-től
  if(!TM.rex&&!TM.flags.rex&&P.dist>0.8*TM_PXK){TM.flags.rex=1;TM.rex={k:'rex',x:P.dist-300,lane:P.lane,y:LANE[P.lane],kmh:40,stun:0,ph:0,bite:0};TM.ents.push(TM.rex);roar();G.shake=6;
-  flash('Egy T-rex üldöz minket! Gyorsíts 88 km/h-ra és tartsd 5 mp-ig: irány 2126!','#ff8a5a',360);say('Apa, gázt!!!','anya');P.scare=1;}
+  flash('Egy T-rex üldöz minket! Gyorsíts, és gyűjtsd a borostyánt!','#ff8a5a',360);say('Apa, gázt!!!','anya');P.scare=1;}
  const r=TM.rex;if(r){if(r.stun>0){r.stun--;r.kmh=lerp(r.kmh,25,0.06);}else r.kmh=lerp(r.kmh,82,0.02);r.x+=r.kmh*KPX;r.ph+=r.kmh*0.0045;if(r.bite>0)r.bite--;
   if(r.lane!==P.lane&&t%45===0)r.lane=P.lane;r.y=lerp(r.y,LANE[r.lane]+0.03,0.06);
   const gap=P.dist-r.x;
@@ -133,17 +153,16 @@ function tmPastLogic(t){const T=G.trip,fr=P.dist+112;
    crashFX('r',8);flash('A T-rex beleharapott a csomagtartóba! ('+hpOf(T)+'%) Gyorsabban!','#ff6b6b',240);say(pick(['Jajj, a bőröndöm!','Apaaa!']),pick(['anna','petra']));}
   if(gap>900){TM.ents=TM.ents.filter(e=>e!==r);TM.rex=null;flash('Leráztuk a T-rexet!','#7cff7c',200);say('Hű, ez meleg helyzet volt.','apa');}
   if(t%240===0&&gap<500)roar();}
- if(!TM.fx&&fr>ERA_PX-60){flash('Lávafolyam! A Kronomodul vészhelyzetben hazaránt 2026-ba.','#ff8a5a',300);tmStart('now');}}
+}
 function tmFutLogic(t){const T=G.trip,fr=P.dist+112;
  if(!TM.svc&&P.dist+60>TM.gateX){TM.svc=true;const fixd=hpOf(T)<100||T.lostW||T.fuel<CAR.tank-1||(T.dirt||0)>0.05;T.hp=100;T.dz={f:0,s:0,r:0};T.airbag=0;T.lostW=null;P.flat=null;T.spare=true;T.dirt=0;T.fuel=CAR.tank;P.engineOff=false;P.sparkle=120;
   tone(880,0.12,'sine',0.06);tone(1320,0.16,'sine',0.06,0.12);tone(1760,0.22,'sine',0.06,0.26);stat('nano');
   flash(fixd?'Nano-szerviz 2126: teli tank, hibátlan, csillogó autó - ingyen!':'Nano-szerviz 2126: minden rendben, teli tank!','#7fe8ff',300);say('Ez gyorsabb volt, mint egy autómosó!','anya');}
- if(!TM.flags.hint&&P.dist>0.7*TM_PXK){TM.flags.hint=1;flash('Haza 2026-ba: 88 km/h 5 mp-ig, vagy hajts át az időkapun!','#c9a2ff',300);}
- if(!TM.fx&&fr>TM.portX+20){tmStart('now');}}
+}
 function roar(){tone(120,0.7,'sawtooth',0.12,0,-60);tone(170,0.6,'square',0.05,0.05,-90);noise(0.7,0.25,0,500);}
 
 /* ---------------- autó: dizájn, lebegés, effektek ---------------- */
-function tmHover(){return !TM.hide&&(TM.view==='future'||curDsg().k==='hover'&&P.sub==='drive'&&!P.flat&&!(G.trip&&G.trip.lostW));}
+function tmHover(){return !TM.hide&&(!!HOVV[TM.view]||curDsg().k==='hover'&&P.sub==='drive'&&!P.flat&&!(G.trip&&G.trip.lostW));}
 function tmCarO(o,still){const d=curDsg();let rs=null;
  if(d.pal){const sv=[CP.hl,CP.l,CP.m,CP.d,CP.dd];[CP.hl,CP.l,CP.m,CP.d,CP.dd]=d.pal;rs=()=>{[CP.hl,CP.l,CP.m,CP.d,CP.dd]=sv;};}
  if(d.k!=='family')o.deco=(g,t)=>tmDeco(g,t,d.k);
@@ -204,6 +223,7 @@ function tmCarFX(g,t,by,gy,o){const lv=tmLevel(),fx=TM.fx&&TM.fx.t<45;
 function tmSky(g,v){const k=v+'|'+SC;if(!TM.sky||TM.sky.k!==k){const [c,x]=TM.sky&&TM.sky.c.width===Math.round(W*SC)?[TM.sky.c,TM.sky.x]:mk(W,ROADT,SC);x.setTransform(SC,0,0,SC,0,0);x.clearRect(0,0,W,ROADT);
   if(v==='past'){x.fillStyle=lg(x,0,0,0,ROADT,[[0,'#d9684e'],[0.45,'#f3a565'],[1,'#ffe2a4']]);x.fillRect(0,0,W,ROADT);x.fillStyle=rg(x,360,74,6,70,[[0,'rgba(255,250,215,0.95)'],[0.3,'rgba(255,236,170,0.5)'],[1,'rgba(255,220,150,0)']]);x.fillRect(290,4,140,140);disc(x,'#fff6d6',360,74,15);
    for(let i=0;i<7;i++){const cx=hsh(i*7)*W,cy=20+hsh(i*3)*60;ell(x,'rgba(255,214,170,0.45)',cx,cy,30+hsh(i)*30,4+hsh(i*5)*3);}}
+  else if(v!=='future'&&typeof ERA_SKY!=='undefined'&&ERA_SKY[v])ERA_SKY[v](x);
   else{x.fillStyle=lg(x,0,0,0,ROADT,[[0,'#0b0630'],[0.4,'#34196a'],[0.75,'#b4477f'],[1,'#ffab73']]);x.fillRect(0,0,W,ROADT);
    for(let i=0;i<70;i++){const a=0.3+hsh(i*9)*0.7;R(x,'rgba(255,255,255,'+(a*(1-hsh(i*5)*0.5)).toFixed(2)+')',hsh(i*3)*W,hsh(i*7)*ROADT*0.55,hsh(i)>0.85?1.4:0.8,hsh(i)>0.85?1.4:0.8);}
    disc(x,'#f1d9ff',96,52,22);disc(x,'rgba(170,120,210,0.35)',90,48,22);x.strokeStyle='rgba(255,220,255,0.6)';x.lineWidth=1.4;x.beginPath();x.ellipse(96,52,40,7,-0.25,0,TAU);x.stroke();
@@ -296,22 +316,22 @@ function futBG(g,t){const d=P.dist;tmSky(g,'future');
   R(x,'#2a2350',0,ROADB,W+2,H-ROADB);R(x,'rgba(127,232,255,0.4)',0,ROADB+1,W+2,0.8);});
  // nano-szerviz kapu (hátsó oszlop és gerenda)
  const gx=TM.gateX-d+PX;if(gx>-80&&gx<W+40){frr(g,'#3a3f6a',gx-3,ROADT-84,6,86,2);poly(g,'#4a4f8a',[[gx-3,ROADT-88],[gx+3,ROADT-88],[gx+18,ROADB-84],[gx+12,ROADB-84]]);holo(g,gx-30,ROADT-104,'NANO-SZERVIZ','#7fe8ff');}
- const px=TM.portX-d+PX;if(px>-120&&px<W+120){g.fillStyle=rg(g,px+8,ROADT+10,4,70,[[0,'rgba(220,250,255,0.9)'],[0.5,'rgba(120,200,255,0.45)'],[1,'rgba(120,200,255,0)']]);g.fillRect(px-62,ROADT-60,140,140);holo(g,px-26,ROADT-110,'IDŐKAPU 2026','#c9a2ff');}}
+}
 function futFG(g,t){const d=P.dist;
  const gx=TM.gateX-d+PX;if(gx>-80&&gx<W+40){frr(g,'#3a3f6a',gx+12,ROADB-84,6,90,2);glow(g,gx+15,ROADB-84,8,'rgba(120,240,255,0.8)');
   if(Math.abs(gx-PX-56)<70){g.fillStyle='rgba(120,240,255,0.18)';g.beginPath();g.moveTo(gx-2,ROADT-84);g.lineTo(gx+16,ROADB-84);g.lineTo(gx+16,ROADB+4);g.lineTo(gx-2,ROADT);g.closePath();g.fill();}}
- const px=TM.portX-d+PX;if(px>-120&&px<W+120){g.save();g.translate(px+8,ROADT+4);g.rotate(0.22);g.strokeStyle='rgba(200,170,255,0.9)';g.lineWidth=4;g.beginPath();g.ellipse(0,0,16,74,0,0,TAU);g.stroke();
-  g.strokeStyle='rgba(255,255,255,0.8)';g.lineWidth=1.2;g.beginPath();g.ellipse(0,0,16,74,0,t*0.1,t*0.1+2);g.stroke();g.restore();}
+
  for(let k=0;k<2;k++){const sp=2.2+k*0.9,u=((t*sp+k*400)%(W+300)),x=u-150,yy=ROADT-26-k*30+Math.sin(t*0.05+k)*3;fcar(g,x,yy,1,k?'#ff5a8a':'#e9eef5',1.6);}}
 function tmDrawEnt(g,e,t){const sx=e.x-P.dist+PX;if(sx<-140||sx>W+40)return;
- if(e.k==='amber')amber(g,sx,e.y,t);else if(e.k==='rex')trex(g,sx,e.y,e.ph,e.bite);}
+ if(e.k==='item'){if(typeof itemDraw==='function')itemDraw(g,sx,e.y,t,TM.view);else amber(g,sx,e.y,t);}else if(e.k==='rex')trex(g,sx,e.y,e.ph,e.bite);else if(typeof ERA_ENT!=='undefined'&&ERA_ENT[e.k])ERA_ENT[e.k](g,e,sx,t);}
 function tmDraw(g){const t=G.t,v=TM.view;lights=[];
  if(TM.fx&&TM.fx.tun){tmTunnel(g,TM.fx,t);tmTop(g);return;}
  let ox=0,oy=0;if(G.shake>0){ox=rnd(-1.5,1.5);oy=rnd(-1.5,1.5);}g.save();g.translate(ox,oy);
- if(v==='past')pastBG(g,t);else futBG(g,t);
+ if(v==='past')pastBG(g,t);else if(v==='future')futBG(g,t);else if(typeof ERA_BG!=='undefined'&&ERA_BG[v])ERA_BG[v](g,t);
+ if(v!=='past'&&typeof portalBack==='function')portalBack(g,t);
  const list=TM.ents.map(e=>({y:e.y,e:e}));list.push({y:P.y+0.01,e:null});list.sort((a,b)=>a.y-b.y);
  for(const it of list){if(!it.e)drawPlayer(g,t);else tmDrawEnt(g,it.e,t);}
- drawParts(g,true);if(v==='future')futFG(g,t);
+ drawParts(g,true);if(v==='future')futFG(g,t);if(v!=='past'&&typeof portalFront==='function')portalFront(g,t);if(v==='ww2')darkness(g,{time:'x',weather:'storm'});
  {const r=TM.rex;if(r&&r.x-P.dist+PX<12){const gap=Math.max(0,(P.dist-r.x)/TM_PXK*1000),y=r.y-40,bl=(t>>3)&1;frr(g,'rgba(120,20,10,0.85)',2,y-9,58,18,5);poly(g,bl?'#ff6b4a':'#ffb347',[[4,y],[11,y-6],[11,y+6]]);text(g,'T-REX',14,y-7,'#ffd84a',1,'left',null);text(g,Math.round(gap)+' M',14,y+1,'#ffffff',1,'left',null);}}drawBubble(g);g.restore();drawParts(g,false);tmHUD(g);tmTop(g);}
 /* időalagút: évszámláló */
 function tmTunnel(g,f,t){const u=clamp((f.t-120)/85,0,1),cx=W/2,cy=H/2-6;R(g,'#03030c',0,0,W,H);
@@ -319,18 +339,18 @@ function tmTunnel(g,f,t){const u=clamp((f.t-120)/85,0,1),cx=W/2,cy=H/2-6;R(g,'#0
  for(let k=0;k<7;k++){const r=((t*5+k*44)%300);g.strokeStyle='rgba(150,210,255,'+(0.5*(1-r/300)).toFixed(2)+')';g.lineWidth=1+r/90;g.beginPath();g.ellipse(cx,cy,r*1.6,r*0.8,0,0,TAU);g.stroke();}
  g.strokeStyle='rgba(220,240,255,0.55)';g.lineWidth=1;g.beginPath();for(let k=0;k<40;k++){const a=hsh(k*7)*TAU,r0=20+((t*7+hsh(k*3)*300)%260),r1=r0+20+hsh(k)*30;g.moveTo(cx+Math.cos(a)*r0*1.6,cy+Math.sin(a)*r0*0.8);g.lineTo(cx+Math.cos(a)*r1*1.6,cy+Math.sin(a)*r1*0.8);}g.stroke();
  g.save();g.translate(cx-56,cy-24+Math.sin(t*0.2)*1.5);g.scale(1,1);const o={t:t,ang:P.ang,hide:P.hide,pos:true,lightsOn:true};const rs=tmCarO(o,true);try{drawCarSide(g,0,0,0,o,null);}finally{if(rs)rs();}g.restore();
- const e=u<0.5?2*u*u:1-Math.pow(-2*u+2,2)/2,y0=TM_YR[f.from],y1=TM_YR[f.to];let yv=y0+(y1-y0)*e;if(f.to==='past'||f.from==='past'){const s0=Math.sign(y0)*Math.log10(Math.abs(y0)+1),s1=Math.sign(y1)*Math.log10(Math.abs(y1)+1),s=s0+(s1-s0)*e;yv=Math.sign(s)*(Math.pow(10,Math.abs(s))-1);}
+ const e=u<0.5?2*u*u:1-Math.pow(-2*u+2,2)/2,y0=TM_YR[f.from],y1=TM_YR[f.to];let yv=y0+(y1-y0)*e;if(y0<0||y1<0){const s0=Math.sign(y0)*Math.log10(Math.abs(y0)+1),s1=Math.sign(y1)*Math.log10(Math.abs(y1)+1),s=s0+(s1-s0)*e;yv=Math.sign(s)*(Math.pow(10,Math.abs(s))-1);}
  text(g,'IDŐUTAZÁS',cx,30,'#9fe8ff',1.4,'center');text(g,yearStr(u>=1?y1:yv),cx,H-62,'#ffffff',2.6,'center');text(g,'CÉL: '+TM_NAME[f.to],cx,H-32,'#ffd84a',1.2,'center');}
 /* képernyő teteje: KRONO panel, felirat, villanás */
 function tmTop(g){const t=G.t,f=TM.fx,show=TM.era!=='now'||tmCan();TM.panelR=null;
- if(show&&G.state==='play'&&!MG&&(P.sub==='drive'||f)){const x=4,y=120,w=102,h=30,rdy=tmReady(),arm=TM.era!=='now'||TM.armed,lv=f?1:rdy?TM.hold/TM_HOLD:P.dist/TM_PXK,on=!f&&arm&&rdy&&P.kmh>=TM_V-0.3;
+ if(show&&G.state==='play'&&!MG&&(P.sub==='drive'||f)){const x=4,y=120,w=102,h=30,rdy=tmReady(),arm=TM.era!=='now'||TM.armed,lv=f?1:rdy?TM.hold/TM_HOLD:(TM.fuel|0)/TM_NEED,on=!f&&arm&&rdy&&P.kmh>=TM_V-0.3;
   frr(g,'rgba(6,10,20,0.86)',x,y,w,h,6);g.strokeStyle=arm?'rgba(110,225,255,'+(0.5+0.4*Math.sin(t*0.1))+')':'rgba(255,255,255,0.2)';g.lineWidth=0.8;rrect(g,x,y,w,h,6);g.stroke();
-  text(g,'KRONO',x+6,y+4,arm?'#7fe8ff':'#8a96a6',1,'left',null);text(g,on?fmt(Math.max(0,(TM_HOLD-TM.hold)/60),1)+' MP':!rdy&&!f?'TÖLT '+Math.floor(lv*100)+'%':arm?'ÉLES':'KI',x+w-6,y+4,on?'#ffffff':!rdy&&!f?'#ffb347':arm?'#7cff9c':'#ffb347',1,'right',null);
-  text(g,arm?'CÉL: '+TM_TGT[TM_NEXT[TM.era]]:'KOPPINTS IDE!',x+6,y+13,arm?'#ffd84a':'#ffb347',1,'left',null);
+  text(g,'KRONO',x+6,y+4,arm?'#7fe8ff':'#8a96a6',1,'left',null);text(g,on?fmt(Math.max(0,(TM_HOLD-TM.hold)/60),1)+' MP':!rdy&&!f?'ÜZ. '+(TM.fuel|0)+'/'+TM_NEED:arm?'ÉLES':'KI',x+w-6,y+4,on?'#ffffff':!rdy&&!f?'#ffb347':arm?'#7cff9c':'#ffb347',1,'right',null);
+  text(g,arm?'CÉL: '+TM_TGT[nextOf(TM.era)]:'KOPPINTS IDE!',x+6,y+13,arm?'#ffd84a':'#ffb347',1,'left',null);
   frr(g,'#1b2130',x+6,y+23,w-12,4,2);if(lv>0)frr(g,lv>0.99?'#ffffff':!rdy?'#ff9a3a':lg(g,x+6,0,x+w-6,0,[[0,'#2f8fd8'],[1,'#9fe8ff']]),x+6,y+23,(w-12)*Math.min(1,lv),4,2);
   TM.panelR=[x,y,w,h];}
  if(TM.ban>0&&TM.era!=='now'&&!(f&&f.tun)){const a=Math.min(1,TM.ban/40,(260-TM.ban)/30);if(a>0){g.globalAlpha=a;frr(g,'rgba(8,11,18,0.82)',W/2-130,104,260,38,8);
-  text(g,TM.era==='past'?'KRÉTAKOR':'2126 - A JÖVŐ',W/2,110,TM.era==='past'?'#ffb35a':'#c9a2ff',1.6,'center');text(g,TM.era==='past'?'66 MILLIÓ ÉVVEL EZELŐTT':'100 ÉVVEL KÉSŐBB',W/2,128,'#ffffff',1,'center');g.globalAlpha=1;}}
+  const E=ERA[TM.era];text(g,E.nm,W/2,110,E.col,1.6,'center');text(g,E.sub,W/2,128,'#ffffff',1,'center');g.globalAlpha=1;}}
  if(f&&f.white>0){R(g,'rgba(235,248,255,'+f.white.toFixed(3)+')',0,0,W,H);}
  if(f&&f.t>205&&f.t<235){const k=f.t-205;if(k%6<3){g.strokeStyle='rgba(220,245,255,0.95)';g.lineWidth=1.4;g.beginPath();for(let b=0;b<2;b++){let x=PX+20+b*60+rnd(-10,10),y=0;g.moveTo(x,y);while(y<P.y-30){y+=rnd(8,16);x+=rnd(-8,8);g.lineTo(x,y);}}g.stroke();}}}
 /* korszak HUD (egyszerűbb műszerfal, képbe rajzolva) */
@@ -339,10 +359,10 @@ function tmHUD(g){if(!TM.hc||TM.hc.sc!==SC){const [c,x]=mk(W,80,SC);TM.hc={c:c,x
   frr(x,'rgba(8,11,18,0.85)',3,3,112,46,10);const sp=Math.abs(P.kmh);gauge(x,26,26,19,sp,200,10);text(x,String(Math.round(sp)),26,31,sp>=TM_V-0.3?'#7fe8ff':'#ffffff',1,'center',null);gauge(x,67,27,15,P.rpm||0,7000,7,6/7);text(x,String(P.gear||'N'),67,29,'#ffd84a',1,'center',null);
   if(P.cruise){frr(x,'#123a5a',52,40,30,9,3);text(x,'T'+P.cruise,67,41,'#7fd1ff',1,'center',null);}text(x,'HP',94,9,'#8a96a6',1,'center',null);text(x,String(hpOf(T)),94,20,hpOf(T)<40?'#ff6b6b':'#cfd6df',1,'center',null);text(x,fmt(T.fuel,0)+'L',94,33,'#cfd6df',1,'center',null);
   for(let i=0;i<5;i++)text(x,'♥',W/2-17+i*7,8,i<T.mood?'#ff4d6d':'#3a404c',1,'left',null);
-  const rx=W-207;frr(x,'rgba(8,11,18,0.85)',rx,3,204,46,10);const past=TM.era==='past';text(x,past?'KRÉTAKOR, I. E. 66 MILLIÓ':'2126, A JÖVŐ',W-10,8,past?'#ffb35a':'#c9a2ff',1,'right',null);
-  const pr=clamp(P.dist/ERA_PX,0,1),bx=rx+7,bw=190;frr(x,'#1b212b',bx,18,bw,4,2);frr(x,past?'#ff8a3a':'#b98aff',bx,18,bw*pr,4,2);disc(x,'#ffd84a',bx+bw*pr,20,2.2);
+  const rx=W-207;frr(x,'rgba(8,11,18,0.85)',rx,3,204,46,10);const E=ERA[TM.era];text(x,E.hud,W-10,8,E.col,1,'right',null);
+  const pr=clamp(P.dist/ERA_PX,0,1),bx=rx+7,bw=190;frr(x,'#1b212b',bx,18,bw,4,2);frr(x,E.col,bx,18,bw*pr,4,2);disc(x,'#ffd84a',bx+bw*pr,20,2.2);
   text(x,fmt(Math.max(0,P.dist/TM_PXK),2)+' / 2 KM',rx+7,26,'#ffffff',1,'left',null);text(x,fmt(T.money)+' FT',W-10,26,T.money<0?'#ff8a8a':'#b7ffcf',1,'right',null);
-  text(x,!tmReady()?'AZ IDŐGÉP TÖLTŐDIK (1 KM)':past?'88 KM/H 5 MP: IRÁNY 2126':'88 KM/H 5 MP: HAZA 2026-BA',rx+7,38,tmReady()?'#9fb0c2':'#ffb347',1,'left',null);
+  text(x,!tmReady()?(E.it+': '+(TM.fuel|0)+'/'+TM_NEED).toUpperCase():'88 KM/H 5 MP: '+TM_TGT[nextOf(TM.era)],rx+7,38,tmReady()?'#7cff9c':'#ffb347',1,'left',null);
   if(G.msg){const s=G.msg.txt.toUpperCase(),w=textW(s)+10;frr(x,'rgba(8,11,18,0.78)',W/2-w/2,56,w,12,5);text(x,s,W/2,58,G.msg.col,1,'center',null);}
   TM.hc.t=G.t;}
  g.drawImage(TM.hc.c,0,0,W,80);}

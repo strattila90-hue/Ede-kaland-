@@ -10,7 +10,7 @@
 
 ---
 
-# 🚐 Családi Vakáció – v2.44.0
+# 🚐 Családi Vakáció – v2.45.0
 
 Családi autós kalandjáték. A család **Komáromból, a Táncsics Mihály utcából** indul, és bejárja Európát, valós távolságokon és valós fogyasztással, **forintban** számolva.
 
@@ -42,6 +42,27 @@ A fogyasztás a sebességtől, a gyorsítástól, az út típusától, a hótól
 A játékbeli kilométer **kétszer olyan gyorsan telik** (v2.43), mint a valóságban: 90 km/h-val 1 km 20 másodperc, így Komáromtól Bábolnáig kb. 8 perc, Komáromtól Siófokig kb. egy óra. A teljes út kb. 9 700 km, így sokkal messzebbre el lehet jutni.
 
 A játék 10 másodpercenként (és háttérbe kerüléskor) automatikusan menti az állást, így az út több napon át is folytatható. A főmenüben választható **Gyorsított (5x)** utazás is (ennél gyorsabb nincs), de alapból valós idővel megy. A megtett utat a mentés kilométerben tárolja, így egy elkezdett utazásban a km és a méter sosem vész el és nem ugrik, akkor sem, ha közben átállítod a gyorsítást. A kijelzett megtett út méterre pontos: 90 km/h-val 50 métert teszel meg másodpercenként (1 km = 20 mp), és a kijelző a métereket is mutatja (pl. 10,305 / 167 km). Gyorsított és turbó módban a táv rövidebbre van sűrítve, ezért ilyenkor a kijelző mellett ott a szorzó (5x, 20x).
+
+## ⌛ Időutazás 8 idősíkon (v2.45)
+
+Az időgép most egymás után **8 idősíkon** viszi át a családot, mindegyik 2 km hosszú:
+
+**Krétakor → Kőkorszak → Vadnyugat 1888 → 1944 → 1975 → Filmváros 1995 → 2126 → Nanokor 2500 → haza, 2026**
+
+Minden idősíkban **3 időüzemanyagot** kell összegyűjteni a sávokban, csak utána lehet továbbutazni (88 km/h 5 mp-ig, vagy át a 2 km végén álló **IDŐKAPUN**). A KRONO panelen és a jobb felső kijelzőn látszik, hány darab van már meg. Ha 2 km-ig nincs meg a 3 darab, a Kronomodul hazaránt 2026-ba, és **legközelebb onnan folytatod**, ahol abbahagytad.
+
+| Idősík | Időüzemanyag | Feladat |
+|---|---|---|
+| 🦖 Krétakor | borostyán (+8 000 Ft) | menekülés a T-rex elől, láva a végén |
+| 🦣 Kőkorszak | tűzkő | mamutcsorda kel át az úton: meg kell állni és kivárni (különben ütközés) |
+| 🌵 Vadnyugat, 1888 | aranyrög | guruló ördögszekerek: sávváltással kikerülni; gőzmozdony, szalon, seriff |
+| 🔦 1944 | benzinkanna | elsötétítés: ha égő lámpával ér a fénycsóva, elveszel egy kannát, kapcsold le a lámpát (L) |
+| 🪩 1975 | benzinjegy | olajválság („NINCS BENZIN”), lassú veterán autók: előzd meg őket |
+| 🎬 Filmváros, 1995 | filmtekercs | kaszkadőrjelenet: a bóják között 60–80 km/h → +1 tekercs és 20 000 Ft gázsi (kitalált filmcímek) |
+| 🛸 2126 | energiacella | ingyenes nano-szerviz kapu, lebegés, repülő autók |
+| 🔷 Nanokor, 2500 | nanomag | nanorobot-felhők: ha elérnek, elnyelnek egy nanomagot |
+
+Új kitüntetés: **Időutazó család** (mind a 8 idősík egy úton, haza 2026-ba).
 
 ## ⌛ Időgép: dínók és 2126 (v2.44)
 
@@ -510,5 +531,6 @@ Utána a játék itt érhető el: `https://strattila90-hue.github.io/Ede-kaland-
 | `js/gps.js`, `js/geohd.js` | teljes képernyős, interaktív GPS és a részletes partvonalak |
 | `js/game.js` | játékmenet, fizika, fogyasztás, események, képernyők |
 | `js/app.js` | telepítés, megosztás, frissítés |
-| `js/time.js` | időgép: 88 km/h 5 mp, krétakor, 2126, autó dizájnok |
+| `js/time.js` | időgép: 88 km/h 5 mp, átmenet, időüzemanyag, krétakor, 2126, autó dizájnok |
+| `js/eras.js` | idősíkok: kőkorszak, vadnyugat, 1944, 1975, Filmváros, nanokor és feladataik |
 | `sw.js`, `manifest.webmanifest`, `version.json`, `icons/` | az alkalmazás működéséhez szükséges fájlok |
