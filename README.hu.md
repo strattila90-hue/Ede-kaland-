@@ -10,7 +10,7 @@
 
 ---
 
-# 🚐 Családi Vakáció – v2.45.1
+# 🚐 Családi Vakáció – v2.46.0
 
 Családi autós kalandjáték. A család **Komáromból, a Táncsics Mihály utcából** indul, és bejárja Európát, valós távolságokon és valós fogyasztással, **forintban** számolva.
 
@@ -43,13 +43,29 @@ A játékbeli kilométer **kétszer olyan gyorsan telik** (v2.43), mint a valós
 
 A játék 10 másodpercenként (és háttérbe kerüléskor) automatikusan menti az állást, így az út több napon át is folytatható. A főmenüben választható **Gyorsított (5x)** utazás is (ennél gyorsabb nincs), de alapból valós idővel megy. A megtett utat a mentés kilométerben tárolja, így egy elkezdett utazásban a km és a méter sosem vész el és nem ugrik, akkor sem, ha közben átállítod a gyorsítást. A kijelzett megtett út méterre pontos: 90 km/h-val 50 métert teszel meg másodpercenként (1 km = 20 mp), és a kijelző a métereket is mutatja (pl. 10,305 / 167 km). Gyorsított és turbó módban a táv rövidebbre van sűrítve, ezért ilyenkor a kijelző mellett ott a szorzó (5x, 20x).
 
+## 🤝 Találkozások az idősíkokban (v2.46)
+
+Az idősíkok **4 km hosszúak** lettek, és sokkal élőbbek:
+
+- **Találkozások:** minden idősíkban 2 szereplő vár az út szélén (sárga **!** jelzi, és előre szól a játék). Állj meg **előttük a felső sávban**, és nyomd meg a megjelenő gombot (vagy Entert). Apa kiszáll, beszélgetnek, és ajándékot vagy segítséget kaptok:
+  - Krétakor: **kis triceratopsz** (simogatás → borostyán), **időkutató** (borostyán + pénz)
+  - Kőkorszak: **ősember család** a tűz mellett (csere: szendvics → tűzkő), **mamutborjú** (+2 kedv)
+  - Vadnyugat: **seriff** (aranyrög), **cowboy a lovával** (Anna lovagol, +2 kedv)
+  - 1944: **néni bőrönddel** (élelmet adtok, ő benzinkannát), **szerelő** (+30% javítás)
+  - 1975: **benzinkutas** (benzinjegy 2 000 Ft-ért), **diszkó** (az egész család táncol)
+  - Filmváros: **rendező** (filmtekercs), **filmsztár** a vörös szőnyegen (autogram, fotó)
+  - 2126: **segítő robot** (energiacella), **lebegődeszkás gyerek**
+  - Nanokor: **hologram idegenvezető** (nanomag), **szakácsrobot** (ebéd mindenkinek)
+- **Járókelők és állatok** a járdán, korhűen: kis dínók, ősemberek fáklyával, szarvasok, cowboyok és lovak, kabátos járókelők, macska, galambok, afrós táncosok, turisták, kutyák, lebegődeszkás emberek, robotok, robotkutyák, hologramok. Dudára az állatok elszaladnak.
+- **Korabeli járművek a sávokban**, amelyeket meg kell előzni: postakocsi lovakkal (1888), katonai teherautó (1944), veterán autók (1975), stúdiótúra-kisvonat (Filmváros), lebegő autók (2126).
+
 ## ⌛ Időutazás 8 idősíkon (v2.45)
 
-Az időgép most egymás után **8 idősíkon** viszi át a családot, mindegyik 2 km hosszú:
+Az időgép most egymás után **8 idősíkon** viszi át a családot, mindegyik 4 km hosszú (v2.46 óta):
 
 **Krétakor → Kőkorszak → Vadnyugat 1888 → 1944 → 1975 → Filmváros 1995 → 2126 → Nanokor 2500 → haza, 2026**
 
-Minden idősíkban **3 időüzemanyagot** kell összegyűjteni a sávokban, csak utána lehet továbbutazni (88 km/h 5 mp-ig, vagy át a 2 km végén álló **IDŐKAPUN**). A KRONO panelen és a jobb felső kijelzőn látszik, hány darab van már meg. Ha 2 km-ig nincs meg a 3 darab, a Kronomodul hazaránt 2026-ba, és **legközelebb onnan folytatod**, ahol abbahagytad.
+Minden idősíkban **3 időüzemanyagot** kell összegyűjteni a sávokban, csak utána lehet továbbutazni (88 km/h 5 mp-ig, vagy át az idősík végén álló **IDŐKAPUN**). A KRONO panelen és a jobb felső kijelzőn látszik, hány darab van már meg. Ha az idősík végéig nincs meg a 3 darab, a Kronomodul hazaránt 2026-ba, és **legközelebb onnan folytatod**, ahol abbahagytad.
 
 | Idősík | Időüzemanyag | Feladat |
 |---|---|---|

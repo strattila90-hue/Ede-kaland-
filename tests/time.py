@@ -36,7 +36,7 @@ async def main():
         await pg.wait_for_timeout(2500)
         if await pg.evaluate("G.trip.money")<=m0 or await pg.evaluate("TM.fuel")<1:bad.append('nem lehetett borostyánt felvenni')
         # T-rex: lassan harap
-        await pg.evaluate("P.dist=0.82*TM_PXK;P.kmh=40;P.cruise=40;")
+        await pg.evaluate("P.dist=REX_AT+200;P.kmh=40;P.cruise=40;")
         await pg.wait_for_function("TM.rex&&TM.rex.x>P.dist-260",timeout=12000);await pg.screenshot(path=OUT+'time_rex.png')
         await pg.wait_for_function("TM.rex&&TM.rex.bite>0",timeout=12000);await pg.screenshot(path=OUT+'time_bite.png')
         hp=await pg.evaluate("G.trip.hp");print('T-rex harapás után hp:',hp)
@@ -49,11 +49,22 @@ async def main():
         for to in ['stone','west','ww2','s70','s90','future','nano']:
             await go(to)
             fu=await pg.evaluate("[TM.fuel,ERA[TM.era].it,TM.ents.filter(e=>e.k==='item').length]");print(to,'üzemanyag, tárgy, darab:',fu)
+            await pg.evaluate("G.trip.mood=3;G.trip.food=80")
             if fu[0]>1 or fu[2]<5:bad.append(to+': nem jó a kezdő üzemanyag / tárgyak')
             # tárgy felvétele
             await pg.evaluate("const a=TM.ents.find(e=>e.k==='item');P.lane=a.lane;P.y=LANE[a.lane];P.dist=a.x-150;P.cruise=60;P.kmh=60;")
             await pg.wait_for_timeout(2400)
             if await pg.evaluate("TM.fuel")<1:bad.append(to+': nem lehetett tárgyat felvenni')
+            # kapcsolat: megállás mellette a felső sávban, Enter
+            nb=await pg.evaluate("(()=>{const n=TM.ents.find(e=>e.k==='npc'&&e.st===0);P.lane=0;P.y=LANE[0];P.vy=0;P.dist=n.x-112-50;P.kmh=0;P.cruise=0;return [n.c.kind,TM.fuel,G.trip.mood];})()")
+            await pg.wait_for_timeout(400);await pg.screenshot(path=OUT+'time_'+to+'_npc.png')
+            await pg.evaluate("K.enterKey=true")
+            try:await pg.wait_for_function("TM.ents.some(e=>e.k==='npc'&&e.st===1&&e.t>130)",timeout=4000);await pg.screenshot(path=OUT+'time_'+to+'_talk.png')
+            except Exception:bad.append(to+': nem indult el a beszélgetés ('+nb[0]+')')
+            try:await pg.wait_for_function("TM.ents.some(e=>e.k==='npc'&&e.st===2)",timeout=9000)
+            except Exception:bad.append(to+': nem fejeződött be a kapcsolat ('+nb[0]+')')
+            na=await pg.evaluate("[TM.fuel,G.trip.mood,TM.ents.filter(e=>e.k==='walker').length]");print(to,'kapcsolat',nb,'->',na)
+            await pg.evaluate("P.kmh=60;P.cruise=60;")
             if to=='stone':
                 await pg.evaluate("TM.ents=TM.ents.filter(e=>e.k!=='item');P.lane=1;P.y=LANE[1];P.dist=TM.herd.x-1300;P.kmh=70;P.cruise=70;")
                 await pg.wait_for_function("TM.herd.st===1&&P.dist+112>=TM.herd.x-3",timeout=12000);await pg.wait_for_timeout(500);await pg.screenshot(path=OUT+'time_stone_herd.png')
