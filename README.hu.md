@@ -10,7 +10,7 @@
 
 ---
 
-# 🚐 Családi Vakáció – v2.45.0
+# 🚐 Családi Vakáció – v2.45.1
 
 Családi autós kalandjáték. A család **Komáromból, a Táncsics Mihály utcából** indul, és bejárja Európát, valós távolságokon és valós fogyasztással, **forintban** számolva.
 
@@ -72,7 +72,7 @@ Apa garázsában (vagy a Szünet menüben) az **🚘 Autó dizájn** gombbal leh
 - **Krétakor (66 millió éve, 2 km):** földút, füstölgő vulkán, repülő pteroszauruszok, hosszú nyakú dínók, legelésző triceratopszok, tojásos fészek. A sávokban **borostyán** (8 000 Ft darabja). 0,8 km-nél egy **T-rex** ered a nyomodba: ha lassú vagy, beleharap a csomagtartóba (sérülés, -1 kedv), a duda egy pillanatra megijeszti. Ha a bal szélen nem látszik, egy jelző mutatja, milyen messze van.
 - **Továbbutazás a jövőbe:** az időgép a korszakban **1 km után töltődik fel** újra (a KRONO panelen narancs csík), utána ismét 88 km/h 5 mp-ig: **irány 2126**. Ha 2 km-ig nem sikerül, a **lávafolyam** előtt a Kronomodul vészhelyzetben hazaránt 2026-ba.
 - **2126, a jövő (2 km):** neon felhőkarcolók hologramokkal, **repülő autók** több magasságban, mágnesvasút, fénylő út. Az autó kerekei **befordulnak, és lebeg**. 0,4 km-nél a **nano-szerviz** kapuja ingyen megjavítja, megtankolja és megtisztítja az autót. Haza: 88 km/h 5 mp-ig (1 km után), vagy át a 2 km-nél álló **IDŐKAPUN**.
-- **Vissza 2026-ban** ugyanott folytatódik a szakasz, ahonnan elindultál (az időutazás kilométerei nem számítanak bele az útba). Az időgép ezután pihen: a **KRONO panelre koppintva** (vagy **J** billentyűvel, vagy a Szünet menüben) lehet újra élesíteni, így autópályán nem ugrik el magától.
+- **Vissza 2026-ban** ugyanott folytatódik a szakasz, ahonnan elindultál (az időutazás kilométerei nem számítanak bele az útba). Az időgép **élesítve marad** (v2.45.1): hazatérés után előbb 80 km/h alá kell lassítani, utána 88-nál újra indulhat. Kikapcsolni a **KRONO panelre koppintva**, a **J** billentyűvel vagy a Szünet menüben lehet, és a játék megjegyzi a beállítást.
 - **Új dizájnok:** a krétakor után nyílik a **Kréta-szafari** (homokszín tigriscsíkokkal, tetőlámpasorral, gallytörővel, légbeömlő csővel), 2126 után a **Lebegő 2126** (gyöngyházfehér, neoncsíkos, mindig lebeg, és időutazásra is képes).
 - Kitüntetések: **Dínók között**, **A jövő utasa**, **Borostyánvadász** (10 borostyán).
 

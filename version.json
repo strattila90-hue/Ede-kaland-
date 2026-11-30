@@ -1,5 +1,5 @@
 {
- "version": "2.45.0",
+ "version": "2.45.1",
  "apk": 3,
  "files": {
   "index.html": 61299,
@@ -18,7 +18,7 @@
   "js/shops.js": 31707,
   "js/crash.js": 41658,
   "js/wreck.js": 55861,
-  "js/time.js": 46644,
+  "js/time.js": 46882,
   "js/eras.js": 29709,
   "js/game.js": 173521,
   "js/app.js": 59537,

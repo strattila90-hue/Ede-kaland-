@@ -26,6 +26,7 @@ const DESIGNS=[
  {k:'kronos',nm:'Kronosz időgép',d:'88 km/h-n 5 mp: időutazás',tm:true,pal:['#f3f5f6','#cfd5d9','#acb3b8','#878e94','#5b6167']},
  {k:'safari',nm:'Kréta-szafari',d:'a krétakorban nyílik',need:'past',pal:['#f1e4ba','#d8c58c','#baa669','#90804a','#5f5331']},
  {k:'hover',nm:'Lebegő 2126',d:'2126-ban nyílik, lebeg és időutazik',need:'future',tm:true,pal:['#ffffff','#eef2f7','#d4dce6','#aab6c5','#76839a']}];
+try{TM.armed=localStorage.getItem('cv-krono')!=='0';}catch(e){}
 let DSG='family';try{DSG=localStorage.getItem('cv-design')||'family';}catch(e){}
 function tmProf(){return (typeof PROF!=='undefined'&&PROF)?(PROF.tm=PROF.tm||{}):{};}
 function dsgOK(k){const d=DESIGNS.find(x=>x.k===k);return !!d&&(!d.need||!!tmProf()[d.need]);}
@@ -37,8 +38,8 @@ function tmNextDesign(){if(TM.era!=='now'||TM.fx){tmSay('Dizájnt csak 2026-ban 
  TM.armed=true;TM.hold=0;const lock=DESIGNS.length-list.length;
  tmSay('Autó dizájn: '+d.nm+(d.tm?' - gyorsíts 88 km/h-ra, és tartsd 5 mp-ig!':'')+(lock?' ('+lock+' még zárva: időutazással nyílik)':''),'#9fe8ff',300);}
 function tmToggle(){if(!tmCan()&&TM.era==='now'){tmSay('Időutazáshoz válts Kronosz időgép dizájnra (Apa garázsa vagy Szünet menü)!','#ffb347');return;}
- TM.armed=!TM.armed;TM.hold=0;SFX.click();tmSay(TM.armed?'Időgép élesítve: 88 km/h, 5 másodperc!':'Időgép kikapcsolva','#9fe8ff',160);}
-function tmReset(){TM.fuel=0;TM.era='now';TM.view='now';TM.fx=null;TM.legDist=null;TM.hide=false;TM.hold=0;TM.trails=[];TM.ents=[];TM.rex=null;TM.flags={};}
+ TM.armed=!TM.armed;TM.hold=0;try{localStorage.setItem('cv-krono',TM.armed?'1':'0');}catch(e){}SFX.click();tmSay(TM.armed?'Időgép élesítve: 88 km/h, 5 másodperc!':'Időgép kikapcsolva','#9fe8ff',160);}
+function tmReset(){TM.fuel=0;TM.cool=false;TM.era='now';TM.view='now';TM.fx=null;TM.legDist=null;TM.hide=false;TM.hold=0;TM.trails=[];TM.ents=[];TM.rex=null;TM.flags={};}
 function tmFlush(){TM.hc=null;TM.sky=null;}
 function yearStr(v){v=Math.round(v);if(v<0)return 'I. E. '+(v<=-1e6?fmt(-v/1e6,0)+' MILLIÓ':fmt(-v));return String(v);}
 
@@ -48,7 +49,8 @@ function tmOkNow(){const T=G.trip;return P.sub==='drive'&&P.boarding<0&&!P.arriv
 function tmCharge(){if(K.kronoP){K.kronoP=false;tmToggle();}
  if(TAPD&&TM.panelR&&inRect(TAPD,TM.panelR)){TAPD=null;tmToggle();}
  if(TM.era!=='now'&&!tmReady()){TM.hold=0;return;}
- const can=TM.era!=='now'||(tmCan()&&TM.armed);
+ if(TM.cool&&P.kmh<80)TM.cool=false;
+ const can=TM.era!=='now'||(tmCan()&&TM.armed&&!TM.cool);
  if(!can||!(TM.era!=='now'||tmOkNow())){TM.hold=0;return;}
  if(P.kmh>=TM_V-0.3){TM.hold++;const k=TM.hold/TM_HOLD;
   if(TM.hold===1){SFX.click();if(!TM.flags.h1){TM.flags.h1=1;say(TM.era==='now'?'Apa, mit csinál az autó?!':'Gyerünk, gyerünk!','anna');}}
@@ -82,14 +84,14 @@ function tmFxUpd(){const f=TM.fx;f.t++;
 function tmEnter(to){const from=TM.era,done=from==='nano'&&(TM.fuel|0)>=TM_NEED,pr=tmProf();
  if(from==='now')TM.legDist=P.dist;TM.justDone=done;TM.fuel=0;TM.dyn=null;TM.herd=null;TM.stunt=null;
  ents=[];parts=[];P.ev=null;P.chase=null;P.auto=null;P.skids=[];P.skid=null;P.looseW=null;G.chips=[];TM.trails=[];TM.rex=null;TM.flags={};TM.svc=false;
- if(to==='now'){P.dist=TM.legDist;TM.legDist=null;TM.era=TM.view='now';TM.ents=[];nextSpawn=P.dist+W+150;TM.armed=false;if(done){pr.at=0;stat('tmAll');try{saveProf();checkAwards();}catch(e){}}}
+ if(to==='now'){P.dist=TM.legDist;TM.legDist=null;TM.era=TM.view='now';TM.ents=[];nextSpawn=P.dist+W+150;TM.cool=true;if(done){pr.at=0;stat('tmAll');try{saveProf();checkAwards();}catch(e){}}}
  else{P.dist=0;TM.era=TM.view=to;tmBuildEra(to);const first=!pr[to];pr[to]=pr[to]||Date.now();pr.at=CHAIN.indexOf(to);if(to==='past')stat('tmPast');if(to==='future')stat('tmFut');
   if(first){const d=DESIGNS.find(x=>x.need===to);if(d)setTimeout(()=>tmSay('Új autó dizájn nyílt: '+d.nm+'! (Szünet menü vagy Apa garázsa)','#ffd84a',320),5200);}
   try{saveProf();checkAwards();}catch(e){}}
  P._pd=P.dist;TM.ban=260;}
 function tmArrived(to){const E=ERA[to];if(E){say(E.say[0][0],E.say[0][1]);flash(E.task,'#9fe8ff',360);setTimeout(()=>{if(TM.era===to)say(E.say[1][0],E.say[1][1]);},4200);}
- else if(TM.justDone){TM.justDone=false;say('Végigutaztuk az egész történelmet!','anya');flash('Minden idősíkot bejártatok! Az időgép pihen: koppints a KRONO panelre (vagy J) az újabb úthoz.','#ffd84a',400);}
- else{say('Itthon vagyunk, 2026-ban. Ezt senki nem hiszi el!','anya');flash('Vissza 2026-ban! Az időgép pihen: koppints a KRONO panelre (vagy J) az újabb úthoz.','#9fe8ff',360);}}
+ else if(TM.justDone){TM.justDone=false;say('Végigutaztuk az egész történelmet!','anya');flash('Minden idősíkot bejártatok! Az időgép élesítve marad: lassíts 80 alá, és újra indulhat a kaland.','#ffd84a',400);}
+ else{say('Itthon vagyunk, 2026-ban. Ezt senki nem hiszi el!','anya');flash('Vissza 2026-ban! Az időgép élesítve marad: lassíts 80 km/h alá, utána 88-nál újra indul. Kikapcsolás: KRONO panel vagy J.','#9fe8ff',360);}}
 
 /* ---------------- korszak közbeni vezetés (a szakasz helyzete közben áll) ---------------- */
 function tmSusp(gas,brake){const hov=HOVV[TM.view]||curDsg().k==='hover',amp=hov?0:ERA[TM.view]?ERA[TM.view].amp:0.12;

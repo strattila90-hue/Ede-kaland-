@@ -63,8 +63,10 @@ async def main():
             if to=='west':
                 await pg.wait_for_function("TM.ents.some(e=>e.k==='weed'&&e.x-P.dist<W)",timeout=8000);await pg.screenshot(path=OUT+'time_west_weed.png')
             if to=='ww2':
-                await pg.evaluate("TM.fuel=2;const b=TM.ents.find(e=>e.k==='beam');P.lightMode=2;P.dist=b.x-56;P.kmh=20;P.cruise=0;")
-                await pg.wait_for_timeout(500);f2=await pg.evaluate("TM.fuel");await pg.screenshot(path=OUT+'time_ww2_beam.png')
+                await pg.evaluate("TM.ents=TM.ents.filter(e=>e.k!=='item');TM.fuel=2;for(const e of TM.ents)if(e.k==='beam')e.cd=0;P.lightMode=2;P.kmh=0;P.cruise=0;")
+                try:await pg.wait_for_function("(()=>{const b=TM.ents.find(e=>e.k==='beam');P.dist=b.x-56;P.kmh=0;return TM.fuel<2;})()",timeout=4000)
+                except Exception:pass
+                f2=await pg.evaluate("TM.fuel");await pg.screenshot(path=OUT+'time_ww2_beam.png')
                 if f2!=1:bad.append('1944: a fénycsóva nem vett el kannát égő lámpánál')
                 await pg.evaluate("P.lightMode=0;for(const e of TM.ents)if(e.k==='beam')e.cd=0;TM.fuel=2;");await pg.wait_for_timeout(600)
                 if await pg.evaluate("TM.fuel")!=2:bad.append('1944: lekapcsolt lámpánál is elvett kannát')
@@ -90,12 +92,14 @@ async def main():
         await pg.wait_for_function("TM.era==='now'&&!TM.fx",timeout=12000)
         back=await pg.evaluate("[P.dist,TM.armed,!!PROF.tm.past,!!PROF.tm.future,ents.length,PROF.tm.at,PROF.stats.tmAll|0,!!PROF.awards.tmAll]");print('vissza 2026-ban:',back,'indulás:',round(leg0))
         if abs(back[0]-leg0)>2500:bad.append('nem ugyanott folytatódott a szakasz')
-        if back[1]:bad.append('hazatérés után élesítve maradt')
+        if not back[1]:bad.append('hazatérés után nem maradt élesítve')
+        await pg.wait_for_timeout(5500)
+        if await pg.evaluate("TM.era!=='now'||!!TM.fx"):bad.append('hazatérés után 80 alá lassítás nélkül újra elugrott')
         if not(back[2] and back[3]):bad.append('nincs feljegyezve a múlt / jövő')
         if back[5]!=0 or back[6]<1 or not back[7]:bad.append('a teljes út nincs elszámolva')
         await pg.wait_for_timeout(1500);await pg.screenshot(path=OUT+'time_home.png')
         # üzemanyag nélkül az idősík végén haza, és legközelebb onnan folytatja
-        await pg.evaluate(CLR+"PROF.tm.at=3;TM.armed=true;P.kmh=95;P.cruise=90;G.trip.hp=100;")
+        await pg.evaluate(CLR+"PROF.tm.at=3;TM.armed=true;TM.cool=false;P.kmh=95;P.cruise=90;G.trip.hp=100;")
         await pg.wait_for_function("TM.era==='ww2'&&!TM.fx",timeout=20000)
         await pg.evaluate("TM.fuel=1;P.dist=TM.portX-400;P.kmh=70;P.cruise=70;")
         await pg.wait_for_function("TM.era==='now'&&!TM.fx",timeout=15000)
