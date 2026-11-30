@@ -200,6 +200,7 @@ function drawCarSide(g,x,by,wy,o,lights){
  g.restore();
  if(useC)carLayer(g,'f|'+CP.m,xg=>carBodyFront(xg));else carBodyFront(g);
  disc(g,o.fog?'#ffffff':'#e8e2c4',108.6,42.2,0.95);
+ if(o.deco)o.deco(g,t);/* autó dizájn (time.js) */
  if(o.dmg)drawDamage(g,o.dmg,t,o.spd||0,o.dz);
  g.restore();
  if(o.dmg)drawSmoke(g,x+100,by+28,o.dmg,t);

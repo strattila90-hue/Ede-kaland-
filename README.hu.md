@@ -10,7 +10,7 @@
 
 ---
 
-# 🚐 Családi Vakáció – v2.43.0
+# 🚐 Családi Vakáció – v2.44.0
 
 Családi autós kalandjáték. A család **Komáromból, a Táncsics Mihály utcából** indul, és bejárja Európát, valós távolságokon és valós fogyasztással, **forintban** számolva.
 
@@ -42,6 +42,18 @@ A fogyasztás a sebességtől, a gyorsítástól, az út típusától, a hótól
 A játékbeli kilométer **kétszer olyan gyorsan telik** (v2.43), mint a valóságban: 90 km/h-val 1 km 20 másodperc, így Komáromtól Bábolnáig kb. 8 perc, Komáromtól Siófokig kb. egy óra. A teljes út kb. 9 700 km, így sokkal messzebbre el lehet jutni.
 
 A játék 10 másodpercenként (és háttérbe kerüléskor) automatikusan menti az állást, így az út több napon át is folytatható. A főmenüben választható **Gyorsított (5x)** utazás is (ennél gyorsabb nincs), de alapból valós idővel megy. A megtett utat a mentés kilométerben tárolja, így egy elkezdett utazásban a km és a méter sosem vész el és nem ugrik, akkor sem, ha közben átállítod a gyorsítást. A kijelzett megtett út méterre pontos: 90 km/h-val 50 métert teszel meg másodpercenként (1 km = 20 mp), és a kijelző a métereket is mutatja (pl. 10,305 / 167 km). Gyorsított és turbó módban a táv rövidebbre van sűrítve, ezért ilyenkor a kijelző mellett ott a szorzó (5x, 20x).
+
+## ⌛ Időgép: dínók és 2126 (v2.44)
+
+Apa garázsában (vagy a Szünet menüben) az **🚘 Autó dizájn** gombbal lehet autót váltani. A **Kronosz időgép** dizájn ezüst karosszériás, a tetőn rézszínű tekercsekkel felszerelt Kronomodul, kábelek, kerékjárati krómívek és kék LED-csík.
+
+- **Indulás:** gyorsíts **88 km/h-ra, és tartsd ott 5 másodpercig** (a tempomat 90-en is jó). Közben a bal oldali **KRONO** panel számol vissza, a kékes sáv egyre gyorsabban fut végig az autón, a kerékjárati ívek felvillannak, elektromos ívek pattognak, és a kerekek mögött **fényes lángcsóva** jelenik meg. Az 5. másodpercnél fehér villanás: az autó eltűnik, az úton két **égő nyom** marad, majd az **időalagútban** pörög az évszámláló.
+- **Krétakor (66 millió éve, 2 km):** földút, füstölgő vulkán, repülő pteroszauruszok, hosszú nyakú dínók, legelésző triceratopszok, tojásos fészek. A sávokban **borostyán** (8 000 Ft darabja). 0,8 km-nél egy **T-rex** ered a nyomodba: ha lassú vagy, beleharap a csomagtartóba (sérülés, -1 kedv), a duda egy pillanatra megijeszti. Ha a bal szélen nem látszik, egy jelző mutatja, milyen messze van.
+- **Továbbutazás a jövőbe:** az időgép a korszakban **1 km után töltődik fel** újra (a KRONO panelen narancs csík), utána ismét 88 km/h 5 mp-ig: **irány 2126**. Ha 2 km-ig nem sikerül, a **lávafolyam** előtt a Kronomodul vészhelyzetben hazaránt 2026-ba.
+- **2126, a jövő (2 km):** neon felhőkarcolók hologramokkal, **repülő autók** több magasságban, mágnesvasút, fénylő út. Az autó kerekei **befordulnak, és lebeg**. 0,4 km-nél a **nano-szerviz** kapuja ingyen megjavítja, megtankolja és megtisztítja az autót. Haza: 88 km/h 5 mp-ig (1 km után), vagy át a 2 km-nél álló **IDŐKAPUN**.
+- **Vissza 2026-ban** ugyanott folytatódik a szakasz, ahonnan elindultál (az időutazás kilométerei nem számítanak bele az útba). Az időgép ezután pihen: a **KRONO panelre koppintva** (vagy **J** billentyűvel, vagy a Szünet menüben) lehet újra élesíteni, így autópályán nem ugrik el magától.
+- **Új dizájnok:** a krétakor után nyílik a **Kréta-szafari** (homokszín tigriscsíkokkal, tetőlámpasorral, gallytörővel, légbeömlő csővel), 2126 után a **Lebegő 2126** (gyöngyházfehér, neoncsíkos, mindig lebeg, és időutazásra is képes).
+- Kitüntetések: **Dínók között**, **A jövő utasa**, **Borostyánvadász** (10 borostyán).
 
 ## 🆕 Újdonságok (v2.43)
 
@@ -410,6 +422,7 @@ Mindkét kiosztásban:
 | H, Shift, Num+ | duda |
 | L / K (tartva) / F / V | világítás fokozatai / fénykürt / ködlámpa / vészvillogó |
 | T | tempomat be/ki |
+| J | időgép élesítése (Kronosz / Lebegő dizájn) |
 | 1, 2, 3, 4, 5 / 0 | tempomat 50, 70, 90, 110, 130 km/h / ki (menet közben) |
 | E | megállás a következő helynél |
 | R | hátramenet kapcsoló (álló helyzetben) |
@@ -497,4 +510,5 @@ Utána a játék itt érhető el: `https://strattila90-hue.github.io/Ede-kaland-
 | `js/gps.js`, `js/geohd.js` | teljes képernyős, interaktív GPS és a részletes partvonalak |
 | `js/game.js` | játékmenet, fizika, fogyasztás, események, képernyők |
 | `js/app.js` | telepítés, megosztás, frissítés |
+| `js/time.js` | időgép: 88 km/h 5 mp, krétakor, 2126, autó dizájnok |
 | `sw.js`, `manifest.webmanifest`, `version.json`, `icons/` | az alkalmazás működéséhez szükséges fájlok |

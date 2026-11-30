@@ -163,12 +163,12 @@ function menuDef(){const s=G.state;if(G.ledger||G.gps||G.elogOpen||G.keysOpen||G
  if(s==='crash')return typeof ctMenu==='function'?ctMenu():null;
  if(G.confirm==='new')return {cls:'center',title:'Teljesen új játék?',items:[{a:'newyes',l:'Igen, mindent elölről (a mentett út törlődik)',ic:'↺',c:'danger'},{a:'cancel',l:'Mégse',ic:'✕'}]};
  if(G.confirm==='exit')return {cls:'center',title:'Kilépsz a játékból?',items:[{a:'exityes',l:'Igen, mentés és kilépés',ic:'⏻',c:'danger'},{a:'cancel',l:'Mégse, játszom tovább',ic:'▶',c:'primary'}]};
- if(G.paused&&s==='play')return {cls:'center',title:'Szünet',items:[{a:'resume',l:'Folytatás',ic:'▶',c:'primary'},{a:'gps',l:'GPS térkép',ic:'🧭'},{a:'log',l:'Költségnapló: '+fmt(G.trip.money)+' Ft',ic:'📒'},{a:'radio',l:'Rádió: '+(radio.on?STATIONS[radio.idx].name:'ki'),ic:'📻'},{a:'perf',l:'Teljesítménymérő: '+(PERF.on?'be':'ki'),ic:'📊'},{a:'settings',l:'Beállítások (könnyű mód, hangerő, akku)',ic:'⚙'},{a:'album',l:'Album és rekordok',ic:'🖼'},{a:'elog',l:'Hibanapló',ic:'🩺'},...(typeof FINE!=='undefined'&&FINE?[{a:'keys',l:'Billentyűzet és kiosztás',ic:'⌨'}]:[]),{a:'quit',l:'Mentés és vissza a főmenübe',ic:'⌂'},{a:'exit',l:'Kilépés a játékból',ic:'⏻',c:'danger'},{a:'update',l:updLabel,ic:'⟳',fill:1}]};
+ if(G.paused&&s==='play')return {cls:'center',title:'Szünet',items:[{a:'resume',l:'Folytatás',ic:'▶',c:'primary'},{a:'gps',l:'GPS térkép',ic:'🧭'},{a:'log',l:'Költségnapló: '+fmt(G.trip.money)+' Ft',ic:'📒'},{a:'radio',l:'Rádió: '+(radio.on?STATIONS[radio.idx].name:'ki'),ic:'📻'},...(typeof curDsg==='function'?[{a:'design',l:'Autó dizájn: '+curDsg().nm,ic:'🚘'}].concat(TM.era!=='now'||curDsg().tm?[{a:'krono',l:'Időgép: '+(TM.era!=='now'?'úton ('+TM_NAME[TM.era]+')':TM.armed?'élesítve (88 km/h, 5 mp)':'kikapcsolva'),ic:'⌛'}]:[]):[]),{a:'perf',l:'Teljesítménymérő: '+(PERF.on?'be':'ki'),ic:'📊'},{a:'settings',l:'Beállítások (könnyű mód, hangerő, akku)',ic:'⚙'},{a:'album',l:'Album és rekordok',ic:'🖼'},{a:'elog',l:'Hibanapló',ic:'🩺'},...(typeof FINE!=='undefined'&&FINE?[{a:'keys',l:'Billentyűzet és kiosztás',ic:'⌨'}]:[]),{a:'quit',l:'Mentés és vissza a főmenübe',ic:'⌂'},{a:'exit',l:'Kilépés a játékból',ic:'⏻',c:'danger'},{a:'update',l:updLabel,ic:'⟳',fill:1}]};
  if(s==='title'){if(introT()<150)return null;
   if(G.apaOpen){const cn=crewCount();return {cls:'cine apa',title:'',head:'Apa garázsa',items:[
    {a:'crash',l:'Törésteszt',sub:'Ütközés falnak, bábukkal, csillagos értékelés',ic:'💥',c:'hero apa'},
    {a:'wreck',l:'Roncsoló műhely',sub:'Kalapács, golyó, lézer, prés, robbantás',ic:'🔨',tile:1},
-   {a:'specs',l:'Az autó adatai',sub:CAR.hp+' LE, '+CAR.seats+' ülés',ic:'ℹ',tile:1},{a:'color',l:'Autó színe',sub:carColor,ic:'🎨',tile:1},
+   {a:'specs',l:'Az autó adatai',sub:CAR.hp+' LE, '+CAR.seats+' ülés',ic:'ℹ',tile:1},{a:'color',l:'Autó színe',sub:carColor,ic:'🎨',tile:1},{a:'design',l:'Autó dizájn',sub:typeof curDsg==='function'?curDsg().nm:'Családi egyterű',ic:'🚘',tile:1},
    {a:'ts',l:'Utazás',sub:(TS_OPTS.find(q=>q[0]===G.ts)||TS_OPTS[0])[1],ic:'⏱',tile:1},{a:'crew',l:'Ki utazik?',sub:cn+' ember (új játéknál)',ic:'👪',tile:1},
    {a:'apaback',l:'Vissza a főmenübe',ic:'◀',c:'back'}],ver:false};}
   const it=[],has=!!(G.save&&(G.save.leg>0||G.save.dist>0));
@@ -257,6 +257,8 @@ function menuAction(a){
  if(a==='apa'){G.apaOpen=true;MENU_SIG='?';return;}
  if(a==='apaback'){G.apaOpen=false;MENU_SIG='?';return;}
  if(a==='crew'){openCrew(false);return;}
+ if(a==='design'){if(typeof tmNextDesign==='function')tmNextDesign();else toast('Az időgép még töltődik, próbáld újra egy pillanat múlva.');MENU_SIG='?';return;}
+ if(a==='krono'){if(typeof tmToggle==='function'&&TM.era==='now')tmToggle();MENU_SIG='?';return;}
  if(a==='wreck'){if(typeof startWreck==='function'){startCrash();startWreck(true);}else toast('A műhely még töltődik, próbáld újra egy pillanat múlva.');MENU_SIG='?';return;}
  if(a==='crash'){if(typeof startCrash==='function')startCrash();else toast('A törésteszt még töltődik, próbáld újra egy pillanat múlva.');MENU_SIG='?';return;}
  if(a&&(a.slice(0,2)==='ct'||a.slice(0,2)==='wk')&&typeof ctAction==='function'){ctAction(a);MENU_SIG='?';return;}
@@ -323,7 +325,7 @@ const KEYROWS=()=>{const b=KEYMAP==='b';return [
  ['Sávváltás fel (bal sáv felé)',b?'←  A  Num4':'↑  W  Num8'],['Sávváltás le (jobb sáv felé)',b?'→  D  Num6':'↓  S  Num2'],
  ['Satufék / pumpálás a kútnál','Szóköz  Num0'],['Kézifék','B  X  Num5'],['Duda','H  Shift  Num+'],
  ['Világítás fokozatai','L'],['Fénykürt (tartva)','K'],['Ködlámpa','F'],['Vészvillogó','V'],
- ['Tempomat be / ki','T'],['Tempomat sebesség','1=50  2=70  3=90  4=110  5=130  0=ki'],['Megállás a következő helynél','E'],['Hátramenet kapcsoló (álló helyzetben)','R'],
+ ['Tempomat be / ki','T'],['Tempomat sebesség','1=50  2=70  3=90  4=110  5=130  0=ki'],['Megállás a következő helynél','E'],['Időgép élesítése (Kronosz / Lebegő dizájn)','J'],['Hátramenet kapcsoló (álló helyzetben)','R'],
  ['SOS: autómentő (tréler, kerék, benzin, gyorsjavítás)','Z  Y'],['GPS térkép','G'],['Költségnapló','N  Tab'],['Rádió: következő adó','Q  C'],['Zene a főmenüben','M'],
  ['Szünet / vissza','P  Esc'],['Teljesítménymérő','F3'],['Ez a súgó','I  F1'],['Menük, boltok','↑ ↓ + Enter, vagy 1–9'],['Megállás egy boltnál, kútnál, mosónál','Kattints rá (vagy az ikonjára fent)']];};
 function renderKeys(){const el=$('keys');el.querySelector('.rows').innerHTML=KEYROWS().map(r=>'<div class="r"><span>'+r[0]+'</span><b>'+r[1].split('  ').map(k=>'<kbd>'+k+'</kbd>').join('')+'</b></div>').join('');

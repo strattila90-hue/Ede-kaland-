@@ -32,7 +32,8 @@ const AWARDS=[
  ['wash3','🫧','Csillogó autó','3 autómosás',s=>s.washes>=3],['rest5','🧺','Piknikbajnok','5 pihenő',s=>s.rests>=5],['shop10','🛒','Nagybevásárlás','10 boltlátogatás',s=>s.shops>=10],
  ['fix1','🔧','Kerékcserélő','Egy defekt megjavítva',s=>s.fixes>=1],['fast','💨','Száguldó család','130 km/h-val az autópályán',s=>s.vmax>=130],
  ['album10','🖼️','Képeslapgyűjtő','10 képeslap az albumban',(s,p)=>Object.keys(p.album).length>=10],['album22','📚','Teljes album','Mind a 22 képeslap',(s,p)=>Object.keys(p.album).length>=22],
- ['hour','⏱️','Egy óra az úton','Egy óra játék',s=>s.playS>=3600]];
+ ['hour','⏱️','Egy óra az úton','Egy óra játék',s=>s.playS>=3600],
+ ['tmPast','🦖','Dínók között','Időutazás a krétakorba',s=>s.tmPast>=1],['tmFut','🛸','A jövő utasa','Időutazás 2126-ba',s=>s.tmFut>=1],['amber','🟠','Borostyánvadász','10 borostyán a krétakorból',s=>s.amber>=10]];
 function checkAwards(){let got=0;for(const a of AWARDS)if(!PROF.awards[a[0]]&&a[4](PROF.stats,PROF)){PROF.awards[a[0]]=Date.now();got++;
   setTimeout(()=>{flash('🏅 Új kitüntetés: '+a[2]+'!','#ffd84a',260);try{SFX.win();}catch(e){}},got*1600);elog('info','Kitüntetés: '+a[2]);}
  if(got)saveProf();}
@@ -44,7 +45,7 @@ function setSlot(n){SLOT=n;try{localStorage.setItem('cv-slot',String(n));}catch(
 function loadSave(){try{const sv=JSON.parse(localStorage.getItem(saveKey())||'null');if(sv&&!sv.routeV){// régi (12 szakaszos) mentés átállítása az új, egész Európát bejáró útvonalra
   const OLD=['Komárom','Siófok','Keszthely','Bécs','Prága','Berlin','Amszterdam','Párizs','Barcelona','Nizza','Velence','Salzburg'],nf=OLD[sv.leg]||'Komárom';let k=LEGS.findIndex(L=>L.from.split(',')[0]===nf);if(k<0)k=LEGS.length-1;if(k!==sv.leg)sv.dist=0;sv.leg=k;sv.routeV=2;}
   if(sv&&sv.leg>=LEGS.length)sv.leg=LEGS.length-1;return sv;}catch(e){return null;}}
-function save(dist){try{saveProf();}catch(e){}try{if(G.trip)G.trip.savedAt=Date.now();localStorage.setItem(saveKey(),JSON.stringify({leg:G.leg,trip:G.trip,dist:dist||0,km:dist&&typeof LEG!=='undefined'&&LEG?dist*LEG.kmPerPx:0,ts:G.ts,routeV:2}));G.save=loadSave();}catch(e){}}
+function save(dist){try{saveProf();}catch(e){}if(typeof TM!=='undefined'&&TM.legDist!=null&&G.state==='play')dist=TM.legDist;try{if(G.trip)G.trip.savedAt=Date.now();localStorage.setItem(saveKey(),JSON.stringify({leg:G.leg,trip:G.trip,dist:dist||0,km:dist&&typeof LEG!=='undefined'&&LEG?dist*LEG.kmPerPx:0,ts:G.ts,routeV:2}));G.save=loadSave();}catch(e){}}
 G.save=loadSave();G.ts=1;try{G.ts=+localStorage.getItem('csaladi-vakacio-ts')||1;}catch(e){}if(G.ts!==1)G.ts=5;// legfeljebb 5x (a régi 20x is 5x lesz)
 const TS_OPTS=[[1,'Valós idő (1x)'],[5,'Gyorsított (5x)']];
 const WHO=['apa','anya','anna','petra','atti'],WHO_X={apa:68,anya:63,anna:42,petra:33,atti:27};
@@ -64,7 +65,7 @@ function startLeg(i,resume){if(typeof FINE!=='undefined'&&FINE&&!isTouch){let se
   boarding:i===0&&!resume?0:-1,instCons:0,avgKm:0,avgL:0,lastSeg:null,hungerT:0,brake:false,gasF:0,engineOff:false};
  if(i===0&&!resume){P.hide={apa:1,anya:1,anna:1,petra:1,atti:1};P.door=1;
   P.walk=[{w:'apa',x:PX+30,y:ROADT+6,tx:PX+60,t:0},{w:'anya',x:PX+20,y:ROADT+4,tx:PX+52,t:0},{w:'anna',x:PX+8,y:ROADT+8,tx:PX+40,t:0},{w:'petra',x:PX-2,y:ROADT+7,tx:PX+32,t:0}].filter(w=>crewHas(w.w));}
- ents=[];parts=[];G.state='play';G.banner=240;G.paused=false;G.flash=0;G.msg=null;nextSpawn=P.dist+500;if(resume)G.banner=200;
+ if(typeof tmReset==='function')tmReset();ents=[];parts=[];G.state='play';G.banner=240;G.paused=false;G.flash=0;G.msg=null;nextSpawn=P.dist+500;if(resume)G.banner=200;
  drops=[];if(['rain','storm','snow'].includes(L.weather)){const n=L.weather==='storm'?190:L.weather==='rain'?130:110;for(let k=0;k<n;k++)drops.push({x:rnd(0,W+80),y:rnd(-H,H),v:L.weather==='snow'?rnd(0.6,1.4):rnd(6,9),ph:rnd(0,7)});}}
 let nextSpawn=0;
 
@@ -483,10 +484,11 @@ function lightStage(p){return p.lightMode===2&&(p.fogF||p.fogR)?4:p.lightMode;}
 function updPlay(){if(G.shake>0&&!G.paused)G.shake--;if(K.gpsP){K.gpsP=false;if(P&&!MG&&typeof openGPS==='function')openGPS();}
  if(P&&!G.paused&&!MG&&(K.logP||TAPD&&inRect(TAPD,MONEY_R))){K.logP=false;TAPD=null;if(typeof openLedger==='function')openLedger('play');return;}
  if(P&&!G.paused&&!MG&&P.sub==='drive'&&TAPD&&G.helpBtn&&inRect(TAPD,G.helpBtn)){K.helpTap=true;TAPD=null;}
- if(P&&!G.paused&&!MG&&P.sub==='drive'&&!P.arriving){if(TAPD&&tiltOn())TAPD={x:TAPD.x,y:TAPD.y-scrDy(TAPD.x)};if(TAPD&&spotTap(TAPD))TAPD=null;if(TAPD){for(const c of (G.chips||[]))if(inRect(TAPD,c.r)){if(c.cancel){P.auto=null;flash('Megállás törölve.','#9fd8ff',80);}else if(!P.flat&&!P.rev)startAuto(c.p);TAPD=null;break;}
+ if(P&&!G.paused&&!MG&&P.sub==='drive'&&!P.arriving&&(typeof TM==='undefined'||TM.era==='now'&&!TM.fx)){if(TAPD&&tiltOn())TAPD={x:TAPD.x,y:TAPD.y-scrDy(TAPD.x)};if(TAPD&&spotTap(TAPD))TAPD=null;if(TAPD){for(const c of (G.chips||[]))if(inRect(TAPD,c.r)){if(c.cancel){P.auto=null;flash('Megállás törölve.','#9fd8ff',80);}else if(!P.flat&&!P.rev)startAuto(c.p);TAPD=null;break;}
   if(TAPD&&!P.flat&&!P.rev){const p=tapPOI(TAPD);if(p){TAPD=null;tryStopAt(p);}}}
   if(K.stopP){if(P.auto){P.auto=null;flash('Megállás törölve.','#9fd8ff',80);}else{const c=stopChips()[0];if(c)startAuto(c.p);}}}const L=LEGS[G.leg],t=G.t,T=G.trip;if(K.pauseP&&!MG)G.paused=!G.paused;if(G.paused)return;
  if(MG){updMini();engine(P.engineOff?0:850,0);return;}
+ if(typeof tmPre==='function'&&tmPre())return;/* időgép: töltés, átmenet, korszak (time.js) */
  updLooseW();if(K.sosP)openSOS();
  const s=seg();
  if(s!==P.lastSeg){segLeave(P.lastSeg);P.lastSeg=s;segEnter(s);const ln=locName(s.name||''),nm=s.type==='motorway'?s.name+' autópálya':s.type==='country'?(s.serp?s.name+' (szerpentin)':'Országút'):/-hágó$/.test(s.name||'')?s.name+', '+(ALT[s.name]||'')+' m':(ln!==s.name?ln+' ('+s.name+')':(s.name||''))+(s.type==='town'?' (város)':' (falu)');G.segInfo={txt:nm+' - '+QNAME[s.q]+' - '+s.limit+' km/h',t:220};}
@@ -766,7 +768,7 @@ function fixPose(){const f=P.fix,k=P.flat,wx=PX+(k==='f'?WHEELS[1]:WHEELS[0]),do
 let [DK,dg]=mk(W,H,SC*0.5);
 // előre elkészített fénykör: a sötétítő rétegből ezzel vágjuk ki a lámpák fényét (nem kell minden lámpához új színátmenet)
 let LSPR=null;const mkLSPR=()=>{const [c,x]=mk(64,64,1);x.fillStyle=rg(x,32,32,0,32,[[0,'rgba(0,0,0,0.9)'],[0.5,'rgba(0,0,0,0.5)'],[1,'rgba(0,0,0,0)']]);x.fillRect(0,0,64,64);return c;};LSPR=mkLSPR();
-function onSC(){TITLE_DRAWN=null;GRC=null;LSPR=mkLSPR();try{HUDC=null;TFX=null;POSTER=null;}catch(e){}try{STARS=null;}catch(e){}try{if(typeof CTBG!=='undefined')CTBG=null;}catch(e){}if(G&&G.state==='title'){try{render();}catch(e){}}[DK,dg]=mk(W,H,SC*0.5);COBBLE=null;for(const k in MAPCACHE)delete MAPCACHE[k];}
+function onSC(){TITLE_DRAWN=null;try{if(typeof tmFlush==='function')tmFlush();}catch(e){}GRC=null;LSPR=mkLSPR();try{HUDC=null;TFX=null;POSTER=null;}catch(e){}try{STARS=null;}catch(e){}try{if(typeof CTBG!=='undefined')CTBG=null;}catch(e){}if(G&&G.state==='title'){try{render();}catch(e){}}[DK,dg]=mk(W,H,SC*0.5);COBBLE=null;for(const k in MAPCACHE)delete MAPCACHE[k];}
 function darkness(g,L){let a=0;if(L.time==='night')a=0.62;else if(L.time==='dusk')a=0.26;else if(L.weather==='storm')a=0.3;else if(L.time==='sunset')a=0.05;
  if(L.time==='dusk'||L.time==='sunset')R(g,'rgba(255,130,60,0.1)',0,0,W,H);if(a<=0)return;
  dg.setTransform(SC*0.5,0,0,SC*0.5,0,0);dg.globalCompositeOperation='source-over';dg.clearRect(0,0,W,H);dg.fillStyle='rgba(8,12,38,'+a+')';dg.fillRect(0,0,W,H);dg.globalCompositeOperation='destination-out';
@@ -785,14 +787,16 @@ function towPose(g){const o=P.carOff,tw=P.tw;g.save();if(!tw){g.translate(o.x,o.
  const sy=x=>{const u=(x-B.sx+v*s)/c;if(u<-B.dr)return P.y;const uu=Math.min(156-B.dr,u);return B.sy+uu*s+v*c;};
  const xr=PX+WHEELS[0]+o.x,xf=PX+WHEELS[1]+o.x,yr=sy(xr),yf=sy(xf),ang=Math.atan2(yf-yr,xf-xr);
  g.translate(xr,yr);g.rotate(ang);g.translate(-(PX+WHEELS[0]),-P.y);}
-function drawPlayer(g,t){const fp=P.sub==='fix'?fixPose():null,fl=P.flat&&!(fp&&(fp.noWheel||P.fix>=478))?P.flat:null,lw=G.trip.lostW,sF=fl==='f'?3.2:lw==='f'?6:0,sR=fl==='r'?3.2:lw==='r'?6:0;
+function drawPlayer(g,t){if(typeof TM!=='undefined'){tmUnder(g,t);if(TM.hide)return;}const fp=P.sub==='fix'?fixPose():null,fl=P.flat&&!(fp&&(fp.noWheel||P.fix>=478))?P.flat:null,lw=G.trip.lostW,sF=fl==='f'?3.2:lw==='f'?6:0,sR=fl==='r'?3.2:lw==='r'?6:0;
  const gy=P.y,body=gy-55.5+(P.yF+sF+P.yR+sR)/2,pitch=Math.atan2((P.yF+sF)-(P.yR+sR),65);
  g.fillStyle=rg(g,PX+57,gy,4,60,[[0,'rgba(0,0,0,0.38)'],[1,'rgba(0,0,0,0)']]);g.save();g.translate(PX+57,gy);g.scale(1,0.07);g.beginPath();g.arc(0,0,60,0,TAU);g.fill();g.restore();
  if(P.inv>0&&((t>>2)&1))g.globalAlpha=0.55;
  const blinkOn=(t%40)<20;
- drawCarSide(g,PX,body,gy-55.5,{dirt:G.trip.dirt||0,dmg:1-hpOf(G.trip)/100,dz:G.trip.dz,lostW:lw,spd:Math.abs(P.kmh),airbag:G.trip.airbag===1?Math.min(1,(P.abT||0)/6):G.trip.airbag===2?2:0,scare:P.scare,lean:P.lean,t:t,ang:P.ang,pitch:pitch,wF:P.wF,wR:P.wR,hide:P.hide,door:P.door,brake:P.brake||P.sub!=='drive'||Math.abs(P.kmh)<0.5&&!P.arriving&&P.boarding<0,blink:(P.blink>0||P.haz||P.flat||P.sub==='fix')&&blinkOn,
+ const co={dirt:G.trip.dirt||0,dmg:1-hpOf(G.trip)/100,dz:G.trip.dz,lostW:lw,spd:Math.abs(P.kmh),airbag:G.trip.airbag===1?Math.min(1,(P.abT||0)/6):G.trip.airbag===2?2:0,scare:P.scare,lean:P.lean,t:t,ang:P.ang,pitch:pitch,wF:P.wF,wR:P.wR,hide:P.hide,door:P.door,brake:P.brake||P.sub!=='drive'||Math.abs(P.kmh)<0.5&&!P.arriving&&P.boarding<0,blink:(P.blink>0||P.haz||P.flat||P.sub==='fix')&&blinkOn,
   pos:P.lightMode>=1,lightsOn:P.lightMode>=2,high:P.lightMode===3||P.flashOn,fogF:P.fogF,fogR:P.fogR,rev:P.rev,flat:fl,noWheel:fp?fp.noWheel:null,jack:fp&&fp.jack?P.flat:null,lift:fp?fp.lift:0,
-  flap:P.sub==='pump'||(P.sub==='shop'&&P.shop&&P.shop.type==='fuel'),wiping:['rain','storm','snow'].includes(LEGS[G.leg].weather),bounce:P.kmh>1},lights);
+  flap:P.sub==='pump'||(P.sub==='shop'&&P.shop&&P.shop.type==='fuel'),wiping:['rain','storm','snow'].includes(LEGS[G.leg].weather),bounce:P.kmh>1};const rs=typeof TM!=='undefined'?tmCarO(co):null,hv=co.hov||0;
+ try{drawCarSide(g,PX,body-hv,gy-55.5-hv,co,lights);}finally{if(rs)rs();}
+ if(typeof TM!=='undefined')tmCarFX(g,t,body-hv,gy,co);
  g.globalAlpha=1;
  if(fp){if(fp.tri)triangle(g,fp.tri,gy+3);if(fp.old)wheel(g,fp.old.x,gy-WR+1,0,true);if(fp.spare)wheel(g,fp.spare.x,gy-WR,0,false);
   const hd=person(g,fp.px,gy+4,'apa',t,fp.mode,{dir:fp.dir,hand:fp.hand});
@@ -1001,7 +1005,7 @@ let GRC=null;const GRM=64;
 const tiltE=()=>{const t=P.tilt||0;return Math.sign(t)*Math.max(0,Math.abs(t)-0.01);};
 const tiltOn=()=>!LOWQ&&Math.abs(tiltE())>0.0015&&!P.carOff;
 function scrDy(x){return tiltOn()?-tiltE()*(x-PX-56):0;}
-function drawPlay(g){const L0=LEGS[G.leg],t=G.t;lights=[];const s=seg();
+function drawPlay(g){if(typeof TM!=='undefined'&&(TM.view!=='now'||TM.fx&&TM.fx.tun)){tmDraw(g);return;}const L0=LEGS[G.leg],t=G.t;lights=[];const s=seg();
  // tájegység-váltás (pl. alföld -> Alpok) lágy átúsztatással
  const L=legRg(L0,s.rg);if(G.rgCur!==L.region){G.rgPrev=G.rgCur;G.rgCur=L.region;G.rgT=G.rgPrev?60:0;}
  let ox=0,oy=0;if(G.shake>0){ox=rnd(-1.5,1.5);oy=rnd(-1.5,1.5);}
@@ -1036,7 +1040,7 @@ function drawPlay(g){const L0=LEGS[G.leg],t=G.t;lights=[];const s=seg();
  if(tilt){g=g0;const c=GRC.c,st=8;for(let x=0;x<W;x+=st){const sx=Math.round(x*SC),sw=Math.round((x+st)*SC)-sx,dy=Math.round(scrDy(x+st/2)*SC)/SC;
    g.drawImage(c,sx,0,sw,c.height,sx/SC,dy-GRM,sw/SC,c.height/SC);}
   for(let i=nL0;i<lights.length;i++){const l=lights[i],d=scrDy(l.x);l.y+=d;if(l.cone)l.g+=d;}}
- drawWeather(g,L,t);darkness(g,L);drawLaneGuide(g,t,L);drawBubble(g);g.restore();drawParts(g,false);drawHUDc(g);drawHelpBtn(g);if(P.sub==='drive'||P.sub==='total'||P.sub==='fix'||P.sub==='sos'){drawStrip(g);const la=drawLightAdvisor(g);if(P.sub==='drive')drawTownAdvisor(g,la?144:82);}if(P.fadeA>0)R(g,'rgba(0,0,0,'+P.fadeA+')',0,0,W,H);if(G.eyelid>0.02){const k=G.eyelid,hh=H*0.2*k;g.fillStyle=lg(g,0,0,0,hh+12,[[0,'#000'],[Math.max(0.01,hh/(hh+12)),'#000'],[1,'rgba(0,0,0,0)']]);g.fillRect(0,0,W,hh+12);g.fillStyle=lg(g,0,H,0,H-hh-12,[[0,'#000'],[Math.max(0.01,hh/(hh+12)),'#000'],[1,'rgba(0,0,0,0)']]);g.fillRect(0,H-hh-12,W,hh+12);const msg='Apa elbóbiskolt! Fáradt, állj meg pihenni!';const mw=textW(msg.toUpperCase())+16;frr(g,'rgba(120,20,20,0.9)',W/2-mw/2,H/2-8,mw,16,6);text(g,msg,W/2,H/2-3,'#ffffff',1,'center',null);}if(P.sub==='pump')drawPumpUI(g);if(P.sub==='wash')drawWashUI(g);if(P.sub==='sos')drawSOSUI(g);if(P.sub==='shop')drawShopUI(g);if(MG)drawMini(g);}
+ drawWeather(g,L,t);darkness(g,L);drawLaneGuide(g,t,L);drawBubble(g);g.restore();drawParts(g,false);drawHUDc(g);drawHelpBtn(g);if(P.sub==='drive'||P.sub==='total'||P.sub==='fix'||P.sub==='sos'){drawStrip(g);const la=drawLightAdvisor(g);if(P.sub==='drive')drawTownAdvisor(g,la?144:82);}if(P.fadeA>0)R(g,'rgba(0,0,0,'+P.fadeA+')',0,0,W,H);if(G.eyelid>0.02){const k=G.eyelid,hh=H*0.2*k;g.fillStyle=lg(g,0,0,0,hh+12,[[0,'#000'],[Math.max(0.01,hh/(hh+12)),'#000'],[1,'rgba(0,0,0,0)']]);g.fillRect(0,0,W,hh+12);g.fillStyle=lg(g,0,H,0,H-hh-12,[[0,'#000'],[Math.max(0.01,hh/(hh+12)),'#000'],[1,'rgba(0,0,0,0)']]);g.fillRect(0,H-hh-12,W,hh+12);const msg='Apa elbóbiskolt! Fáradt, állj meg pihenni!';const mw=textW(msg.toUpperCase())+16;frr(g,'rgba(120,20,20,0.9)',W/2-mw/2,H/2-8,mw,16,6);text(g,msg,W/2,H/2-3,'#ffffff',1,'center',null);}if(P.sub==='pump')drawPumpUI(g);if(P.sub==='wash')drawWashUI(g);if(P.sub==='sos')drawSOSUI(g);if(P.sub==='shop')drawShopUI(g);if(MG)drawMini(g);if(typeof TM!=='undefined')tmTop(g);}
 
 /* ---------- képernyők ---------- */
 const VIEWS=['side','front','rear','top'],VNAMES=['Oldalnézet','Elölnézet','Hátulnézet','Felülnézet'];
@@ -1227,7 +1231,7 @@ function update(){pauseWatch();if(!window.LAZY_DONE&&G.state!=='title'&&G.state!
   if(K.enterP&&G.st>40){SFX.click();G.leg++;if(G.leg>=LEGS.length){G.state='win';G.st=0;stat('wins');saveProf();checkAwards();SFX.win();try{localStorage.removeItem(saveKey());}catch(e){}G.save=null;}else{save(0);G.state='map';G.st=0;}}}
  else if(G.state==='over'){if(K.enterP&&G.st>50){SFX.click();G.trip.mood=3;startLeg(G.leg);}}
  else if(G.state==='win'){if(K.enterP&&G.st>60){SFX.click();G.state='title';G.menu=0;}}
- K.upP=K.dnP=K.honkP=K.enterP=K.pauseP=K.lightP=K.fogP=K.hazP=K.doorP=K.revP=K.radioP=K.hbP=false;K.enterKey=false;K.helpTap=false;K.cruiseP=false;K.stopP=false;K.logP=false;K.sosP=false;TAPD=null;K.num=0;TAP=null;}
+ K.upP=K.dnP=K.honkP=K.enterP=K.pauseP=K.lightP=K.fogP=K.hazP=K.doorP=K.revP=K.radioP=K.hbP=false;K.enterKey=false;K.helpTap=false;K.cruiseP=false;K.stopP=false;K.logP=false;K.sosP=false;K.kronoP=false;TAPD=null;K.num=0;TAP=null;}
 let TITLE_DRAWN=null;
 function render(){if(G.state==='title'&&!G.ledger){const k=SC+'|'+Math.round(G.menuR||0)+'|'+cv.width+'|'+(typeof crewCount==='function'?crewCount():5);if(TITLE_DRAWN===k)return;TITLE_DRAWN=k;}else TITLE_DRAWN=null;
  ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=true;
