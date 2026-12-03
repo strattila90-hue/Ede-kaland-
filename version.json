@@ -1,11 +1,11 @@
 {
- "version": "2.46.0",
+ "version": "2.46.1",
  "apk": 3,
  "files": {
   "index.html": 61299,
   "manifest.webmanifest": 863,
   "sw.js": 1503,
-  "js/core.js": 35113,
+  "js/core.js": 35139,
   "js/geo.js": 22119,
   "js/radio.js": 10650,
   "js/map.js": 10735,
@@ -20,7 +20,7 @@
   "js/wreck.js": 55861,
   "js/time.js": 47069,
   "js/eras.js": 53559,
-  "js/game.js": 173521,
+  "js/game.js": 173563,
   "js/app.js": 59537,
   "icons/icon-192.png": 27752,
   "icons/icon-512.png": 94753,

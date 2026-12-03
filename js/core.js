@@ -2,13 +2,13 @@
 /* =========================================================
    CSALÁDI VAKÁCIÓ – alapok: vászon, rajzoló segédek, betűk, hang, bemenet
    ========================================================= */
-const APP_VERSION='2.46.0';
+const APP_VERSION='2.46.1';
 const W=480,H=270,PX=70,ROADT=194,ROADB=262,LANE=[212,232,252];
 const TAU=Math.PI*2;
 let SC=2,LOWQ=false;
 try{if(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2){SC=1.5;LOWQ=true;}}catch(e){}
 /* ---- HIBANAPLÓ: hibák, váratlan leállások, fontos események; a főmenüben megnézhető és elküldhető ---- */
-const ELOG={k:'cv-log',max:250,list:[]};try{ELOG.list=JSON.parse(localStorage.getItem(ELOG.k)||'[]')||[];}catch(e){ELOG.list=[];}
+const ELOG={k:'cv-log',max:250,list:[]};try{const l=JSON.parse(localStorage.getItem(ELOG.k)||'[]');ELOG.list=Array.isArray(l)?l:[];}catch(e){ELOG.list=[];}
 function elogCtx(){try{const g=typeof G!=='undefined'?G:null,p=typeof P!=='undefined'?P:null;return (g?g.state:'?')+(g&&g.state==='play'?' sz'+(g.leg+1)+(p?' '+p.sub+' '+Math.round(p.kmh||0)+'km/h':''):'')+' SC'+SC+(typeof QT!=='undefined'&&QT!==null?' Q'+QT:'');}catch(e){return '?';}}
 let ELOG_T=0;function elogSave(){clearTimeout(ELOG_T);ELOG_T=setTimeout(()=>{try{localStorage.setItem(ELOG.k,JSON.stringify(ELOG.list.slice(-ELOG.max)));}catch(e){}},300);}
 function elog(kind,msg,now){const last=ELOG.list[ELOG.list.length-1];msg=String(msg).slice(0,400);

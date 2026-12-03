@@ -20,7 +20,7 @@ function newTrip(){return {log:[{a:500000,c:'start',l:'Kezdő keret',b:500000,km
 let SLOT=1;try{SLOT=Math.min(3,Math.max(1,+localStorage.getItem('cv-slot')||1));}catch(e){}
 function saveKey(n){n=n||SLOT;return n===1?'csaladi-vakacio-v2':'csaladi-vakacio-v2-s'+n;}
 function profKey(n){return 'cv-prof-'+(n||SLOT);}
-function loadProf(n){let p=null;try{p=JSON.parse(localStorage.getItem(profKey(n))||'null');}catch(e){}p=p||{};p.album=p.album||{};p.stats=p.stats||{};p.awards=p.awards||{};if(!p.name)p.name=(n||SLOT)+'. utazás';return p;}
+function loadProf(n){let p=null;try{p=JSON.parse(localStorage.getItem(profKey(n))||'null');}catch(e){}if(!p||typeof p!=='object'||Array.isArray(p))p={};p.album=p.album||{};p.stats=p.stats||{};p.awards=p.awards||{};if(!p.name)p.name=(n||SLOT)+'. utazás';return p;}
 let PROF=loadProf();
 function saveProf(){try{localStorage.setItem(profKey(),JSON.stringify(PROF));}catch(e){}}
 /* ---- útinapló (statisztika) és kitüntetések, mentési helyenként ---- */
