@@ -51,10 +51,11 @@ async def main():
             fu=await pg.evaluate("[TM.fuel,ERA[TM.era].it,TM.ents.filter(e=>e.k==='item').length]");print(to,'üzemanyag, tárgy, darab:',fu)
             await pg.evaluate("G.trip.mood=3;G.trip.food=80")
             if fu[0]>1 or fu[2]<5:bad.append(to+': nem jó a kezdő üzemanyag / tárgyak')
-            # tárgy felvétele
-            await pg.evaluate("const a=TM.ents.find(e=>e.k==='item');P.lane=a.lane;P.y=LANE[a.lane];P.dist=a.x-150;P.cruise=60;P.kmh=60;")
+            # tárgy felvétele (nanokorban a felhők szándékosan elnyelik a nanomagot – a felvétel próbája alatt ne legyenek)
+            await pg.evaluate("if(TM.era==='nano'){TM.ents=TM.ents.filter(e=>e.k!=='swarm');TM.dynCD=1e6;}const a=TM.ents.find(e=>e.k==='item');P.lane=a.lane;P.y=LANE[a.lane];P.dist=a.x-150;P.cruise=60;P.kmh=60;")
             await pg.wait_for_timeout(2400)
             if await pg.evaluate("TM.fuel")<1:bad.append(to+': nem lehetett tárgyat felvenni')
+            await pg.evaluate("if(TM.era==='nano')TM.dynCD=120")
             # kapcsolat: megállás mellette a felső sávban, Enter
             nb=await pg.evaluate("(()=>{const n=TM.ents.find(e=>e.k==='npc'&&e.st===0);P.lane=0;P.y=LANE[0];P.vy=0;P.dist=n.x-112-50;P.kmh=0;P.cruise=0;return [n.c.kind,TM.fuel,G.trip.mood];})()")
             await pg.wait_for_timeout(400);await pg.screenshot(path=OUT+'time_'+to+'_npc.png')
