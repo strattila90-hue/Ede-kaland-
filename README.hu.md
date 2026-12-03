@@ -10,7 +10,7 @@
 
 ---
 
-# 🚐 Családi Vakáció – v2.46.0
+# 🚐 Családi Vakáció – v2.46.1
 
 Családi autós kalandjáték. A család **Komáromból, a Táncsics Mihály utcából** indul, és bejárja Európát, valós távolságokon és valós fogyasztással, **forintban** számolva.
 
@@ -41,7 +41,7 @@ A fogyasztás a sebességtől, a gyorsítástól, az út típusától, a hótól
 
 A játékbeli kilométer **kétszer olyan gyorsan telik** (v2.43), mint a valóságban: 90 km/h-val 1 km 20 másodperc, így Komáromtól Bábolnáig kb. 8 perc, Komáromtól Siófokig kb. egy óra. A teljes út kb. 9 700 km, így sokkal messzebbre el lehet jutni.
 
-A játék 10 másodpercenként (és háttérbe kerüléskor) automatikusan menti az állást, így az út több napon át is folytatható. A főmenüben választható **Gyorsított (5x)** utazás is (ennél gyorsabb nincs), de alapból valós idővel megy. A megtett utat a mentés kilométerben tárolja, így egy elkezdett utazásban a km és a méter sosem vész el és nem ugrik, akkor sem, ha közben átállítod a gyorsítást. A kijelzett megtett út méterre pontos: 90 km/h-val 50 métert teszel meg másodpercenként (1 km = 20 mp), és a kijelző a métereket is mutatja (pl. 10,305 / 167 km). Gyorsított és turbó módban a táv rövidebbre van sűrítve, ezért ilyenkor a kijelző mellett ott a szorzó (5x, 20x).
+A játék 10 másodpercenként (és háttérbe kerüléskor) automatikusan menti az állást, így az út több napon át is folytatható. Ha a telefon tárhelyén a hibanapló vagy egy utazás-profil megsérül, a játék akkor is elindul (v2.46.1), a sérült részt üresen kezdi. A főmenüben választható **Gyorsított (5x)** utazás is (ennél gyorsabb nincs), de alapból valós idővel megy. A megtett utat a mentés kilométerben tárolja, így egy elkezdett utazásban a km és a méter sosem vész el és nem ugrik, akkor sem, ha közben átállítod a gyorsítást. A kijelzett megtett út méterre pontos: 90 km/h-val 50 métert teszel meg másodpercenként (1 km = 20 mp), és a kijelző a métereket is mutatja (pl. 10,305 / 167 km). Gyorsított és turbó módban a táv rövidebbre van sűrítve, ezért ilyenkor a kijelző mellett ott a szorzó (5x, 20x).
 
 ## 🤝 Találkozások az idősíkokban (v2.46)
 
