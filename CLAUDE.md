@@ -4,6 +4,14 @@ Magyar nyelvű, böngészőben futó családi autós játék (PWA), GitHub Pages
 Nincs build lépés, nincs csomagkezelő: sima HTML + klasszikus `<script>` fájlok, közvetlenül szerkeszthetők.
 A felhasználó magyarul ír, a játék szövegei, a commit üzenetek és a README is magyarul vannak.
 
+## Munkamódszer
+Andrej Karpathy megfigyelései alapján (multica-ai/andrej-karpathy-skills), ehhez a projekthez igazítva.
+
+1. **Előbb gondolkodj.** Mondd ki a feltevéseidet. Ha a kérés kétféleképpen érthető, és a kettő mást eredményez, kérdezz; ha nem, válaszd a kézenfekvőt, és írd le, mit választottál. Ha van egyszerűbb út, mondd meg.
+2. **Egyszerűség.** Csak azt építsd meg, amit kértek: kéretlen funkció, egyszer használt absztrakció, nem kért beállítás nélkül. Ha 200 sor helyett 50 is elég, írd át.
+3. **Sebészi pontosság.** Csak ahhoz nyúlj, amit a kérés érint; a szomszédos kódot, megjegyzést, formázást ne „szépítsd”, a meglévő stílust kövesd. A nem kapcsolódó hibát vagy holt kódot jelezd, de kérés nélkül ne javítsd. Ami a saját változásod miatt maradt árván, azt töröld. Minden módosított sor vezethető legyen vissza a kérésre.
+4. **Ellenőrizhető cél.** Hibánál előbb reprodukáld (lehetőleg teszttel), csak utána javíts. Többlépéses munkánál írj rövid tervet, lépésenként ellenőrzéssel. Csak akkor mondd, hogy kész, ha az ellenőrzés le is futott (legalább `node --check` és `tests/flash.py`).
+
 ## Parancsok
 
 ```bash
