@@ -32,6 +32,7 @@ python3 tests/crash.py     # ~3 perc, törésteszt: saját vezetés, fékpróba,
 python3 tests/wreck.py     # ~1 perc, roncsoló műhely: mind a 11 eszköz a gombsor kattintásával és egérrel; elvárt: ERR [], leszakadt részek (képek: tests/out/wreck_*.png)
 python3 tests/terrain.py   # ~1 perc, domborzat minden szakaszon, Vršič-hágó (50 hajtű, csúszás, autopilóta), lejtős rajz éjjel, határ, helyi nevek; elvárt: HIBÁK 0, ERR []
 python3 tests/time.py      # ~4 perc, időgép: családi autóval nem indul, Kronosz 88 km/h 5 mp, mind a 8 idősík (üzemanyag, feladatok), vissza ugyanott, folytatás kevés üzemanyagnál, dizájnok, mentés korszakban; elvárt: HIBÁK 0, ERR [] (képek: tests/out/time_*.png)
+python3 tests/gpsstop.py  # ~30 mp, távoli megálló a GPS-térképről (ikonra kattintás -> autopilóta odavisz és megáll); elvárt: HIBÁK 0, ERR []
 python3 tests/soak.py      # ~20 perc, mind a 22 szakasz; elvárt: "HIBÁK 0", legsDone 22, win 1, pageerrors []
 ```
 

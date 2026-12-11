@@ -955,6 +955,7 @@ function upcoming(){const out=[],front=P.dist+112,fk=pxToKm(LEG,front);
  for(const l of LEG.lights){const d=(pxToKm(LEG,l.x)-fk);if(d>0&&d<2)out.push({k:'light',d:d,n:'Lámpa',st:lightState(l,G.t)});}
  for(let i=1;i<LEG.segs.length;i++){const s=LEG.segs[i],d=(pxToKm(LEG,s.x0)-fk),pv=LEG.segs[i-1];if(d<0||d>3)continue;
   if((s.type==='town'||s.type==='village')&&s.name&&s.name!==pv.name)out.push({k:'town',d:d,n:s.name});else if(s.type==='motorway'&&pv.type!=='motorway')out.push({k:'motorway',d:d,n:s.name||'Autópálya'});}
+ if(P.auto&&P.auto.p){const p=P.auto.p,d=pxToKm(LEG,p.x)-fk;if(d>2)out.push({k:p.type,d:d,n:poiName(p),p:p,sel:true});}/* a GPS-en választott távoli megálló */
  const dd=(pxToKm(LEG,LEG.len)-fk);if(dd>0)out.push({k:'flag',d:dd,n:LEGS[G.leg].to.split(' (')[0]});
  for(const e of ents){const d=(pxToKm(LEG,e.x)-fk);if(d<0||d>0.4)continue;
   if(e.kind==='hole'||e.kind==='cone'||e.kind==='animal'||(e.kind==='traffic'&&(e.wreck||e.jam||e.help))){if(e.kind!=='traffic'&&e.lane!==undefined&&e.lane!==P.lane&&e.kind!=='animal')continue;
@@ -980,7 +981,7 @@ function drawStrip(g){const x0=6,x1=W-6,y0=51,h=26,ly=y0+13,cx=x0+14,ax=cx+12,bx
  // a „2 km” jelölés csak akkor, ha nincs alatta ikon
  if(!items.some(it=>it.x>bx-22))text(g,'2 km',bx-1,y0+2,'rgba(255,255,255,0.4)',0.6,'right',null);
  // a sávon túli (kút, cél) feliratok helye előre foglalt, a közeli feliratok nem csúsznak rájuk
- far.sort((a,b)=>a.d-b.d);const fl=far.find(o=>o.k==='flag'),fo=far.find(o=>o.k!=='flag');occ.push([bx+2,x1]);G.stripHits=[];for(const it of items)if(it.o.p&&POI_W[it.o.p.type])G.stripHits.push({x:it.x,p:it.o.p});
+ far.sort((a,b)=>a.d-b.d);const fl=far.find(o=>o.k==='flag'),fo=far.find(o=>o.sel)||far.find(o=>o.k!=='flag');occ.push([bx+2,x1]);G.stripHits=[];for(const it of items)if(it.o.p&&POI_W[it.o.p.type])G.stripHits.push({x:it.x,p:it.o.p});
  for(let i=items.length-1;i>=0;i--){const it=items[i],o=it.o,x=it.x,warn=o.k==='warn',iy=ly-12;
   if(warn&&(G.t>>3)&1)frr(g,'rgba(255,60,40,0.55)',x-7.5,iy-2.5,15,15,3);
   if(P.auto&&P.auto.type===o.k&&o.d<2.5)frr(g,'rgba(124,217,156,0.55)',x-7.5,iy-2.5,15,15,3);
@@ -989,7 +990,7 @@ function drawStrip(g){const x0=6,x1=W-6,y0=51,h=26,ly=y0+13,cx=x0+14,ax=cx+12,bx
  for(const it of items){const o=it.o,ds=o.d<1?Math.max(10,Math.round(o.d*1000/10)*10)+' m':fmt(o.d,1)+' km',w=textW(ds.toUpperCase())*0.8;
   const lx=Math.min(it.x,bx-w/2);if(free(lx-w/2-1,lx+w/2+1))text(g,ds,lx,ly+3,o.k==='warn'?'#ffb3a8':o.d<0.2?'#ffd84a':'#dfe6ee',0.8,'center',null);}
  // a sávon túli: következő kút és a cél
- [fo,fl].forEach((o,i)=>{if(!o)return;const x=bx+15+i*27;if(o.p&&POI_W[o.p.type])G.stripHits.push({x:x,p:o.p});g.save();g.translate(x,ly-7.5);g.scale(1.25,1.25);upIcon(g,o.k,-4.5,-4.5,o.st);g.restore();text(g,(o.d<10?fmt(o.d,1):fmt(o.d))+' km',x,ly+3,'#dfe6ee',0.65,'center',null);});}
+ [fo,fl].forEach((o,i)=>{if(!o)return;const x=bx+15+i*27;if(o.p&&POI_W[o.p.type])G.stripHits.push({x:x,p:o.p});if(o.sel)frr(g,'rgba(124,217,156,0.55)',x-7.5,ly-14,15,15,3);g.save();g.translate(x,ly-7.5);g.scale(1.25,1.25);upIcon(g,o.k,-4.5,-4.5,o.st);g.restore();text(g,(o.d<10?fmt(o.d,1):fmt(o.d))+' km',x,ly+3,'#dfe6ee',0.65,'center',null);});}
 /* ---- település-előjelző: következő város/falu (vagy a vége), távolság, korlát, tanács ---- */
 function nextTown(){const front=P.dist+112,fk=pxToKm(LEG,front),segs=LEG.segs;let best=null;
  for(let k=1;k<segs.length;k++){const s=segs[k],pv=segs[k-1];

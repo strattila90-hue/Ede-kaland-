@@ -78,9 +78,11 @@ function gpsDraw(now){const cv2=$('gpsc'),g=cv2.getContext('2d'),w=GV.w,h=GV.h,d
   poly(pts,lw+3.4,C.ro);poly(done,lw+1,C.done);poly(ahead,lw+1.4,C.rt);if(z>=120)poly(ahead,1,'rgba(255,255,255,0.7)',[3,5]);}
  // megállók az aktuális szakaszon (közelről)
  const occ=[];const free=(x,y,ww,hh)=>{for(const o of occ)if(x<o[0]+o[2]&&x+ww>o[0]&&y<o[1]+o[3]&&y+hh>o[1])return false;occ.push([x,y,ww,hh]);return true;};
- if(z>=320&&gpsLive()){const seen={};g.textAlign='center';g.textBaseline='middle';g.font='13px '+GV.ff;for(const p of LEG.pois){if(p.type==='veda'||!GPS_ICON[p.type])continue;const pk=pxToKm(LEG,p.x);if(pk<km-0.3)continue;
+ GV.hits=[];/* koppintható megállók: a kiválasztott (P.auto) zöld gyűrűt kap, és mindig látszik */
+ if(z>=200&&gpsLive()){const seen={},sel=P.auto&&P.auto.p;g.textAlign='center';g.textBaseline='middle';g.font='13px '+GV.ff;const ps=sel?[sel].concat(LEG.pois.filter(p=>p!==sel)):LEG.pois;for(const p of ps){if(p.type==='veda'||!GPS_ICON[p.type])continue;const pk=pxToKm(LEG,p.x);if(pk<km-0.3)continue;
   const q=gpsPos(G.leg,pk),x=gpsX(q[1]),y=gpsY(MY(q[0]));if(x<-20||x>w+20||y<-20||y>h+20)continue;const key=Math.round(x/22)+'|'+Math.round(y/22);if(seen[key])continue;seen[key]=1;
-  g.fillStyle='rgba(0,0,0,0.25)';g.beginPath();g.arc(x,y+1.5,10,0,TAU);g.fill();g.fillStyle='#ffffff';g.beginPath();g.arc(x,y,10,0,TAU);g.fill();g.strokeStyle=C.rt;g.lineWidth=1.6;g.stroke();g.fillStyle='#000';g.fillText(GPS_ICON[p.type],x,y+0.5);occ.push([x-10,y-10,20,20]);}}
+  if(p===sel){g.fillStyle='rgba(46,170,90,0.35)';g.beginPath();g.arc(x,y,16,0,TAU);g.fill();}
+  g.fillStyle='rgba(0,0,0,0.25)';g.beginPath();g.arc(x,y+1.5,10,0,TAU);g.fill();g.fillStyle='#ffffff';g.beginPath();g.arc(x,y,10,0,TAU);g.fill();g.strokeStyle=p===sel?'#2eaa5a':C.rt;g.lineWidth=p===sel?2.6:1.6;g.stroke();g.fillStyle='#000';g.fillText(GPS_ICON[p.type],x,y+0.5);occ.push([x-10,y-10,20,20]);GV.hits.push({x:x,y:y,p:p});}}
  // városok
  const ends=new Set(LEGS.flatMap(L2=>[L2.from.split(',')[0],L2.to.split(' (')[0]])),onRoute=new Set(LEGS.flatMap(L2=>L2.path));
  const list=[];for(const nm in GEOC){const rk=ends.has(nm)?0:onRoute.has(nm)?1:2;if(rk===1&&z<45||rk===2&&z<150)continue;const c=GEOC[nm],x=gpsX(c[1]),y=gpsY(MY(c[0]));if(x<-60||x>w+60||y<-20||y>h+20)continue;list.push([rk,nm,x,y]);}
@@ -126,6 +128,11 @@ function gpsInfo(){const L=LEGS[G.leg],km=gpsKm(),rem=Math.max(0,L.km-km),tot=LE
  $('gpsInfo').querySelectorAll('li').forEach(el=>el.addEventListener('click',()=>{const q=gpsPos(G.leg,+el.dataset.k);gpsFree();gpsSet(q[1],MY(q[0]),Math.max(GV.z,420),true);haptic(10);}));
  const tg=$('gpsInfo').querySelector('.tg');tg.addEventListener('click',()=>{$('gpsInfo').classList.toggle('full');tg.textContent='Következő megállók '+($('gpsInfo').classList.contains('full')?'▴':'▾');});}
 
+/* koppintás egy megálló ikonjára: oda állunk meg (Apa autopilótája visz oda), a térkép bezárul */
+function gpsPick(pt){if(!gpsLive()||!GV.hits||P.sub!=='drive'||P.arriving||(typeof TM!=='undefined'&&(TM.era!=='now'||TM.fx)))return false;let best=null,bd=18;
+ for(const h of GV.hits){const d=Math.hypot(pt.x-h.x,pt.y-h.y);if(d<bd){bd=d;best=h.p;}}if(!best)return false;
+ closeGPS();tryStopAt(best);return true;}
+
 /* ---------- megnyitás / bezárás ---------- */
 function openGPS(){if(!document.getElementById('gpsv')||GV.open||typeof GEO==='undefined'||!G.trip)return;if(G.state==='play'){if(!P||!LEG)return;GV.wasPaused=!!G.paused;G.paused=true;}else if(G.state!=='map')return;GV.open=true;G.gps=true;K.gas=K.brake=false;
  const el=$('gpsv'),L=LEGS[G.leg];el.classList.toggle('night',L.time==='night'||L.time==='dusk');el.classList.add('open');gpsResize();gpsInfo();
@@ -145,7 +152,8 @@ function closeGPS(){if(!GV.open)return;GV.open=false;cancelAnimationFrame(GV.raf
   else if(GV.drag){const p=GV.ptrs[e.pointerId];if(!GV.drag.moved&&Math.hypot(p.x-GV.drag.sx,p.y-GV.drag.sy)>6){GV.drag.moved=true;gpsFree();}
    if(GV.drag.moved){GV.cx-=(p.x-GV.drag.x)/GV.z;GV.cy+=(p.y-GV.drag.y)/GV.z;}GV.drag.x=p.x;GV.drag.y=p.y;}});
  const up=e=>{if(!GV.ptrs[e.pointerId])return;const p=GV.ptrs[e.pointerId];delete GV.ptrs[e.pointerId];
-  if(GV.drag&&!GV.drag.moved){const now=performance.now();if(now-GV.lastTap<320){gpsZoomAt(p.x,p.y,2);GV.lastTap=0;}else GV.lastTap=now;}
+  if(GV.drag&&!GV.drag.moved&&gpsPick(p)){GV.drag=null;GV.lastTap=0;}
+  else if(GV.drag&&!GV.drag.moved){const now=performance.now();if(now-GV.lastTap<320){gpsZoomAt(p.x,p.y,2);GV.lastTap=0;}else GV.lastTap=now;}
   const ids=Object.keys(GV.ptrs);if(ids.length===1){const q=GV.ptrs[ids[0]];GV.drag={x:q.x,y:q.y,sx:q.x,sy:q.y,moved:true};GV.pinch=null;}else if(!ids.length){GV.drag=null;GV.pinch=null;}};
  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
  c.addEventListener('wheel',e=>{e.preventDefault();const p=pt(e);gpsZoomAt(p.x,p.y,Math.exp(-clamp(e.deltaY,-120,120)*0.0022));},{passive:false});
