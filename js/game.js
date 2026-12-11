@@ -885,7 +885,7 @@ function drawUpcoming(g,x0,y0,maxY){const list=upcoming();let y=y0;const w=W-3-x
   const nm=o.n.toUpperCase(),room=w-14-textW(ds)-6;let nn=nm;while(nn.length>2&&textW(nn)>room)nn=nn.slice(0,-1);if(nn!==nm)nn=nn.slice(0,-1)+'.';text(g,nn,x0+13,y+3,'#9fb0c2',1,'left',null);y+=13;}}
 /* ---- felső haladási sáv: balra az autó, jobbra 2 km-ig minden, ami jön (ikonok, távolság), a végén a következő kút és a cél ---- */
 function drawStrip(g){const x0=6,x1=W-6,y0=51,h=26,ly=y0+13,cx=x0+14,ax=cx+12,bx=x1-58;
- frr(g,'rgba(8,11,18,0.74)',x0,y0,x1-x0,h,7);
+ frr(g,'rgba(8,11,18,0.9)',x0,y0,x1-x0,h,7);
  const X=d=>ax+(bx-ax)*Math.sqrt(clamp(d/2,0,1));
  // pálya: a már elhagyott rész sárga, előre szaggatott
  R(g,'#ffd84a',x0+5,ly,cx-x0-5,1.4);for(let x=ax;x<bx;x+=6)R(g,'rgba(255,255,255,0.35)',x,ly,3.5,1.2);
@@ -966,7 +966,7 @@ function drawLightAdvisor(g){if(!LEG||!P)return false;const kp=LEG.kmPerPx,front
  return true;}
 function drawHUD(g){const L=LEGS[G.leg],T=G.trip,s=seg(),t=G.t,blinkOn=(t%40)<20;
  // bal oldal: műszerfal
- frr(g,'rgba(8,11,18,0.85)',3,3,204,46,10);g.strokeStyle='rgba(255,255,255,0.14)';g.lineWidth=0.7;rrect(g,3,3,204,46,10);g.stroke();
+ frr(g,'rgba(8,11,18,0.93)',3,3,204,46,10);g.strokeStyle='rgba(255,255,255,0.14)';g.lineWidth=0.7;rrect(g,3,3,204,46,10);g.stroke();
  const sp=Math.abs(P.kmh),over=P.kmh>s.limit+5;gauge(g,26,26,19,sp,200,10);text(g,String(Math.round(sp)),26,31,over?'#ff6b6b':'#ffffff',1,'center',null);
  gauge(g,67,27,15,P.rpm||0,7000,7,6/7);text(g,String(P.gear||'N'),67,29,'#ffd84a',1,'center',null);if(P.cruise){frr(g,'#123a5a',52,40,30,9,3);text(g,'T'+P.cruise,67,41,'#7fd1ff',1,'center',null);}
  const fl=T.fuel/CAR.tank;frr(g,'#1b212b',89,8,5,28,2);frr(g,fl>0.25?'#5bd06a':fl>0.12?'#ffcf33':'#ff4d4d',89.6,8.6+26.8*(1-fl),3.8,26.8*fl,1.6);text(g,'F',96,8,'#8a96a6',1,'left',null);text(g,'E',96,29,'#8a96a6',1,'left',null);
@@ -978,9 +978,9 @@ function drawHUD(g){const L=LEGS[G.leg],T=G.trip,s=seg(),t=G.t,blinkOn=(t%40)<20
   ['fuel',T.fuel<7],['radio',radio.on],['tyre',!!P.flat||!T.spare],['brake',!!P.hb]];
  lamps.forEach((l,i)=>lamp(g,134+(i%5)*14,9+Math.floor(i/5)*12,l[0],l[1]));
  // közép: kedv
- for(let i=0;i<5;i++)text(g,'♥',W/2-17+i*7,31,i<T.mood?'#ff4d6d':'#3a404c',1,'left',null);{const m=Math.floor((T.driveS||0)/60);text(g,'Vez. '+m+' p',W/2,(L.live?50:41),m>=30?((t>>4)&1?'#ff6b6b':'#ffcf33'):m>=25?'#ffcf33':'#8a96a6',1,'center',null);}if(L.live)text(g,fmt(L.temp,0)+' °C'.replace('°',''),W/2,41,'#9fd8ff',1,'center');
+ frr(g,'rgba(8,11,18,0.6)',W/2-30,27,60,L.live?32:23,6);/* a szívek és a vezetési idő ne az égre íródjon */for(let i=0;i<5;i++)text(g,'♥',W/2-17+i*7,31,i<T.mood?'#ff4d6d':'#3a404c',1,'left',null);{const m=Math.floor((T.driveS||0)/60);text(g,'Vez. '+m+' p',W/2,(L.live?50:41),m>=30?((t>>4)&1?'#ff6b6b':'#ffcf33'):m>=25?'#ffcf33':'#8a96a6',1,'center',null);}if(L.live)text(g,fmt(L.temp,0)+' °C'.replace('°',''),W/2,41,'#9fd8ff',1,'center');
  // jobb oldal: út, pénz, készletek
- const rx=W-207;frr(g,'rgba(8,11,18,0.85)',rx,3,204,46,10);g.strokeStyle='rgba(255,255,255,0.14)';g.lineWidth=0.7;rrect(g,rx,3,204,46,10);g.stroke();
+ const rx=W-207;frr(g,'rgba(8,11,18,0.93)',rx,3,204,46,10);g.strokeStyle='rgba(255,255,255,0.14)';g.lineWidth=0.7;rrect(g,rx,3,204,46,10);g.stroke();
  const route=(L.from.split(',')[0]+' > '+L.to).toUpperCase();text(g,route.length>21?route.slice(0,20)+'.':route,rx+7,8,'#ffd84a',1,'left',null);{const lt=G.lastTx&&G.lastTx.t<110?G.lastTx:null;if(lt)lt.t++;const ms=lt&&lt.t<80?(lt.a>0?'+':'-')+fmt(Math.abs(lt.a))+' Ft':fmt(T.money)+' Ft';const mw=textW(ms)+16;
   frr(g,lt&&lt.t<80?(lt.a>0?'rgba(40,140,70,0.55)':'rgba(170,50,50,0.5)'):'rgba(255,255,255,0.08)',W-8-mw,3.5,mw+3,10,5);
   text(g,ms,W-13,6,lt&&lt.t<80?'#ffffff':T.money<0?'#ff8a8a':'#b7ffcf',1,'right',null);poly(g,'rgba(255,255,255,0.55)',[[W-10.5,6],[W-7.5,8.5],[W-10.5,11]]);}

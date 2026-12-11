@@ -401,4 +401,9 @@ $('setEasy').addEventListener('change',e=>{PROF.easy=e.target.checked;saveProf()
 $('setBatt').addEventListener('change',e=>{setBatt(e.target.checked);MENU_SIG='?';});
 document.querySelectorAll('#settings input[type=range]').forEach(r=>r.addEventListener('input',()=>{initAudio();setVol(r.dataset.k,r.value/100);r.nextElementSibling.textContent=r.value+'%';if(r.dataset.k==='sfx')tone(880,0.08,'square',0.08);if(r.dataset.k==='voice'){clearTimeout(window.VTST);window.VTST=setTimeout(()=>{TTS.last='';speak('Szia! Indulhatunk?','anya');setTimeout(()=>{TTS.last='';speak('Mehetünk!','apa');},1500);},350);}}));
 ['pointerdown','touchstart'].forEach(ev=>{$('album').addEventListener(ev,e=>e.stopPropagation(),{passive:true});$('settings').addEventListener(ev,e=>e.stopPropagation(),{passive:true});});
+/* számítógépen: kéz alakú egérmutató a vásznon kattintható dolgok (megállóhely-csipek, megállók, pénz, SEGÍTEK) fölött */
+{let hvT=0;cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const n=performance.now();if(n-hvT<90)return;hvT=n;let on=false;
+ try{if(G.state==='play'&&P&&!G.paused&&!MG&&P.sub==='drive'){const r=cv.getBoundingClientRect(),q={x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};
+  on=(G.chips||[]).some(c=>inRect(q,c.r))||inRect(q,MONEY_R)||(G.helpBtn&&inRect(q,G.helpBtn))||!!tapPOI(typeof tiltOn==='function'&&tiltOn()?{x:q.x,y:q.y-scrDy(q.x)}:q);}}catch(err){}
+ const c=on?'pointer':'';if(cv.style.cursor!==c)cv.style.cursor=c;});}
 window.APP_OK=true;

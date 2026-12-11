@@ -10,7 +10,7 @@
 
 ---
 
-# 🚐 Családi Vakáció – v2.47.0
+# 🚐 Családi Vakáció – v2.48.0
 
 Családi autós kalandjáték. A család **Komáromból, a Táncsics Mihály utcából** indul, és bejárja Európát, valós távolságokon és valós fogyasztással, **forintban** számolva.
 
@@ -220,6 +220,8 @@ A főmenü egyetlen álló kép, családi road movie plakát: naplemente csíkos
 
 **Koppints oda, ahol meg akarsz állni:** egy boltra, hipermarketre, trafikra, újságosra, benzinkútra, gyorsétteremre, pihenőre, szervizre vagy autómosóra koppintva (gépen kattintva), vagy a felső haladási sávon az ikonjára, az autó kijelzi a megállást, behúzódik a szélső sávba, odamegy és megáll. Újabb koppintás a megállást törli. Ha a hely már elmaradt, vagy olyan közel van, hogy a sebesség miatt nem lehet biztonságosan megállni, a játék szól.
 
+**v2.48: okosabb autopilóta.** Megállás felé menet az autó magától kikerüli az előtte lévő akadályokat (kátyú, tócsa, útépítés bójái, baleset, lerobbant autó): ha a szomszéd sáv szabad (mellette és előtte sincs semmi, hátulról sem jön gyorsabb autó), átsorol, majd vissza. A lassú járművet (traktor, kamion) megelőzi, ha még messze a cél. Az előtte haladóhoz igazodik: a féktávolság alapján lassít, ha fogy a hely, és gyorsít, ha nő. Álló akadály előtt megáll, ha nem tudja kikerülni; állat előtt lelassít. A célnál csak a szélső sávból áll meg: ha mellette még foglalt, lassan továbbgurul, és amint lehet, behúzódik. **A sávváltás is gyorsabb nagyobb sebességnél**, exponenciálisan: 130 km/h-nál kb. másfélszer olyan gyors, mint régen, lassan menet ugyanolyan finom.
+
 A megállókat előjelző tábla jelzi („Benzinkút 500 m”), a következők pedig a kijelző alatt is látszanak:
 
 - **Benzinkút (16 termék):** tankolás és bolt: szendvics, hot dog, croissant, energiaital, chips, gumicukor, pótkerék, ablakmosó, motorolaj, illatosító. Autópályán kb. 40 km-enként.
@@ -268,6 +270,8 @@ Erős ütközésnél kinyílik a **légzsák**, és leeresztve ott lóg a javít
 **Totálkár (0%):** a kép egyszer, röviden megremeg, aztán jön a **tréler** (50 000 Ft). A billenő plató hátracsúszik és lebillen a földig (nem megy át a tréler kerekein), a csörlő felhúzza rá az autót, amelynek kerekei végig a platón gördülnek, majd a plató visszabillen, és elviszi a legközelebbi **szervizbe 1 km-rel hátrébb**. Ott megjavítják: karosszéria és fényezés 186 000 Ft, fényszóró, lökhárító, tükör 46 500 Ft, légzsák 118 000 Ft. Utána a szerviztől folytatódik az út. Minden tétel bekerül a költségnaplóba.
 
 **v2.47: részletesebb tréler, kerekek, kosz és folyadékok.** A tréler kerekei forognak, ahogy érkezik és elmegy. Új a szerkezete: hátsó ikersárvédő a két tengely fölött, sötét kerékjárati dob a fülkében peremmel, sárfogók, csavarsoros alváz, szerszámláda, üzemanyagtartály, csuklós forgóbak a plató végén és aláfutásgátló. Billentéskor egy segédkeret és két hidraulikus munkahenger emeli a platót, a csörlő kötele pedig végig az autó vonószeméhez fut, miközben az autó kerekei felgördülnek. A teherautók kerekén acélfelni szellőzőnyílásokkal és kerékanyákkal, a gumin forgó futófelület-bordák. A családi autó kerékjárati dobja bordázott műanyag dobbetétet és rugóstag-tányért kapott, a keréken forgó futófelület-minta és álló, piros féknyereg látszik. A **kosz** is részletesebb: a kerekek hátrafelé, felfelé szórt sárja legyezőszerűen a kerékjáratok mögött, sáros küszöb és kerékjárat-perem, lefolyó porcsíkok az ablakok alatt, poros üveg, koszos felni és sáros gumi. A **folyadékok** élethűbben folynak: a csepp megnő, leválik, gyorsulva esik és megnyúlik, a földön szétfröccsen és fodrot vet; menet közben lemarad az autó mögött. Álló autó alatt a tócsa lassan szétterül, szabálytalan szélű és fénylik. A töréstesztben is ilyenek a cseppek és a tócsák.
+
+**v2.48: élethűbb sérülés, szebb járművek.** A sérült forgalmi járműveken a gyűrődés a karosszérián belül, a jármű saját színében látszik, ívelt redőkkel; kitört lámpa, felpúposodott motorháztető (a régi átlós „pálca” helyett), az úton lógó lökhárító, üvegszilánkok és törmelék; az álló roncs alól csöpög és szétterül az olaj és a hűtővíz, a szétszakadt hűtőből gőz száll. Az oldalütés mély, árnyékolt horpadás. A mintázat már nem villog mozgó sérült autón. A motorosnál csak karc, lelógó lámpa és szilánkok vannak. A családi autón a gyűrődések, a motorháztető és az ajtók gyűrt éle ívelt, a megcsúszott ajtórés vékonyabb. A traktornak saját, halszálka-bordás kereke van sárga felnivel, a busz felirata nem csúszik rá a csomagtérajtókra és az utasokra. **Számítógépen:** a kattintható dolgok (megállóhelyek, csipek, pénz, SEGÍTEK) fölött kéz alakú lesz az egérmutató; a HUD-panelek kevésbé áttetszők (nem ütnek át a felhők), a szívek és a vezetési idő saját hátteret kaptak.
 
 **Autószerviz:** városokban, országutakon és az autópályák mentén is van (P gombbal, „SZERVIZ” útburkolati jellel, közeledő ikonnal). Csak karosszériát javít: mutatja az autó állapotát, a javítandó részeket (karcok, horpadások, lökhárító, fényszóró, motorháztető, szélvédő, tükör, légzsák) és a költséget (3 200 Ft / %, légzsák 118 000 Ft). Ép autónál kiírja, hogy nincs mit javítani.
 

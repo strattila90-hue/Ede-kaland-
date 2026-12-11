@@ -270,8 +270,8 @@ function drawDamage(g,d,t,spd,dz){if(d<0.05)return;const F=dz?dz.f||0:d,S=dz?dz.
  // OLDALA: ajtók behorpadva, gyűrt ajtóél, lepattant fényezés, kilincs
  if(S>0.04){const k=Math.min(1,S);scratch(24,76,30,42,Math.ceil(k*16),40);
   for(let i=0;i<Math.ceil(k*4);i++)dent(30+hsh(i*19+3)*42,34+hsh(i*23)*6,3+k*4,1.6+k*1.6,(hsh(i)-0.5)*0.5);
-  if(k>0.3){g.strokeStyle='rgba(10,12,16,0.65)';g.lineWidth=0.5;g.beginPath();g.moveTo(26,36);for(let i=0;i<=10;i++)g.lineTo(26+i*5,36+(i%2?1.3:-0.9)*k*2);g.stroke();
-   g.strokeStyle='rgba(255,255,255,0.32)';g.lineWidth=0.35;g.beginPath();g.moveTo(26,37);for(let i=0;i<=10;i++)g.lineTo(26+i*5,37+(i%2?1.3:-0.9)*k*2);g.stroke();
+  if(k>0.3){const wave=(y0)=>{g.beginPath();g.moveTo(26,y0);for(let i=1;i<=10;i++)g.quadraticCurveTo(26+i*5-2.5,y0+(i%2?1.2:-0.8)*k*1.6,26+i*5,y0);g.stroke();};/* lágy, hullámos gyűrődés az ajtókon */
+   g.lineJoin='round';g.strokeStyle='rgba(10,12,16,0.45)';g.lineWidth=0.5;wave(36);g.strokeStyle='rgba(255,255,255,0.3)';g.lineWidth=0.35;wave(36.8);
    for(let i=0;i<4;i++){const x=32+hsh(i*41)*38,y=33+hsh(i*43)*7;g.fillStyle='rgba(185,190,196,0.85)';g.beginPath();g.moveTo(x,y);g.lineTo(x+2.2,y-0.6);g.lineTo(x+3,y+1);g.lineTo(x+0.6,y+1.6);g.closePath();g.fill();}}
   if(k>0.6){g.fillStyle='rgba(0,0,0,0.28)';g.beginPath();g.moveTo(50.4,28);g.lineTo(54,30);g.lineTo(51.6,43.4);g.lineTo(50.2,43.4);g.closePath();g.fill();rust(42,40,1.2);rust(64,41,1);}}
  // HÁTULJA: gyűrt csomagtérajtó, behorpadt hátsó lökhárító
@@ -281,8 +281,9 @@ function drawDamage(g,d,t,spd,dz){if(d<0.05)return;const F=dz?dz.f||0:d,S=dz?dz.
  g.restore();
  // ELEJE: repedt fényszóró, gyűrt motorháztető, pókhálós szélvédő
  if(F>0.25){g.strokeStyle='rgba(40,40,40,0.8)';g.lineWidth=0.35;g.beginPath();g.moveTo(101,30.4);g.lineTo(103.4,32.6);g.lineTo(102.4,33.4);g.moveTo(103.4,32.6);g.lineTo(106.6,33.2);g.moveTo(103.4,32.6);g.lineTo(104.6,31);g.stroke();}
- if(F>0.4){const k=Math.min(1,(F-0.4)/0.4);g.fillStyle=CP.d;g.beginPath();g.moveTo(86,28.4);for(let i=0;i<=6;i++){const x=86+i*3.6,y=28.6+i*0.55-(i%2?2.2*k:0);g.lineTo(x,y);}g.lineTo(108,33);g.lineTo(86,30.6);g.closePath();g.fill();
-  g.strokeStyle='#0c0f14';g.lineWidth=0.6;g.beginPath();g.moveTo(86,28.4);for(let i=0;i<=6;i++)g.lineTo(86+i*3.6,28.6+i*0.55-(i%2?2.2*k:0));g.stroke();
+ if(F>0.4){const k=Math.min(1,(F-0.4)/0.4);const hood=()=>{g.moveTo(86,28.6);for(let i=1;i<6;i+=2)g.quadraticCurveTo(86+i*3.6,28.6+i*0.55-2.2*k,86+(i+1)*3.6,28.6+(i+1)*0.55);};/* felpúposodó, ívesen gyűrt motorháztető */
+  g.fillStyle=CP.d;g.beginPath();hood();g.lineTo(108,33);g.lineTo(86,30.6);g.closePath();g.fill();
+  g.strokeStyle='#0c0f14';g.lineWidth=0.6;g.beginPath();hood();g.stroke();g.strokeStyle='rgba(255,255,255,0.35)';g.lineWidth=0.3;g.save();g.translate(0,0.6);g.beginPath();hood();g.stroke();g.restore();
   const cx=84.6,cy=22.2;g.strokeStyle='rgba(255,255,255,0.85)';g.lineWidth=0.3;g.beginPath();for(let a=0;a<7;a++){const an=a*0.9+0.3,r=3+hsh(a*5)*3;g.moveTo(cx,cy);g.lineTo(cx+Math.cos(an)*r,cy+Math.sin(an)*r*0.8);}g.stroke();
   g.beginPath();g.arc(cx,cy,1.6,0,TAU);g.stroke();g.beginPath();g.arc(cx,cy,3.2,0.4,2.6);g.stroke();}
  // OLDALA: betört oldalablak (szilánkos)
@@ -295,10 +296,10 @@ function drawDamage(g,d,t,spd,dz){if(d<0.05)return;const F=dz?dz.f||0:d,S=dz?dz.
   g.save();g.translate(11.6,40.6);g.rotate(sw);frr(g,lg(g,0,0,0,5,[[0,CP.l],[1,CP.dd]]),-12.6,0,12.6,4.4,1.6);g.strokeStyle='#0c0f14';g.lineWidth=0.5;rrect(g,-12.6,0,12.6,4.4,1.6);g.stroke();g.restore();}
  // ELEJE: gyűrődési redők a sárvédőn (hullámos, árnyékolt hajtások), elcsúszott ajtórés
  if(F>0.45){const k=Math.min(1,(F-0.45)/0.45);g.save();bodyPath(g);g.clip();for(let i=0;i<3+Math.round(k*3);i++){const x=88+i*3.4;
-   g.strokeStyle='rgba(8,10,14,'+(0.35+k*0.35).toFixed(2)+')';g.lineWidth=0.6;g.beginPath();for(let j=0;j<=5;j++)g.lineTo(x+(j%2?1.4:-1.4)*k,30+j*2.6);g.stroke();
-   g.strokeStyle='rgba(255,255,255,'+(0.2+k*0.2).toFixed(2)+')';g.lineWidth=0.35;g.beginPath();for(let j=0;j<=5;j++)g.lineTo(x+0.9+(j%2?1.4:-1.4)*k,30+j*2.6);g.stroke();}
-  if(F>0.6){g.fillStyle='rgba(0,0,0,0.55)';g.beginPath();g.moveTo(79.6,28);g.lineTo(81.6+k*1.6,28.4);g.lineTo(80.4+k*1.2,44);g.lineTo(79,44);g.closePath();g.fill();}g.restore();}
- if(S>0.55||Rr>0.55){const k=Math.min(1,(Math.max(S,Rr)-0.55)/0.45);g.save();bodyPath(g);g.clip();g.fillStyle='rgba(0,0,0,0.5)';g.beginPath();g.moveTo(25.6,28.6);g.lineTo(27+k*1.8,29);g.lineTo(26.6+k*1.4,44);g.lineTo(25.4,44);g.closePath();g.fill();g.restore();}
+   const fold=(dx)=>{g.beginPath();g.moveTo(x+dx,30);for(let j=1;j<=5;j++)g.quadraticCurveTo(x+dx+(j%2?1.1:-1.1)*k,30+j*2.6-1.3,x+dx,30+j*2.6);g.stroke();};/* ívelt redők a sárvédőn */
+   g.strokeStyle='rgba(8,10,14,'+(0.2+k*0.22).toFixed(2)+')';g.lineWidth=0.55;fold(0);g.strokeStyle='rgba(255,255,255,'+(0.16+k*0.16).toFixed(2)+')';g.lineWidth=0.35;fold(0.8);}
+  if(F>0.6){g.fillStyle='rgba(0,0,0,0.38)';g.beginPath();g.moveTo(79.6,28);g.lineTo(80.6+k*0.9,28.4);g.lineTo(80+k*0.7,44);g.lineTo(79.2,44);g.closePath();g.fill();line(g,'rgba(255,255,255,0.3)',80.8+k*0.9,28.6,80.3+k*0.7,43.6,0.3);}g.restore();}
+ if(S>0.55||Rr>0.55){const k=Math.min(1,(Math.max(S,Rr)-0.55)/0.45);g.save();bodyPath(g);g.clip();g.fillStyle='rgba(0,0,0,0.36)';g.beginPath();g.moveTo(25.6,28.6);g.lineTo(26.4+k*1,29);g.lineTo(26.1+k*0.8,44);g.lineTo(25.5,44);g.closePath();g.fill();g.restore();}
  // csöpögő folyadékok a sérült motortérből (olaj, hűtőfolyadék) és a hátsó tankból (benzin)
  // a csepp kialakul és megnő, leválik, gyorsulva esik (megnyúlik), a földön szétfröccsen; menet közben lemarad az autó mögött
  const drip=(c,x,y0,ph)=>{const gy=55.4,lag=Math.min(1,spd/60)*6;if(ph<0.5){const r=0.25+ph*0.9;line(g,c,x,y0-0.7,x,y0,0.35);fdrop(g,c,x,y0+r*0.5,r,r*0.7);return;}
@@ -525,7 +526,7 @@ function drawTraffic(g,e,sx,lights,lightsOn,t){const gy=e.y,c=e.col,ang=e.x/8,L=
  else if(e.tp==='fire'){trLayer(g,'fire',L,98,gg=>drawFireBody(gg,L));head(L-20,-62,1.05);
   const on=((t>>3)&1);frr(g,on?'#3b7bff':'#1b3a8a',L-52,-86,9,4,1.5);frr(g,on?'#1b3a8a':'#3b7bff',L-40,-86,9,4,1.5);glow(g,on?L-48:L-36,-84,12,'rgba(60,120,255,0.85)');if(lights)lights.push({x:sx+L-44,y:gy-84,r:30});
   frr(g,on?'#3b7bff':'#1b3a8a',4,-82,5,4,1);for(const wx of [40,72,L-36])twheel(g,wx,-12,12,ang);}
- else if(e.tp==='tractor'){trLayer(g,'trac',L,76,gg=>drawTractorBody(gg,L));head(28,-55,1);wheel(g,26,-22,ang*0.5,false,22);wheel(g,L-18,-11,ang,false,11);}
+ else if(e.tp==='tractor'){trLayer(g,'trac',L,76,gg=>drawTractorBody(gg,L));head(28,-55,1);agWheel(g,26,-22,22,ang*0.4);agWheel(g,L-18,-11,11,ang*0.8);}
  else if(e.tp==='moto'){const r=8.5,rx=9,fx=L-9,wy=-r;
   // váz, kipufogó, villa
   line(g,'#2c333c',rx,wy,fx-8,wy-6,2.2);line(g,'#9aa3ad',fx,wy,fx-6,wy-20,1.8);frr(g,lg(g,0,wy-3,0,wy+1,[[0,'#e6eaee'],[1,'#7d858d']]),rx-2,wy-4,24,3.4,1.6);
@@ -567,13 +568,37 @@ function drawFireBody(g,L){const T=-90,B=-14,cab=58,cx=L-cab;
  for(const wx of [40,72,L-36])archDark(g,wx,14);}
 /* forgalmi jármű sérülése (baleset, ütközés): gyűrődés a sérült végén, betört üveg, felnyílt motorháztető, vészvillogó */
 function drawTrafDmg(g,e,L,t){const z=e.hz||(e.wreck===2?'r':'f'),k=Math.min(1,e.hurt||(e.wreck?0.9:0)),h=TH[e.tp]||40,big=e.tp==='truck'||e.tp==='bus'||e.tp==='fire';
- const ex=z==='r'?0:z==='s'?L*0.42:L,dir=z==='r'?1:-1,dw=(big?14:10)+k*(big?10:16);
- if(z!=='s'){// összenyomott orr / far: sötét, cakkos gyűrődés, kilógó lökhárító
-  g.fillStyle='rgba(20,22,26,0.82)';g.beginPath();g.moveTo(ex,-6);for(let i=0;i<=6;i++){const y=-6-i*(h*0.55)/6,d=dw*(0.55+0.45*hsh(i*7+(e.x|0)))*(i%2?0.7:1);g.lineTo(ex+dir*d,y);}g.lineTo(ex,-6-h*0.55);g.closePath();g.fill();
-  g.strokeStyle='rgba(255,255,255,0.35)';g.lineWidth=0.6;g.beginPath();for(let i=1;i<5;i++){const y=-8-i*h*0.1;g.moveTo(ex+dir*dw*0.2,y);g.lineTo(ex+dir*dw*(0.7+0.3*hsh(i*3)),y-2);}g.stroke();
-  if(!big){g.save();g.translate(ex+dir*dw*0.6,-h*0.52);g.rotate(dir*(-0.35-k*0.25));frr(g,shade(e.col||'#888',0.8),dir>0?0:-dw*1.2,-2,dw*1.2,3,1);g.restore();}// felnyílt motorháztető / csomagtartó
-  frr(g,'#2c333c',z==='r'?-3:L-6,-4,9,3,1);}
- else{g.fillStyle='rgba(20,22,26,0.7)';g.beginPath();g.ellipse(ex,-h*0.32,dw,h*0.18,0,0,TAU);g.fill();}
+ if(e.sd===undefined)e.sd=(Math.random()*997)|0;const sd=e.sd,R1=i=>hsh(sd*31+i*7);/* állandó minta (a mozgó jármű helyzetétől független, nem villog) */
+ if(e.tp==='moto'){// motor: karcos idom, lelógó tükör/lámpa, szilánkok az úton (gyűrődő karosszéria és szélvédő nincs)
+  g.strokeStyle='rgba(235,240,245,0.7)';g.lineWidth=0.3;g.beginPath();for(let i=0;i<5;i++){const x=L*0.3+R1(i)*L*0.5,y=-14+R1(i+5)*6;g.moveTo(x,y);g.lineTo(x+2+R1(i+2)*3,y+0.6);}g.stroke();
+  line(g,'#2c333c',L-6,-16,L-3+k*2,-11,0.8);disc(g,'#15181c',L-4,-17,1.2);for(let i=0;i<4+Math.round(k*4);i++)R(g,i%2?'rgba(220,235,245,0.9)':'#2c333c',L-10+R1(i+20)*14,-0.9,1,0.7);return;}
+ const ex=z==='r'?0:z==='s'?L*0.42:L,dir=z==='r'?1:-1,dw=(big?10:6)+k*(big?8:5),col=e.col||'#888',top=-h*(big?0.42:0.52),bot=-5;
+ if(z!=='s'){const x0=Math.min(ex,ex+dir*dw);
+  // gyűrődési zóna: a karosszéria vége besötétül, függőleges redők (sötét völgy + világos gerinc), cakkos összenyomott él
+  g.fillStyle=lg(g,ex,0,ex+dir*dw,0,[[0,'rgba(15,17,20,0.6)'],[1,'rgba(15,17,20,0)']]);g.fillRect(x0,top,dw,bot-top);
+  const n=3+Math.round(k*3);g.lineWidth=0.7;for(let i=0;i<n;i++){const x=ex+dir*(2+i*(dw-2)/n);g.strokeStyle='rgba(0,0,0,0.5)';g.beginPath();for(let j=0;j<=5;j++)g.lineTo(x+(j%2?1.3:-1.3)*k*dir,top+j*(bot-top)/5);g.stroke();
+   g.strokeStyle='rgba(255,255,255,0.28)';g.lineWidth=0.4;g.beginPath();for(let j=0;j<=5;j++)g.lineTo(x+dir*0.9+(j%2?1.3:-1.3)*k*dir,top+j*(bot-top)/5);g.stroke();g.lineWidth=0.7;}
+  g.fillStyle='rgba(16,18,22,0.92)';g.beginPath();g.moveTo(ex,bot);for(let j=0;j<=6;j++)g.lineTo(ex+dir*(0.6+R1(j)*2.2*k),bot+j*(top-bot)/6);g.lineTo(ex,top);g.closePath();g.fill();
+  // kitört lámpa
+  disc(g,'#15181c',z==='r'?3:L-5,-h*(big?0.3:0.42),big?2.2:1.7);
+  // felgyűrődött motorháztető / csomagtérfedél (sátorszerűen felhajlik)
+  if(!big){const hx=ex+dir*dw*1.25,px=ex+dir*dw*0.6,py=top-1.5-3*k;g.fillStyle=shade(col,0.85);g.beginPath();g.moveTo(hx,top+0.6);g.lineTo(px,py);g.lineTo(ex+dir*0.8,top+1.4);g.closePath();g.fill();
+   g.strokeStyle='#0c0f14';g.lineWidth=0.5;g.stroke();line(g,'rgba(255,255,255,0.45)',hx,top+0.3,px,py+0.3,0.35);}
+  // földig lógó lökhárító, törmelék és üvegszilánk az úton
+  if(k>0.3){const ox=ex-dir*(2+5*k);line(g,'#2c333c',ex+dir*5,bot-0.5,ox,-0.9,2.4);line(g,'rgba(255,255,255,0.25)',ex+dir*5,bot-1.4,ox,-1.8,0.4);}
+  for(let i=0;i<5+Math.round(k*5);i++){const x=ex-dir*(R1(i+20)*14-3),c2=i%3===0?'rgba(220,235,245,0.9)':i%3===1?'#2c333c':shade(col,0.8);R(g,c2,x,-0.9-R1(i+40)*0.8,0.8+R1(i+50)*1.4,0.7);}
+  // álló roncs alól csöpög és szétterül az olaj, a hűtővíz
+  if((e.cur||0)<1){if(e.pt===undefined||t<e.pt)e.pt=t;const gr=0.3+0.7*Math.min(1,(t-e.pt)/500),fx=ex+dir*dw*0.55;
+   fpool(g,'rgba(36,26,14,0.6)',fx,0.4,(3+6*k)*gr,'rgba(200,190,255,0.16)',sd);if(z==='f')fpool(g,'rgba(70,200,100,0.35)',fx+dir*5,0.6,(2+3*k)*gr,'rgba(220,255,230,0.3)',sd+3);
+   const ph=(t*0.03+R1(9))%1;if(ph<0.6)fdrop(g,'rgba(36,26,14,0.9)',fx,-4.5+ph*0.8,0.3+ph*0.5,0.3);else{const u=(ph-0.6)/0.4;fdrop(g,'rgba(36,26,14,0.9)',fx,-4+u*u*4,0.45,0.4+u*1.6);}}
+  else if(k>0.5&&(t>>1)%9===0)disc(g,'rgba(40,28,16,0.8)',ex+dir*dw*0.5,-3,0.4);
+  // gőz a szétszakadt hűtőből
+  if(z==='f'&&k>0.55&&!(e.fire>0.02))for(let i=0;i<3;i++){const ph=((t*0.5+i*20)%60)/60;disc(g,'rgba(230,234,238,'+(0.35*(1-ph)).toFixed(2)+')',ex-4+Math.sin(i+t*0.04)*2+ph*4,top-ph*16,1.5+ph*4);}
+  frr(g,'#2c333c',z==='r'?-2:L-7,-4,9,3,1);}
+ else{// oldalütés: mély horpadás (árnyékolt), gyűrődési él, karcok
+  const cy=-h*0.32,rx=dw*1.1,ry=h*0.16;g.fillStyle=lg(g,ex-rx,cy-ry,ex+rx,cy+ry,[[0,'rgba(0,0,0,0.5)'],[0.6,'rgba(0,0,0,0.15)'],[1,'rgba(255,255,255,0.28)']]);g.beginPath();g.ellipse(ex,cy,rx,ry,0,0,TAU);g.fill();
+  g.strokeStyle='rgba(10,12,14,0.6)';g.lineWidth=0.6;g.beginPath();g.moveTo(ex-rx*1.2,cy);for(let j=1;j<=6;j++)g.lineTo(ex-rx*1.2+j*rx*0.4,cy+(j%2?1.2:-0.8)*k);g.stroke();
+  g.strokeStyle='rgba(235,240,245,0.6)';g.lineWidth=0.3;g.beginPath();for(let i=0;i<6;i++){const x=ex-rx*1.4+R1(i)*rx*2.6,y=cy-ry+R1(i+9)*ry*2;g.moveTo(x,y);g.lineTo(x+3+R1(i+3)*5,y+(R1(i+5)-0.5)*1.5);}g.stroke();}
  // betört szélvédő / ablak: pókhálós repedés
  const gx=z==='r'?L*0.18:z==='s'?L*0.45:L*0.7,gy=-h*0.72;g.strokeStyle='rgba(255,255,255,0.8)';g.lineWidth=0.5;g.beginPath();for(let i=0;i<7;i++){const a=i/7*TAU+0.3,r=4+hsh(i*5)*4;g.moveTo(gx,gy);g.lineTo(gx+Math.cos(a)*r,gy+Math.sin(a)*r*0.7);}g.stroke();
  g.beginPath();g.ellipse(gx,gy,2.6,1.8,0,0,TAU);g.stroke();
@@ -584,7 +609,6 @@ function drawTrafDmg(g,e,L,t){const z=e.hz||(e.wreck===2?'r':'f'),k=Math.min(1,e
    g.fillStyle=i===0?'rgba(255,90,20,0.85)':i===1?'rgba(255,150,30,0.85)':i===2?'rgba(255,210,70,0.8)':'rgba(255,245,180,0.75)';const ox=fx+(i-1.5)*3*f+Math.sin(ph*1.3)*1.5;
    g.beginPath();g.moveTo(ox-w,fy);g.quadraticCurveTo(ox-w*0.6,fy-hh*0.6,ox+Math.sin(ph)*2,fy-hh);g.quadraticCurveTo(ox+w*0.6,fy-hh*0.6,ox+w,fy);g.closePath();g.fill();}
   glow(g,fx,fy-6,22*f,'rgba(255,140,40,0.35)');}}
-/* nagy jármű kereke (acélfelni, kevés rajzolási művelet) */
 /* teherautó-kerék: gumi futófelület-bordákkal, acélfelni szellőzőnyílásokkal és kerékanyákkal (a mintázat a kerékkel forog) */
 function twheel(g,cx,cy,r,ang){const a=ang*0.8;g.save();g.translate(cx,cy);disc(g,'#15181c',0,0,r);g.rotate(a);
  g.strokeStyle='rgba(0,0,0,0.5)';g.lineWidth=r*0.09;g.beginPath();for(let i=0;i<16;i++){const c=Math.cos(i*TAU/16),s=Math.sin(i*TAU/16);g.moveTo(c*r*0.87,s*r*0.87);g.lineTo(c*r*0.97,s*r*0.97);}g.stroke();g.rotate(-a);
@@ -594,6 +618,13 @@ function twheel(g,cx,cy,r,ang){const a=ang*0.8;g.save();g.translate(cx,cy);disc(
  g.rotate(a);g.fillStyle='#2e343b';g.beginPath();for(let i=0;i<6;i++){const an=i*TAU/6,x=Math.cos(an)*r*0.44,y=Math.sin(an)*r*0.44;g.moveTo(x+r*0.07,y);g.ellipse(x,y,r*0.07,r*0.05,an+Math.PI/2,0,TAU);}g.fill();
  g.fillStyle='#eef1f4';g.beginPath();for(let i=0;i<8;i++){const an=i*TAU/8+0.2,x=Math.cos(an)*r*0.24,y=Math.sin(an)*r*0.24;g.moveTo(x+r*0.045,y);g.arc(x,y,r*0.045,0,TAU);}g.fill();g.rotate(-a);
  disc(g,'#d9dee3',0,0,r*0.13);disc(g,'#59616a',0,0,r*0.06);g.restore();}
+/* traktorkerék: vastag gumi ferde (halszálkás) kapaszkodó bordákkal, sárga acélfelni, kerékanyák; a bordák a kerékkel forognak */
+function agWheel(g,cx,cy,r,ang){g.save();g.translate(cx,cy);disc(g,'#121417',0,0,r);g.rotate(ang);g.strokeStyle='#26292e';g.lineWidth=r*0.11;g.lineCap='butt';g.beginPath();
+ for(let i=0;i<16;i++){const a=i*TAU/16,a2=a+(i%2?0.13:-0.13);g.moveTo(Math.cos(a)*r*0.78,Math.sin(a)*r*0.78);g.lineTo(Math.cos(a2)*r*1.04,Math.sin(a2)*r*1.04);}g.stroke();
+ g.strokeStyle='rgba(255,255,255,0.08)';g.lineWidth=r*0.05;g.beginPath();g.arc(0,0,r*0.7,0,TAU);g.stroke();
+ g.fillStyle=lg(g,0,-r*0.55,0,r*0.55,[[0,'#ffd75a'],[1,'#b98a12']]);g.beginPath();g.arc(0,0,r*0.55,0,TAU);g.fill();g.strokeStyle='#8a6a10';g.lineWidth=r*0.04;g.beginPath();g.arc(0,0,r*0.44,0,TAU);g.stroke();
+ g.fillStyle='#7a5c0c';g.beginPath();for(let i=0;i<8;i++){const a=i*TAU/8,x=Math.cos(a)*r*0.34,y=Math.sin(a)*r*0.34;g.moveTo(x+r*0.05,y);g.arc(x,y,r*0.05,0,TAU);}g.fill();
+ disc(g,'#5b636d',0,0,r*0.2);g.fillStyle='#d9dee3';g.beginPath();for(let i=0;i<6;i++){const a=i*TAU/6,x=Math.cos(a)*r*0.12,y=Math.sin(a)*r*0.12;g.moveTo(x+r*0.025,y);g.arc(x,y,r*0.025,0,TAU);}g.fill();g.restore();}
 function archDark(g,x,r){g.fillStyle='#101317';g.beginPath();g.arc(x,-12,r,Math.PI,TAU);g.lineTo(x+r,-8);g.lineTo(x-r,-8);g.closePath();g.fill();}
 /* távolsági busz (előre megrajzolt kép: karosszéria, utasok, ablakok) */
 function drawBusBody(g,L,c){const T=-80,B=-12;
@@ -616,7 +647,7 @@ function drawBusBody(g,L,c){const T=-80,B=-12;
  g.fillStyle='rgba(255,255,255,0.16)';for(let k=0;k<8;k++){g.beginPath();g.moveTo(14+k*34,wy+wh);g.lineTo(28+k*34,wy);g.lineTo(36+k*34,wy);g.lineTo(22+k*34,wy+wh);g.closePath();g.fill();}
  R(g,'rgba(255,255,255,0.35)',wx0+2,wy+1,wx1-wx0-4,0.8);
  // csomagtérajtók
- for(let k=0;k<3;k++){const x=78+k*44;g.strokeStyle='rgba(0,0,0,0.35)';g.lineWidth=0.7;rrect(g,x,-36,40,20,2);g.stroke();frr(g,'rgba(0,0,0,0.3)',x+17,-22,6,1.6,0.8);}
+ for(const [x,w] of [[100,L*0.5-103],[L*0.5+20,L*0.5-96]]){if(w<8)continue;g.strokeStyle='rgba(0,0,0,0.35)';g.lineWidth=0.7;rrect(g,x,-36,w,20,2);g.stroke();frr(g,'rgba(0,0,0,0.3)',x+w/2-3,-22,6,1.6,0.8);}/* a kerékívek és a középső ajtó között */
  // ajtók (első és középső)
  for(const dx of [L-48,L*0.5]){frr(g,'#22303b',dx,T+9,17,B-T-11,2.5);frr(g,'rgba(150,195,222,0.5)',dx+1.6,T+11,6.2,36,1.4);frr(g,'rgba(150,195,222,0.5)',dx+9.2,T+11,6.2,36,1.4);R(g,'#0c0f14',dx+8.1,T+9,0.8,B-T-11);R(g,'rgba(255,255,255,0.3)',dx+2,T+12,1,30);}
  // szélvédő (ívelt, nagy), napellenző, ablaktörlő
@@ -630,7 +661,7 @@ function drawBusBody(g,L,c){const T=-80,B=-12;
  frr(g,lg(g,0,T+24,0,T+52,[[0,'#ff6a5a'],[1,'#8a110c']]),1.5,T+24,3.4,28,1.4);frr(g,'#ffaa22',1.5,T+54,3.4,4,1);
  for(let k=0;k<5;k++)R(g,'rgba(0,0,0,0.3)',6,-30+k*3,16,1.2);
  // felirat
- text(g,'TÚRA EXPRESSZ',L*0.36,-27,'#ffffff',1,'center',null);
+ text(g,'TÚRA EXPRESSZ',58,-37.5,shade(c,0.55),0.85,'center',null);
  // kerékívek
  for(const wx of [50,74,L-58])archDark(g,wx,15);
  // „nyúlfül” tükör
