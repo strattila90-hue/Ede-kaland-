@@ -10,7 +10,7 @@
 
 ---
 
-# 🚐 Családi Vakáció – v2.46.1
+# 🚐 Családi Vakáció – v2.47.0
 
 Családi autós kalandjáték. A család **Komáromból, a Táncsics Mihály utcából** indul, és bejárja Európát, valós távolságokon és valós fogyasztással, **forintban** számolva.
 
@@ -266,6 +266,8 @@ Az autónak állapota van (100%), a HUD jobb panelján az **Autó** sáv mutatja
 Erős ütközésnél kinyílik a **légzsák**, és leeresztve ott lóg a javításig. A sérült autó lassabb: 50% alatt max. 120, 30% alatt 80, 15% alatt 50 km/h.
 
 **Totálkár (0%):** a kép egyszer, röviden megremeg, aztán jön a **tréler** (50 000 Ft). A billenő plató hátracsúszik és lebillen a földig (nem megy át a tréler kerekein), a csörlő felhúzza rá az autót, amelynek kerekei végig a platón gördülnek, majd a plató visszabillen, és elviszi a legközelebbi **szervizbe 1 km-rel hátrébb**. Ott megjavítják: karosszéria és fényezés 186 000 Ft, fényszóró, lökhárító, tükör 46 500 Ft, légzsák 118 000 Ft. Utána a szerviztől folytatódik az út. Minden tétel bekerül a költségnaplóba.
+
+**v2.47: részletesebb tréler, kerekek, kosz és folyadékok.** A tréler kerekei forognak, ahogy érkezik és elmegy. Új a szerkezete: hátsó ikersárvédő a két tengely fölött, sötét kerékjárati dob a fülkében peremmel, sárfogók, csavarsoros alváz, szerszámláda, üzemanyagtartály, csuklós forgóbak a plató végén és aláfutásgátló. Billentéskor egy segédkeret és két hidraulikus munkahenger emeli a platót, a csörlő kötele pedig végig az autó vonószeméhez fut, miközben az autó kerekei felgördülnek. A teherautók kerekén acélfelni szellőzőnyílásokkal és kerékanyákkal, a gumin forgó futófelület-bordák. A családi autó kerékjárati dobja bordázott műanyag dobbetétet és rugóstag-tányért kapott, a keréken forgó futófelület-minta és álló, piros féknyereg látszik. A **kosz** is részletesebb: a kerekek hátrafelé, felfelé szórt sárja legyezőszerűen a kerékjáratok mögött, sáros küszöb és kerékjárat-perem, lefolyó porcsíkok az ablakok alatt, poros üveg, koszos felni és sáros gumi. A **folyadékok** élethűbben folynak: a csepp megnő, leválik, gyorsulva esik és megnyúlik, a földön szétfröccsen és fodrot vet; menet közben lemarad az autó mögött. Álló autó alatt a tócsa lassan szétterül, szabálytalan szélű és fénylik. A töréstesztben is ilyenek a cseppek és a tócsák.
 
 **Autószerviz:** városokban, országutakon és az autópályák mentén is van (P gombbal, „SZERVIZ” útburkolati jellel, közeledő ikonnal). Csak karosszériát javít: mutatja az autó állapotát, a javítandó részeket (karcok, horpadások, lökhárító, fényszóró, motorháztető, szélvédő, tükör, légzsák) és a költséget (3 200 Ft / %, légzsák 118 000 Ft). Ép autónál kiírja, hogy nincs mit javítani.
 

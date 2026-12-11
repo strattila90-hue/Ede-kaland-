@@ -141,8 +141,8 @@ function ctLeak(sev,front,every){if(CT.t%every)return;const x=CT.x,s=[];
  if(front){if(sev>0.15){s.push(['oil',x+ctMap(98),CTF-9]);s.push(['cool',x+ctMap(106),CTF-14]);}if(sev>0.45)s.push(['wash',x+ctMap(103),CTF-16]);if(sev>1.2)s.push(['fuel',x+ctMap(30),CTF-8]);}
  else if(sev>0.7)s.push(['fuel',x+ctMap(30),CTF-8]);
  const q=s.length?s[(CT.t/every|0)%s.length]:null;if(q)CT.parts.push({k:'fl',c:q[0],x:q[1]+rnd(-1.5,1.5),y:q[2],vx:rnd(-0.05,0.05),vy:0.1,r:0,life:300,max:300});}
-function ctPool(k,x){let p=null;for(const d of CT.fp)if(d.k===k&&Math.abs(d.x-x)<d.w*0.7+2){p=d;break;}if(p){p.w=Math.min(k==='fuel'?24:18,p.w+0.45);p.x+=(x-p.x)*0.05;}else CT.fp.push({k:k,x:x,w:1.6});}
-function ctParts(sl){for(const p of CT.parts){if(p.k==='fl'){p.vy+=0.14*sl;p.y+=p.vy*sl;p.x+=p.vx*sl;if(p.y>=CTF-0.2){p.life=0;ctPool(p.c,p.x);}continue;}p.life-=sl;
+function ctPool(k,x){let p=null;for(const d of CT.fp)if(d.k===k&&Math.abs(d.x-x)<d.w*0.7+2){p=d;break;}if(p){p.w=Math.min(k==='fuel'?24:18,p.w+0.45);p.x+=(x-p.x)*0.05;p.rp=16;p.rx=x-p.x;}else CT.fp.push({k:k,x:x,w:1.6});}
+function ctParts(sl){for(const d of CT.fp)if(d.rp>0)d.rp-=sl;for(const p of CT.parts){if(p.k==='fl'){p.vy+=0.14*sl;p.y+=p.vy*sl;p.x+=p.vx*sl;if(p.y>=CTF-0.2){p.life=0;ctPool(p.c,p.x);}continue;}p.life-=sl;
   if(p.k==='steam'||p.k==='dust'){p.x+=p.vx*sl;p.y+=p.vy*sl;p.r+=0.12*sl;continue;}
   p.x+=p.vx*sl;p.y+=p.vy*sl;p.r+=(p.vr||0)*sl;if(p.k!=='spark')p.vy+=0.22*sl;else p.vy+=0.12*sl;
   const gy=p.k==='wheel'?CTF-WR:CTF-0.5;if(p.y>gy){p.y=gy;if(p.k==='wheel'){p.vy*=-0.35;p.vx*=0.985;p.vr=p.vx/WR;}else{p.vy*=-0.25;p.vx*=0.55;p.vr*=0.5;}}}
@@ -176,7 +176,7 @@ function ctCar(g,t){const T=CT_TESTS[CT.ti],front=T.z==='f',x=CT.x,by=CTF-55.5,s
  const dm=clamp(sev*0.75*e,0,1),o={t:t,ang:CT.ang,live:true,noWheels:true,hide:{apa:1,anya:1,anna:1,petra:1,atti:1},inner:ctInner,airbag:CT.ab,dmg:dm,dz:front?{f:dm,s:dm*0.35,r:0}:{f:0,s:dm*0.3,r:dm},spd:0,pos:CT.ph==='run'||CT.ph==='count'||CT.ph==='ready'};
  g.save();g.translate(x+56,by+45);g.rotate(CT.pitch);g.translate(-(x+56),-(by+45));
  // olajfolt / hűtőfolyadék a padlón
- for(const d of CT.fp){ell(g,CT_FLU[d.k],d.x,CTF+0.6,d.w,0.8+d.w*0.06);if(d.k==='oil')ell(g,'rgba(255,255,255,0.18)',d.x-d.w*0.3,CTF+0.3,d.w*0.3,0.3);if(d.k==='fuel'){ell(g,'rgba(255,90,200,0.22)',d.x,CTF+0.4,d.w*0.6,0.4);ell(g,'rgba(80,220,255,0.2)',d.x+d.w*0.15,CTF+0.7,d.w*0.4,0.35);}}
+ for(const d of CT.fp){fpool(g,CT_FLU[d.k],d.x,CTF+0.6,d.w,d.k==='oil'?'rgba(255,255,255,0.18)':'rgba(255,255,255,0.22)',d.k.length*7);if(d.rp>0)fripple(g,d.x+d.rx,CTF+0.5,1-d.rp/16);if(d.k==='fuel'){ell(g,'rgba(255,90,200,0.22)',d.x,CTF+0.4,d.w*0.6,0.4);ell(g,'rgba(80,220,255,0.2)',d.x+d.w*0.15,CTF+0.7,d.w*0.4,0.35);}}
  // röntgenben a motor és a váltó merev: nem gyűrődik, hanem egyben tolódik hátra (akár a tűzfalon át); a többi a szeletekkel együtt gyűrődik
  if(CT.xray){g.save();g.translate(x+ctMap(99.5)-99.5,by);drawDrivetrain(g,CT.dt,t,'all','rigid');g.restore();}
  for(const s of ctSlices()){// a vágás a szelet saját (összenyomás előtti) koordinátáiban
@@ -263,7 +263,7 @@ function drawCrash(g){if(!CT)return;if(CT.dest&&WK&&typeof drawWreck==='function
  for(const p of CT.parts)if(p.k==='steam'||p.k==='dust'){const a=clamp(p.life/p.max,0,1)*(p.k==='dust'?0.35:0.4);disc(g,p.k==='dust'?'rgba(190,180,165,'+a.toFixed(2)+')':'rgba(235,240,245,'+a.toFixed(2)+')',p.x,p.y,p.r);}
  if(carVis)ctCar(g,t);
  for(const p of CT.parts){if(p.k==='steam'||p.k==='dust')continue;
-  if(p.k==='fl'){disc(g,CT_FLU[p.c],p.x,p.y,0.75);continue;}
+  if(p.k==='fl'){fdrop(g,CT_FLU[p.c],p.x,p.y,0.7,Math.min(3,0.3+p.vy*0.9));continue;}
   if(p.k==='wheel'){wheel(g,p.x,p.y,p.r,false);continue;}
   if(p.k==='bumper'){g.save();g.translate(p.x,p.y);g.rotate(p.r);frr(g,lg(g,0,-2,0,3,[[0,CP.l],[1,CP.dd]]),-7,-2,14,4.4,1.6);g.restore();continue;}
   if(p.k==='spark'){const a=clamp(p.life/30,0,1);line(g,'rgba(255,214,120,'+a.toFixed(2)+')',p.x,p.y,p.x-p.vx*1.6,p.y-p.vy*1.6,0.7);continue;}

@@ -274,7 +274,7 @@ function updTotal(){const f=++P.tt,tw=P.tw,ez=u=>u<0?0:u>1?1:u<0.5?2*u*u:1-Math.
  if(f===80)P.hide={apa:1,anya:1,anna:1,petra:1,atti:1};
  if(f>=90&&f<330){tw.x=lerp(W+60,PX+196,ez((f-90)/240));if(f%30===0)tone(1100,0.12,'square',0.05);}
  else if(f>=330&&f<390)tw.tilt=TOW_TILT*ez((f-330)/60);
- else if(f>=390&&f<570){const u=ez((f-390)/180);P.carOff.x=u*194;if(f%12===0)noise(0.05,0.05,0,700);}
+ else if(f>=390&&f<570){const u=ez((f-390)/180),nx=u*194;P.ang+=(nx-P.carOff.x)/WR;P.carOff.x=nx;if(f%12===0)noise(0.05,0.05,0,700);}
  else if(f>=570&&f<630)tw.tilt=TOW_TILT*(1-ez((f-570)/60));
  else if(f>=630&&f<800){const dx=Math.pow((f-630)/170,2)*W;tw.dx=dx;P.carOff.x=194+dx;}
  P.fadeA=f>=720?Math.min(1,(f-720)/70):0;
@@ -782,11 +782,13 @@ function drawWeather(g,L,t){if(L.weather==='rain'||L.weather==='storm'){R(g,'rgb
 function drawSkids(g){if(!P.skids)return;for(const s of P.skids){for(const [wx,dy,al] of [[24,-0.8,0.75],[89,-0.8,0.7],[24,-7,0.35],[89,-7,0.3]]){const a=s.x0+wx-P.dist+PX,b=s.x1+wx-P.dist+PX;if(b<-10||a>W+10||b-a<1)continue;
   g.fillStyle=lg(g,a,0,b,0,[[0,'rgba(20,20,22,0)'],[Math.min(0.3,12/(b-a)),'rgba(20,20,22,'+al+')'],[1,'rgba(20,20,22,'+al+')']]);g.fillRect(a,s.y+dy-1.1,b-a,2.2);}}}
 /* totálkár: az autó kerekei pontosan a tréler (dönthető) platóján állnak */
-function towPose(g){const o=P.carOff,tw=P.tw;g.save();if(!tw){g.translate(o.x,o.y);return;}
- const B=towBed(tw.x+tw.dx,P.y,tw.tilt),c=Math.cos(B.a),s=Math.sin(B.a),v=-9;
+function towXY(){const o=P.carOff,tw=P.tw,B=towBed(tw.x+tw.dx,P.y,tw.tilt),c=Math.cos(B.a),s=Math.sin(B.a),v=-9;
  const sy=x=>{const u=(x-B.sx+v*s)/c;if(u<-B.dr)return P.y;const uu=Math.min(156-B.dr,u);return B.sy+uu*s+v*c;};
- const xr=PX+WHEELS[0]+o.x,xf=PX+WHEELS[1]+o.x,yr=sy(xr),yf=sy(xf),ang=Math.atan2(yf-yr,xf-xr);
- g.translate(xr,yr);g.rotate(ang);g.translate(-(PX+WHEELS[0]),-P.y);}
+ const xr=PX+WHEELS[0]+o.x,xf=PX+WHEELS[1]+o.x,yr=sy(xr),yf=sy(xf);return {xr:xr,yr:yr,ang:Math.atan2(yf-yr,xf-xr)};}
+function towPose(g){const o=P.carOff,tw=P.tw;g.save();if(!tw){g.translate(o.x,o.y);return;}
+ const q=towXY();g.translate(q.xr,q.yr);g.rotate(q.ang);g.translate(-(PX+WHEELS[0]),-P.y);}
+/* a csörlőkötél vége: az autó első vonószeme (autó-helyi 111, 42), csak felrakodás közben */
+function towHook(){if(!P.tw||!P.carOff||P.sub!=='total'||P.tt<330||P.tt>=600)return null;const q=towXY(),dx=111-WHEELS[0],dy=42-55.5,c=Math.cos(q.ang),s=Math.sin(q.ang);return {x:q.xr+dx*c-dy*s,y:q.yr+dx*s+dy*c};}
 function drawPlayer(g,t){if(typeof TM!=='undefined'){tmUnder(g,t);if(TM.hide)return;}const fp=P.sub==='fix'?fixPose():null,fl=P.flat&&!(fp&&(fp.noWheel||P.fix>=478))?P.flat:null,lw=G.trip.lostW,sF=fl==='f'?3.2:lw==='f'?6:0,sR=fl==='r'?3.2:lw==='r'?6:0;
  const gy=P.y,body=gy-55.5+(P.yF+sF+P.yR+sR)/2,pitch=Math.atan2((P.yF+sF)-(P.yR+sR),65);
  g.fillStyle=rg(g,PX+57,gy,4,60,[[0,'rgba(0,0,0,0.38)'],[1,'rgba(0,0,0,0)']]);g.save();g.translate(PX+57,gy);g.scale(1,0.07);g.beginPath();g.arc(0,0,60,0,TAU);g.fill();g.restore();
@@ -1030,7 +1032,7 @@ function drawPlay(g){if(typeof TM!=='undefined'&&(TM.view!=='now'||TM.fx&&TM.fx.
  if(P.sub==='rest'&&P.rest)drawRest(g,t);
  const list=ents.map(e=>({y:e.y,e:e}));list.push({y:P.y+0.01,e:null});list.sort((a,b)=>a.y-b.y);
  if(P.sub==='wash'&&P.wash&&P.wash.step!=='menu')drawWashBack(g,t);
- for(const it of list){const e=it.e;if(!e){if(P.tw)drawTowTruck(g,P.tw.x+P.tw.dx,P.y,P.tw.tilt,t,lights);if(P.looseW)drawLooseW(g);if(P.carOff)towPose(g);if(P.yaw>0){g.save();const cx=PX+56;g.translate(cx,0);g.scale(1-0.38*Math.sin(Math.PI*P.yaw),1);g.translate(-cx,0);}drawPlayer(g,t);if(P.yaw>0)g.restore();if(P.carOff)g.restore();if(P.sub==='sos')drawMechanic(g,t);if(P.sub==='wash')drawWashFront(g,t);if(P.sparkle>0){P.sparkle--;for(let k=0;k<6;k++){const ph=((t+k*17)%40)/40,sx=PX+10+hsh(k*7+((t/40)|0))*96,sy=P.y-50+hsh(k*3+((t/40)|0))*30,r=Math.sin(ph*Math.PI)*3;if(r>0.3){line(g,'#ffffff',sx-r,sy,sx+r,sy,0.6);line(g,'#ffffff',sx,sy-r,sx,sy+r,0.6);}}}continue;}const ex=e.x-P.dist+PX;if(ex+(e.w||40)<-40||ex>W+20)continue;
+ for(const it of list){const e=it.e;if(!e){if(P.tw)drawTowTruck(g,P.tw.x+P.tw.dx,P.y,P.tw.tilt,t,lights,towHook());if(P.looseW)drawLooseW(g);if(P.carOff)towPose(g);if(P.yaw>0){g.save();const cx=PX+56;g.translate(cx,0);g.scale(1-0.38*Math.sin(Math.PI*P.yaw),1);g.translate(-cx,0);}drawPlayer(g,t);if(P.yaw>0)g.restore();if(P.carOff)g.restore();if(P.sub==='sos')drawMechanic(g,t);if(P.sub==='wash')drawWashFront(g,t);if(P.sparkle>0){P.sparkle--;for(let k=0;k<6;k++){const ph=((t+k*17)%40)/40,sx=PX+10+hsh(k*7+((t/40)|0))*96,sy=P.y-50+hsh(k*3+((t/40)|0))*30,r=Math.sin(ph*Math.PI)*3;if(r>0.3){line(g,'#ffffff',sx-r,sy,sx+r,sy,0.6);line(g,'#ffffff',sx,sy-r,sx,sy+r,0.6);}}}continue;}const ex=e.x-P.dist+PX;if(ex+(e.w||40)<-40||ex>W+20)continue;
   if(e.kind==='traffic'){const cover=it.y>P.y&&ex<PX+112&&ex+e.w>PX&&e.y-P.y<46;e.fa=lerp(e.fa===undefined?1:e.fa,cover?(e.tp==='truck'||e.tp==='bus'?0.74:0.55):1,0.12);if(e.fa<0.98)g.globalAlpha=e.fa;drawTraffic(g,e,ex,lights,P.lightMode>=2,t);g.globalAlpha=1;if(e.help){if((t>>4)&1){glow(g,ex+e.w-1,e.y-14,6,'rgba(255,170,30,0.9)');glow(g,ex+1,e.y-16,6,'rgba(255,170,30,0.9)');}
    if(e.help==='truck')for(let k=0;k<5;k++)frr(g,['#b07a42','#c8955a','#8a5a2b'][k%3],ex-30+k*9,e.y-(k%2?16:8),8,8,1);if(!(P.ev&&P.ev.type==='help'&&P.ev.hs&&P.ev.x===e.x))person(g,ex-12,e.y+4,'idegen',t,'wave');triangle(g,ex-48,e.y+2);}}else if(e.kind==='animal')drawAnimal(g,e,ex,t);else if(e.kind==='spot')drawSpot(g,e,ex,t);else drawObstacle(g,e,ex,t);}
  for(const w of P.walk)person(g,w.x,w.y,w.w,w.t+(w.out?0:0),w.out&&w.x>=w.tx?'wave':'walk');
