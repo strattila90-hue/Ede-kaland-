@@ -55,9 +55,9 @@ const LEGS=[
  {from:'Firenze',to:'Róma',region:'tuscany',weather:'sun',time:'sunset',price:690,path:['Firenze','Arezzo','Orvieto','Róma'],
   segs:[['town','Firenze','good',6],['motorway','A1','good',80,'IT'],['country','','medium',12],['village','Orvieto','cobble',3],['country','','medium',8],['motorway','A1','good',150,'IT'],['town','Róma','cobble',14]]},
  {from:'Róma',to:'Nizza',region:'it',weather:'sun',time:'day',price:695,path:['Róma','Civitavecchia','Tarquinia','Montalto di Castro','Albinia','Grosseto','Livorno','Pisa','Viareggio','Massa','Sarzana','La Spezia','Sestri Levante','Rapallo','Genova','Savona','Albenga','Imperia','Sanremo','Ventimiglia','Menton','Monaco','Nizza'],
-  segs:[['town','Róma','good',10],['motorway','A12','good',70,'IT'],['town','Civitavecchia','good',4],['country','','good',110],['town','Livorno','cobble',6],['motorway','A12','good',90,'IT'],['town','La Spezia','good',5],['motorway','A12','good',100,'IT'],['town','Genova','cobble',8],['motorway','A10','good',150,'IT'],['village','Sanremo','medium',4],['motorway','A8','good',30,'FR'],['town','Nizza','good',8]]},
+  segs:[['town','Róma','good',10],['motorway','A12','good',70,'IT'],['town','Civitavecchia','good',4],['country','','good',110,'',{rg:'coast'}],['town','Livorno','cobble',6],['motorway','A12','good',90,'IT',{rg:'coast'}],['town','La Spezia','good',5],['motorway','A12','good',100,'IT'],['town','Genova','cobble',8],['motorway','A10','good',150,'IT',{rg:'coast'}],['village','Sanremo','medium',4],['motorway','A8','good',30,'FR',{rg:'coast'}],['town','Nizza','good',8]]},
  {from:'Nizza',to:'Barcelona',region:'provence',weather:'sun',time:'day',price:730,path:['Nizza','Aix-en-Provence','Avignon','Gordes','Nîmes','Montpellier','Béziers','Narbonne','Perpignan','Collioure','Banyuls-sur-Mer',[42.470,3.110],[42.455,3.095],'Banyuls-hágó',[42.425,3.060],[42.405,3.030],'Espolla','Girona','Barcelona'],
-  segs:[['town','Nizza','good',8],['motorway','A8','good',200,'FR'],['country','','medium',15],['village','Gordes','cobble',3],['country','','bad',20],['motorway','A9','good',190,'FR'],['country','','good',14,'',{rg:'pyr'}],['village','Collioure','cobble',2,'',{rg:'pyr'}],['country','','medium',6,'',{rg:'pyr'}],['village','Banyuls-sur-Mer','cobble',2,'',{rg:'pyr'}],
+  segs:[['town','Nizza','good',8],['motorway','A8','good',200,'FR'],['country','','medium',15],['village','Gordes','cobble',3],['country','','bad',20],['motorway','A9','good',190,'FR'],['country','','good',14,'',{rg:'coast'}],['village','Collioure','cobble',2,'',{rg:'coast'}],['country','','medium',6,'',{rg:'coast'}],['village','Banyuls-sur-Mer','cobble',2,'',{rg:'pyr'}],
    ['country','Banyuls-hágó, északi oldal','medium',8,'',{rg:'pyr',serp:1,hp:10}],['village','Banyuls-hágó','medium',1,'ES',{rg:'pyr'}],['country','Banyuls-hágó, déli oldal','medium',8,'',{rg:'pyr',serp:1,hp:10}],
    ['village','Espolla','medium',2,'',{rg:'pyr'}],['country','','medium',14,'',{rg:'pyr'}],['motorway','AP-7','good',120,'ES'],['town','Barcelona','good',13]]},
  {from:'Barcelona',to:'Madrid',region:'es',weather:'sun',time:'day',price:600,path:['Barcelona','Lleida','Zaragoza','Medinaceli','Madrid'],
@@ -93,15 +93,17 @@ const TNAME={day:'',night:', éjszaka',dusk:', alkonyat',sunset:', naplemente'};
 const QNAME={good:'Jó minőségű út',medium:'Közepes út',bad:'Rossz, kátyús út',cobble:'Macskaköves út'};
 const LIMIT={town:50,village:50,country:90,motorway:130};
 const POI_NAME={wash:'Autómosó',garage:'Autószerviz',burger:'Gyorsétterem',rest:'Pihenő',fuel:'Benzinkút',kis:'Kisbolt',hiper:'Hipermarket',trafik:'Trafik',ujsag:'Újságos',veda:'Sebességmérés'};
+function poiName(p){return p.vista==='sea'?'Strand':p.vista==='mt'?'Kilátó':POI_NAME[p.type];}
 function buildLeg(i,ts){ts=ts||1;const L=LEGS[i],pk0=PXKM/(ts*DIST_X);let x=0,kacc=0;
  let ctry=CITYCC[L.segs[0][1]]||'HU';const segs=L.segs.map((q,k)=>{const o=q[5]||{},pk=pk0/(o.serp?1:SEG_X[q[0]]||1),w=q[3]*pk;if(q[4])ctry=q[4];else if(CITYCC[q[1]])ctry=CITYCC[q[1]];const C=CTRY[ctry]||CTRY.HU;
   const s={type:q[0],name:q[1],q:q[2],km:q[3],cc:q[4]||'',ctry:ctry,rg:o.rg||null,serp:!!o.serp,hpN:o.hp||0,x0:x,x1:x+w,xa:x,k0:kacc,kpx:1/pk,k:k,limit:q[0]==='motorway'?C.mw:q[0]==='country'?(o.serp?50:C.co):LIMIT[q[0]]};x+=w;kacc+=q[3];return s;});
  const len=x;segs[segs.length-1].x1=len+40000;segs[0].x0=-40000;
- const pois=[],lights=[];const add=(type,km,s)=>{const px=s.x0+km*s.pk;if(px>s.x0+600&&px<Math.min(s.x1,len)-1500)pois.push({type:type,x:px,seg:s});};
+ const pois=[],lights=[];const add=(type,km,s,o)=>{const px=s.x0+km*s.pk;if(px>s.x0+600&&px<Math.min(s.x1,len)-1500)pois.push(Object.assign({type:type,x:px,seg:s},o));};
  segs.forEach((s,k)=>{const h=(n)=>hsh(i*997+k*131+n);const x0=Math.max(0,s.x0),pk=1/s.kpx;const sk=(Math.min(s.x1,len)-x0)/pk;const s2={x0:x0,x1:s.x1,pk:pk};
-  if(s.serp){add('rest',sk*0.55,s2);}/* a hágón csak egy kilátó-pihenő */
-  else if(s.type==='motorway'){for(let d=12+h(1)*10;d<sk-5;d+=38+h(d)*14){add('fuel',d,s2);if(hsh(i*31+d*7)<0.6)add('burger',d+1.6,s2);if(hsh(i*17+d*13)<0.35)add('garage',d+2.6,s2);if(hsh(i*23+d*11)<0.5)add('wash',d+0.6,s2);}for(let d=26+h(6)*8;d<sk-5;d+=34+h(d+3)*12)add('rest',d,s2);for(let d=25+h(2)*10;d<sk-5;d+=45+h(d+7)*20)add('veda',d,s2);}
-  else if(s.type==='country'){if(sk>12)add('fuel',sk*(0.4+h(3)*0.2),s2);if(sk>9)add('garage',sk*0.7,s2);if(sk>8)add('rest',sk*(0.15+h(8)*0.1),s2);for(let d=6+h(4)*5;d<sk-3;d+=18+h(d)*10)add('veda',d,s2);}
+  const cst=s.rg==='coast';if(cst&&s.type!=='village')for(let d=5+h(9)*5;d<sk-4;d+=22+h(d+5)*10)add('rest',d,s2,{vista:'sea'});/* tengerparti megálló: strand, panoráma */
+  if(s.serp){add('rest',sk*0.55,s2,{vista:'mt'});}/* a hágón csak egy kilátó-pihenő */
+  else if(s.type==='motorway'){for(let d=12+h(1)*10;d<sk-5;d+=38+h(d)*14){add('fuel',d,s2);if(hsh(i*31+d*7)<0.6)add('burger',d+1.6,s2);if(hsh(i*17+d*13)<0.35)add('garage',d+2.6,s2);if(hsh(i*23+d*11)<0.5)add('wash',d+0.6,s2);}if(!cst)for(let d=26+h(6)*8;d<sk-5;d+=34+h(d+3)*12)add('rest',d,s2);for(let d=25+h(2)*10;d<sk-5;d+=45+h(d+7)*20)add('veda',d,s2);}
+  else if(s.type==='country'){if(sk>12)add('fuel',sk*(0.4+h(3)*0.2),s2);if(sk>9)add('garage',sk*0.7,s2);if(sk>8&&!cst)add('rest',sk*(0.15+h(8)*0.1),s2);for(let d=6+h(4)*5;d<sk-3;d+=18+h(d)*10)add('veda',d,s2);}
   else if(s.type==='town'){add('veda',0.25,s2);add('kis',sk*0.22,s2);add('trafik',sk*0.38,s2);add('ujsag',sk*0.5,s2);if(sk>=3)add('fuel',sk*0.64,s2);if(sk>=3)add('hiper',sk*0.82,s2);if(sk>=2)add('burger',sk*0.92,s2);if(sk>=3)add('garage',sk*0.3,s2);if(sk>=3)add('wash',sk*0.72,s2);
    for(let d=0.55;d<sk-0.3;d+=0.7+h(d)*0.4){const px=x0+d*pk;if(!pois.some(p=>Math.abs(p.x-px)<2500))lights.push({x:px,ph:Math.floor(h(d*9)*1980)});}}
   else if(s.type==='village'){if(h(5)<0.6)add('veda',0.2,s2);add('kis',sk*0.45,s2);if(sk>=2)add('trafik',sk*0.7,s2);}});
@@ -139,7 +141,7 @@ const ALT={Loiano:714,'Futa-hágó':903,'Barberino di Mugello':270,Collioure:5,'
  Évora:300,Lisszabon:50,Coimbra:75,Guarda:1056,'Vilar Formoso':770,Salamanca:802,Burgos:856,'San Sebastián':10,Bayonne:10,Bordeaux:10,Poitiers:116,Tours:60,Orléans:100,Párizs:35,Lille:20,Brüsszel:76,Antwerpen:10,
  Utrecht:5,Amszterdam:2,Amersfoort:5,'Bad Bentheim':50,Osnabrück:63,Bremen:12,Hamburg:15,Flensburg:20,Kolding:10,Odense:15,Koppenhága:10,Schwerin:40,Berlin:34,'Frankfurt (Oder)':40,Poznań:60,Łódź:200,Varsó:100,
  Radom:170,Kielce:260,Krakkó:220,Katowice:270,Ostrava:220,Olomouc:220,Brno:210,Jihlava:525,Prága:235,Mikulov:240,Pohořelice:180,Rajhrad:190,Bécs:170,Parndorf:180};
-const EL_STEP=0.05,EL_AMP={hu:0.03,alps:0.07,tuscany:0.065,it:0.045,provence:0.055,es:0.05,fr:0.04,nordic:0.025,polder:0.008,forest:0.02,hills:0.055,pyr:0.07,apen:0.065};
+const EL_STEP=0.05,EL_AMP={hu:0.03,alps:0.07,tuscany:0.065,it:0.045,provence:0.055,es:0.05,fr:0.04,nordic:0.025,coast:0.03,polder:0.008,forest:0.02,hills:0.055,pyr:0.07,apen:0.065};
 /* domborzat: 50 m-es mintákban meredekség (gr) és magasság (el). A meredekség a következő ismert magasság felé húz,
    rajta szelíd dombok; országúton legfeljebb 7% (Alpokban 9%), autópályán 5%, lakott területen 4%, szerpentinen 12%.
    Lassú simítás (kb. 250 m), így a lejtő fokozatosan kezdődik és ér véget. Emellett: emelkedő/lejtő táblák, hajtűkanyarok, országhatárok. */
@@ -237,6 +239,7 @@ function drawFar(g,L,seg,dist,lights){const snow=L.weather==='snow',night=L.time
    if(h<MT[2]&&!snow)continue;g.fillStyle='#f5f8fb';g.beginPath();g.moveTo(px,base-ph);g.quadraticCurveTo(px+12,base-ph*0.86,px+26,base-ph*0.7);g.lineTo(px+12,base-ph*0.74);g.lineTo(px+2,base-ph*0.66);g.lineTo(px-10,base-ph*0.75);g.lineTo(px-26,base-ph*0.7);g.quadraticCurveTo(px-12,base-ph*0.86,px,base-ph);g.fill();}
   hills(g,dist*0.18,snow?'#e6edf3':MT[5],ROADT-24,7,0.012,5);return;}
  if(seg.type==='town'){layerTiles(g,'sky|'+night,0.1,dist,ROADT-142,142,(x,d)=>skyline(x,d,night));return;}
+ if(reg==='coast'){drawCoast(g,L,dist,night,snow);return;}
 
  if(reg==='it'&&seg.type!=='country'){g.fillStyle=lg(g,0,ROADT-48,0,ROADT,[[0,night?'#1d3d6b':'#5aa4dc'],[1,night?'#132a4a':'#2f78b8']]);g.fillRect(0,ROADT-48,W,48);
   for(let i=0;i<26;i++){const x=((hsh(i)*W-dist*0.12*(0.5+hsh(i+9)))%W+W)%W;R(g,'rgba(220,240,255,0.7)',x,ROADT-44+hsh(i*5)*30,5,0.6);}
@@ -326,6 +329,35 @@ function building(g,x,b,w,h,i,night,lights){const bc=BCOL[(hsh(i*3)*BCOL.length)
   R(g,bc[3],wx-1,wy+8,9,1);}
  const a1=['#e53935','#1e88e5','#43a047','#fb8c00'][(hsh(i*5)*4)|0];for(const [col2,par] of [[a1,1],['#ffffff',0]]){g.fillStyle=col2;g.beginPath();for(let k=0;k<w;k+=6){if(((k/6)%2)!==par)continue;g.moveTo(x+k,b-22);g.lineTo(x+k+6,b-22);g.lineTo(x+k+6,b-18);g.quadraticCurveTo(x+k+3,b-16,x+k,b-18);g.closePath();}g.fill();}
  frr(g,night?'#ffe9a8':'#5f6f7f',x+4,b-15,w/2-6,10,1);frr(g,'#5a3d22',x+w-18,b-17,10,17,1);if(night&&lights)lights.push({x:x+w/4,y:b-10,r:14});}
+/* ---- tengerpart: táj, strand, panoráma ---- */
+function pinea(g,x,b){line(g,'#6b4a2b',x,b,x+2,b-30,2.2);line(g,'#6b4a2b',x+1.4,b-22,x-6,b-30,1.2);ell(g,'#2f5a2a',x+1,b-36,18,6);ell(g,'#3f7434',x-1,b-38,14,4.4);ell(g,'rgba(255,255,255,0.12)',x-4,b-40,8,1.8);}
+function parasol(g,x,b,c){line(g,'#e8e1d0',x,b,x,b-16,0.9);g.fillStyle=c;g.beginPath();g.moveTo(x-9,b-14);g.quadraticCurveTo(x,b-22,x+9,b-14);g.closePath();g.fill();
+ g.fillStyle='rgba(255,255,255,0.85)';g.beginPath();g.moveTo(x-3,b-15.6);g.quadraticCurveTo(x,b-21,x+3,b-15.6);g.closePath();g.fill();}
+function agave(g,x,b){g.fillStyle='#6f9a7a';for(let k=-3;k<=3;k++){g.beginPath();g.moveTo(x-1.4,b);g.quadraticCurveTo(x+k*3,b-6,x+k*5,b-10-(3-Math.abs(k))*2);g.lineTo(x+1.4,b);g.closePath();g.fill();}}
+/* tenger a horizontig: fokok, szigetek, vitorlások; a nagy része csempeképből */
+function coastTile(g,d,night){const hz=ROADT-74,sb=ROADT-16;
+ g.fillStyle=lg(g,0,hz,0,sb,[[0,night?'#24406a':'#7fb8e0'],[0.25,night?'#1c3558':'#3f8fcf'],[1,night?'#10284a':'#1d63a8']]);g.fillRect(0,hz,W+2,sb-hz);
+ R(g,night?'rgba(200,220,255,0.25)':'rgba(255,255,255,0.55)',0,hz,W+2,0.8);
+ for(let i=0;i<3;i++){const h=hsh(Math.floor(d/W)*7+i*13),cx=h*W,wd=40+h*90,ht=4+h*10;g.fillStyle=night?'#2c3b55':'#8ea6bf';g.beginPath();g.moveTo(cx-wd,hz+0.5);g.quadraticCurveTo(cx-wd*0.3,hz-ht,cx,hz-ht*0.8);g.quadraticCurveTo(cx+wd*0.4,hz-ht*0.6,cx+wd,hz+0.5);g.closePath();g.fill();}
+ for(let k=0;k<70;k++){const y=hz+3+hsh(k*3+d)*(sb-hz-6),x=hsh(k*7+1)*W,l=2+(y-hz)*0.12;R(g,night?'rgba(180,200,240,0.25)':'rgba(255,255,255,0.45)',x,y,l,0.6);}
+ // part: homok és sziklák váltakozva
+ g.fillStyle=lg(g,0,sb-4,0,ROADT,[[0,'#f0dfae'],[1,'#d9c08a']]);g.beginPath();g.moveTo(0,ROADT);g.lineTo(0,sb);for(let x=0;x<=W+2;x+=12)g.lineTo(x,sb-1.5*Math.sin((x+d)*0.03));g.lineTo(W+2,ROADT);g.closePath();g.fill();
+ R(g,'rgba(255,255,255,0.75)',0,sb-1.2,W+2,0.9);
+ for(let i=0;i<4;i++){const h=hsh(Math.floor(d/W)*11+i*5);if(h<0.45)continue;const x=hsh(i*9+d)*W;g.fillStyle='#8b7f72';g.beginPath();g.moveTo(x-14,ROADT-2);g.lineTo(x-8,sb-6-h*8);g.lineTo(x+4,sb-9-h*10);g.lineTo(x+16,ROADT-2);g.closePath();g.fill();R(g,'rgba(255,255,255,0.6)',x-14,sb-1,30,0.8);}}
+function drawCoast(g,L,dist,night,snow){layerTiles(g,'coast|'+night,0.12,dist,ROADT-80,80,(x,d)=>coastTile(x,d,night));
+ const t=typeof G!=='undefined'?G.t:0;if(LOWQ)return;const sun=L.time==='sunset'||L.time==='dusk';
+ if(sun){g.fillStyle='rgba(255,190,110,0.35)';g.fillRect(W*0.55,ROADT-70,70,50);}
+ for(let i=0;i<3;i++){const x=((hsh(i*17)*W*1.4-dist*0.04-t*0.05*(i+1))%(W*1.4)+W*1.4)%(W*1.4)-W*0.2,y=ROADT-64+i*9,s=0.6+i*0.25;/* vitorlások */
+  g.fillStyle='#ffffff';g.beginPath();g.moveTo(x,y);g.lineTo(x,y-9*s);g.lineTo(x+5*s,y);g.closePath();g.fill();g.fillStyle='#e9eef2';g.beginPath();g.moveTo(x-0.6,y-7*s);g.lineTo(x-0.6,y);g.lineTo(x-4*s,y);g.closePath();g.fill();R(g,'#3b4a5a',x-4*s,y,10*s,1.4*s);}}
+/* tengerparti megálló a strandnál: napernyők, nyugágyak, vízimentő-torony, zuhany */
+function beachStop(g,sx,b,night,lights){sprite(g,'beachstop|'+night,sx-14,b-62,200,64,lights,(x,ll)=>{const B=62;
+ x.fillStyle='#ecd7a0';x.beginPath();x.moveTo(0,B+2);x.quadraticCurveTo(100,B-14,200,B+2);x.closePath();x.fill();
+ frr(x,'#1f5fbf',10,B-46,16,16,2);text(x,'P',18,B-42,'#ffffff',1.6,'center',null);line(x,'#8f979f',18,B-30,18,B,1.6);
+ frr(x,'#ffffff',32,B-46,40,12,2);frr(x,'#f0a020',33,B-45,38,10,1.6);text(x,'STRAND',52,B-42.6,'#ffffff',1,'center',null);line(x,'#8f979f',52,B-34,52,B,1.2);
+ for(let k=0;k<4;k++){const px=84+k*24;parasol(x,px,B-2,['#e53935','#1e88e5','#fdd835','#43a047'][k]);frr(x,'#ffffff',px-7,B-5,13,2,0.8);line(x,'#cfd5da',px-6,B-3,px-6,B-1,0.6);line(x,'#cfd5da',px+5,B-3,px+5,B-1,0.6);}
+ line(x,'#c9b48a',184,B,184,B-26,1.2);line(x,'#c9b48a',194,B,192,B-26,1.2);frr(x,'#e53935',180,B-34,16,9,1);text(x,'SOS',188,B-31.6,'#ffffff',0.6,'center',null);R(x,'#ffffff',179,B-35,18,1.4);
+ line(x,'#b8c0c8',74,B,74,B-20,1.2);line(x,'#b8c0c8',74,B-20,79,B-20,1);disc(x,'#9aa3ab',79,B-19,1.4);
+ if(night)ll.push({x:18,y:B-30,r:30});});}
 function palm(g,x,b){g.strokeStyle='#8a6a3e';g.lineWidth=3;g.beginPath();g.moveTo(x+8,b);g.quadraticCurveTo(x+4,b-28,x+10,b-50);g.stroke();
  for(const [dx,dy] of [[-16,6],[16,6],[-12,-6],[12,-6],[0,-10]]){g.strokeStyle='#2f8a3e';g.lineWidth=2;g.beginPath();g.moveTo(x+10,b-50);g.quadraticCurveTo(x+10+dx*0.6,b-56+dy*0.3,x+10+dx,b-50+dy);g.stroke();}}
 const SIGNST={DE:['#f5c400','#1a1a1a','#1a1a1a'],NL:['#1d4f9c','#ffffff','#ffffff'],PL:['#1f7a3a','#ffffff','#ffffff'],FR:['#ffffff','#d32f2f','#1a1a1a']};
@@ -337,6 +369,7 @@ function limitSign(g,x,b,v){line(g,'#7d858d',x,b,x,b-24,1.6);disc(g,'#d32f2f',x,
 function midItem(g,i,x,b,s,h,reg,night,snow,lights){
   if(s.type==='town'){if(reg==='it'&&h<0.25){palm(g,x+10,b);return;}if(typeof townHouse==='function'&&s.name){townHouse(g,x+2,b,i,s,night,lights);return;}building(g,x,b,78,60+hsh(i*7)*70,i,night,lights);}
   else if(s.type==='village'){const tt=typeof G!=='undefined'?G.t:0;if(h<0.08)church(g,x+20,b,night);else if(h>=0.48&&h<0.58){farmyard(g,x+4,b,tt,snow,i);return;}else if(h>=0.58&&h<0.66){gemeskut(g,x+20,b,snow);haystack(g,x+58,b,snow);return;}else if(h>=0.66&&h<0.72){garden(g,x+6,b,snow);return;}else if(h>=0.72&&h<0.8){birch(g,x+14,b,2.6,snow);bush(g,x+34,b,1.6,snow,i);poplar(g,x+64,b,46,snow);return;}else if(h<0.48){if(typeof villageHouse==='function'&&s.name){villageHouse(g,x+14,b,i,s,night,lights,snow);if(h<0.28)bush(g,x+66,b,1.4,snow,i);return;}house(g,x+18,b,['#f4efe2','#f2e2b8','#e8d6c8','#dfe9ef'][(hsh(i)*4)|0],reg==='provence'?'#c2552f':['#b5452b','#8a3a2a','#a85a2a'][(hsh(i*9)*3)|0],night,lights,snow);}else{tree(g,x+10,b,3,snow);tree(g,x+48,b,2,snow);}}
+  else if(reg==='coast'&&s.type!=='village'){if(h<0.22)pinea(g,x+20,b);else if(h<0.36){palm(g,x+10,b);palm(g,x+44,b);}else if(h<0.46){for(let k=0;k<3;k++)parasol(g,x+12+k*24,b,['#e53935','#1e88e5','#fdd835'][(i+k)%3]);}else if(h<0.54)agave(g,x+30,b);}
   else if(s.type==='country'){if(reg==='forest'){if(h<0.6){pine(g,x+6,b,36+h*20,snow);pine(g,x+30,b,30+h*14,snow);pine(g,x+56,b,40+h*10,snow);}else{birch(g,x+12,b,2.6,snow);birch(g,x+34,b,2.2,snow);pine(g,x+58,b,34,snow);}}
    else if(reg==='alps'||reg==='nordic'||reg==='pyr'||(reg==='apen'&&h<0.45)){pine(g,x+6,b,40+h*20,snow);pine(g,x+40,b,30+h*12,snow);}else if(h<0.3){tree(g,x+18,b,3,snow);bush(g,x+52,b,1.5,snow,i);}else if(h<0.42){for(let k=0;k<4;k++)poplar(g,x+8+k*17,b,48+hsh(i*5+k)*14,snow);}else if(h<0.52){birch(g,x+12,b,2.6,snow);birch(g,x+34,b,2.2,snow);bush(g,x+56,b,1.4,snow,i);}else if(h<0.58&&reg==='hu'){house(g,x+6,b,'#f4efe2','#8a3a2a',night,lights,snow);gemeskut(g,x+66,b,snow);return;}else if(h<0.62){haystack(g,x+20,b,snow);haystack(g,x+46,b,snow);}else if(h<0.7){tree(g,x+6,b,2,snow);tree(g,x+44,b,3,snow);}
    else if(h<0.85){line(g,'#6b4a2b',x+30,b,x+30,b-70,2.4);line(g,'#6b4a2b',x+21,b-66,x+39,b-66,1.6);}}
@@ -470,7 +503,9 @@ function drawPOI(g,p,sx,L,lights,t){const night=L.time==='night'||L.time==='dusk
   frr(g,'#ff8c42',sx+8,b-50,64,9,2);text(g,'GYORSÉTTEREM',sx+40,b-47.6,'#ffffff',1,'center',null);
   if(night){glow(g,sx+101,b-68,20,'rgba(255,170,90,0.35)');if(lights)lights.push({x:sx+40,y:b-20,r:40});}
   for(let k=0;k<2;k++){frr(g,'#ff8c42',sx+62+k*12,b-8,9,1.6,0.6);R(g,'#5b636d',sx+66+k*12,b-6.5,1,6.5);}}
+ else if(p.type==='rest'&&p.vista==='sea')beachStop(g,sx,b,night,lights);
  else if(p.type==='rest'){// pihenőhely: P tábla, padok, fák, mászóka, mosdó
+  if(p.vista==='mt'){R(g,'#7d858d',sx+112,b-12,1.6,12);frr(g,'#2f6b45',sx+106,b-18,14,7,2);disc(g,'#1b1f26',sx+119,b-14.5,1.8);for(let k=0;k<5;k++)R(g,'#8a5a2b',sx+88+k*8,b-10,1.2,10);R(g,'#8a5a2b',sx+88,b-10,34,1.4);frr(g,'#ffffff',sx+40,b-60,44,12,2);frr(g,'#6d4c2f',sx+41,b-59,42,10,1.6);text(g,'KILÁTÓ',sx+62,b-56.6,'#ffffff',1,'center',null);}
   frr(g,'#1f5fbf',sx-4,b-46,16,16,2);text(g,'P',sx+4,b-42,'#ffffff',1.6,'center',null);line(g,'#8f979f',sx+4,b-30,sx+4,b,1.6);
   for(const tx of [18,64,118])tree(g,sx+tx,b-2,2.6,L.weather==='snow');
   frr(g,'#8a5a2b',sx+30,b-9,22,2.4,0.6);R(g,'#6b4a2b',sx+32,b-7,1.6,7);R(g,'#6b4a2b',sx+48,b-7,1.6,7);frr(g,'#8a5a2b',sx+28,b-4.5,26,1.6,0.6);
@@ -483,7 +518,7 @@ function drawPOI(g,p,sx,L,lights,t){const night=L.time==='night'||L.time==='dusk
  else if(p.type==='fuel')drawStation(g,sx,L,lights);}
 function drawVedaFront(g,p,sx){if(sx<-30||sx>W+30)return;/* közeli oszlop, az autó mögötte halad el */line(g,'#9aa3ad',sx+14,ROADB+6,sx+14,ROADT-66,2.6);line(g,'#b8c0c8',sx,ROADT-74,sx+14,ROADT-66,2.4);
  frr(g,'#1b1f26',sx+8,ROADT-62,9,6,1.5);disc(g,'#5a7a9a',sx+12.5,ROADT-59,1.3);if(p.flash>0)glow(g,sx+12.5,ROADT-59,26,'rgba(255,255,255,0.9)');}
-function advanceSign(g,sx,p,km,pk){const b=ROADT+2;const name=POI_NAME[p.type];
+function advanceSign(g,sx,p,km,pk){const b=ROADT+2;const name=poiName(p);
  if(p.type==='veda'){line(g,'#7d858d',sx,b,sx,b-18,1.2);g.fillStyle='#ffffff';g.beginPath();g.moveTo(sx,b-34);g.lineTo(sx+9,b-19);g.lineTo(sx-9,b-19);g.closePath();g.fill();g.strokeStyle='#d32f2f';g.lineWidth=1.6;g.stroke();
   frr(g,'#1b1f26',sx-3.5,b-27,7,4.4,1);disc(g,'#ffffff',sx,b-24.8,1.2);frr(g,'#ffffff',sx-18,b-17,36,7,1);text(g,'SEBESSÉGMÉRÉS',sx,b-15.6,'#1b1f26',0.42,'center',null);return;}
  const t1=name.toUpperCase(),t2=fmt(Math.round(km*1000/50)*50)+' M',w=Math.max(textW(t1),textW(t2))+10;line(g,'#7d858d',sx+w/2,b,sx+w/2,b-14,1.4);
@@ -497,7 +532,7 @@ const MARK_TXT={wash:'MOSÓ',garage:'SZERVIZ',fuel:'BENZIN',kis:'BOLT',hiper:'BO
 function paint(g,txt,x,y,a){g.save();g.translate(x,y);g.scale(1.5,0.62);g.globalAlpha=a||0.78;text(g,txt,0,-3.5,'#f2f2ec',1,'left',null);g.restore();}
 function paintArrow(g,x,y,a){g.save();g.globalAlpha=a||0.78;g.fillStyle='#f2f2ec';g.beginPath();g.moveTo(x,y+2);g.lineTo(x+14,y+2);g.lineTo(x+20,y-3);g.lineTo(x+22,y-1.6);g.lineTo(x+24,y-6);g.lineTo(x+17,y-5.4);g.lineTo(x+19,y-4.2);g.lineTo(x+13.4,y);g.lineTo(x,y);g.closePath();g.fill();g.restore();}
 function drawMarkings(g,leg,dist,t){const pk=1/leg.kmPerPx,y0=LANE[0]-5;
- for(const p of leg.pois){const tx=MARK_TXT[p.type];if(!tx)continue;const pk=1/kpAt(leg,p.x);for(const d of [0.2,0.09]){const x=p.x-pk*d-dist+PX;if(x<-140||x>W+10)continue;
+ for(const p of leg.pois){const tx=p.vista==='sea'?'STRAND':p.vista==='mt'?'KILÁTÓ':MARK_TXT[p.type];if(!tx)continue;const pk=1/kpAt(leg,p.x);for(const d of [0.2,0.09]){const x=p.x-pk*d-dist+PX;if(x<-140||x>W+10)continue;
    const w=textW(tx)*1.5;if(p.type==='rest'){frr(g,'rgba(242,242,236,0.75)',x-14,y0-6.5,10,6,1);g.save();g.scale(1,1);text(g,'P',x-9,y0-5.6,'#4d5159',1,'center',null);g.restore();}
    paint(g,tx,x,y0,0.78);paintArrow(g,x+w+6,y0,0.78);}}
  for(const l of leg.lights){const x=l.x-dist+PX;if(x<-80||x>W+10)continue;R(g,'rgba(242,242,236,0.85)',x-3,ROADT+5,2.6,ROADB-ROADT-10);for(const ln of [0,1,2])paint(g,'STOP',x-58,LANE[ln]-5,0.7);}

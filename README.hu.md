@@ -10,7 +10,7 @@
 
 ---
 
-# 🚐 Családi Vakáció – v2.50.1
+# 🚐 Családi Vakáció – v2.51.0
 
 Családi autós kalandjáték. A család **Komáromból, a Táncsics Mihály utcából** indul, és bejárja Európát, valós távolságokon és valós fogyasztással, **forintban** számolva.
 
@@ -221,6 +221,8 @@ A főmenü egyetlen álló kép, családi road movie plakát: naplemente csíkos
 **Koppints oda, ahol meg akarsz állni:** egy boltra, hipermarketre, trafikra, újságosra, benzinkútra, gyorsétteremre, pihenőre, szervizre vagy autómosóra koppintva (gépen kattintva), vagy a felső haladási sávon az ikonjára, az autó kijelzi a megállást, behúzódik a szélső sávba, odamegy és megáll. Újabb koppintás a megállást törli. Ha a hely már elmaradt, vagy olyan közel van, hogy a sebesség miatt nem lehet biztonságosan megállni, a játék szól.
 
 **v2.48: okosabb autopilóta.** Megállás felé menet az autó magától kikerüli az előtte lévő akadályokat (kátyú, tócsa, útépítés bójái, baleset, lerobbant autó): ha a szomszéd sáv szabad (mellette és előtte sincs semmi, hátulról sem jön gyorsabb autó), átsorol, majd vissza. A lassú járművet (traktor, kamion) megelőzi, ha még messze a cél. Az előtte haladóhoz igazodik: a féktávolság alapján lassít, ha fogy a hely, és gyorsít, ha nő. Álló akadály előtt megáll, ha nem tudja kikerülni; állat előtt lelassít. A célnál csak a szélső sávból áll meg: ha mellette még foglalt, lassan továbbgurul, és amint lehet, behúzódik. **A sávváltás is gyorsabb nagyobb sebességnél**, exponenciálisan: 130 km/h-nál kb. másfélszer olyan gyors, mint régen, lassan menet ugyanolyan finom.
+
+**v2.51: tengerpart, strand, panoráma.** Új tengerparti táj az olasz partokon (Aurelia Civitavecchia és Livorno között, Versilia, Riviera di Ponente, Côte d'Azur) és a Côte Vermeille-en: a tenger a horizontig ér, a távolban fokok és szigetek, vitorlások, homokos part sziklákkal, közel pínea fenyők, pálmák, napernyők és agávék. Itt a pihenők helyén tengerparti megállók (STRAND tábla és útburkolati felirat) vannak: parkoló, napernyők, nyugágyak, zuhany, vízimentő-torony. Megálláskor egy széles tengeri panorámakép lassan végigpásztáz (öböl színes házakkal, világítótorony, vitorlások, napfény a vízen), közben elkészül a fotó. A hágók tetején lévő kilátó-pihenőnél havas csúcsokkal hegyi panoráma jelenik meg. A panorámás megálló +2 kedvet és +2 fotót ad.
 
 **v2.50.1: valószerű ajtónyitás.** Célba érkezéskor ismét kinyílnak az ajtók (eddig a vezetés közbeni ajtókezelés minden képkockán visszacsukta őket, így a család csukott ajtón át szállt ki). Az ajtólap az első élén lévő zsanér körül kifelé fordul: rövidül, a szabad széle közelebb jön, látszik az él vastagsága a zárral, az ablakon csillanás fut végig. A nyílásban látszik az utastér: tetőkárpit, ülések, B-oszlop, küszöb és a zsanérok. A pihenőnél sem csapódik ki és be egy pillanat alatt az ajtó, hanem fokozatosan nyílik és csukódik.
 

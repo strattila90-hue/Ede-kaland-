@@ -228,15 +228,53 @@ function cheerUp(min,msg){const T=G.trip;const was=P.cranky;P.cranky=false;T.moo
 function needRest(){const T=G.trip;return !!P.cranky||(T.driveS||0)>=1500||T.mood<=2;}
 function nearLight(){const f=P.dist+112;return LEG.lights.some(l=>Math.abs(l.x-f)<90);}
 function startRoadRest(){P.sub='rest';P.rest={t:0,x:P.dist+30,road:true,haz:P.haz};P.haz=true;P.hide={apa:1,anya:1,anna:1,petra:1,atti:1};P.door=0.05;P.rsT=0;SFX.click();vib(15);say('Félreálltunk, nyújtózzunk egy kicsit!','apa');}
-function startRest(p){stat('rests');P.sub='rest';P.rest={t:0,x:p.x};P.hide={apa:1,anya:1,anna:1,petra:1,atti:1};P.door=0.05;SFX.click();vib(15);say('Pihenő! Mindenki ki, nyújtózunk!','apa');}
+function startRest(p){stat('rests');P.sub='rest';P.rest={t:0,x:p.x,vista:p.vista||null};P.hide={apa:1,anya:1,anna:1,petra:1,atti:1};P.door=0.05;SFX.click();vib(15);
+ if(p.vista==='sea')say('Tenger! Irány a strand, aztán egy panorámakép!','anna');else if(p.vista==='mt')say('Kilátó! Nézzétek, milyen a panoráma!','apa');else say('Pihenő! Mindenki ki, nyújtózunk!','apa');}
 function updRest(){const r=P.rest;r.t++;P.door=r.t<40?Math.min(1,P.door+0.06):Math.max(0,P.door-0.05);
  if((r.t>150&&(K.enterP||TAPD))||r.t>=(r.road?360:480)){if(r.road)P.haz=!!r.haz;const T=G.trip;const was=P.cranky;cheerUp(3);T.mood=Math.min(5,T.mood+1);
   if(P.ev&&['baby','sick','pee'].includes(P.ev.type))evDone();
-  P.hide={};P.door=0;P.sub='drive';P.rest=null;P.stopCD=P.dist;T.photos++;T.driveS=0;flash(was?'Kipihentük magunkat! Kedv: '+T.mood+'/5':'Jólesett a pihenő! (+1 kedv)','#7cff7c',220);SFX.clunk();}}
+  const vs=r.vista;if(vs){T.mood=Math.min(5,T.mood+1);T.photos++;}P.hide={};P.door=0;P.sub='drive';P.rest=null;P.stopCD=P.dist;T.photos++;T.driveS=0;if(vs)flash((vs==='sea'?'Strand és tengeri panoráma':'Panoráma a kilátóból')+': +2 kedv, +2 fotó','#7cff7c',240);else flash(was?'Kipihentük magunkat! Kedv: '+T.mood+'/5':'Jólesett a pihenő! (+1 kedv)','#7cff7c',220);SFX.clunk();}}
 function drawRest(g,t){const r=P.rest,sx=r.x-P.dist+PX,b=ROADT-6,k=Math.min(1,r.t/60);
  const fam=[['apa',sx+118,'wave'],['anya',sx+130,'wave'],['anna',sx+96,(t>>4)&1?'walk':'wave'],['petra',sx+108,'walk']];
  for(const [w,x,m] of fam)person(g,lerp(PX+60,x,k),b+(w==='anna'&&r.t>90?-Math.abs(Math.sin(t*0.08))*6:0),w,t,m);
 }
+
+/* ---- panoráma: a megállóban egy széles kép lassan végigpásztáz (egyszer rajzolódik, utána csak másolódik) ---- */
+let PANO={};const PANO_W=960,PANO_H=86;
+function panoImg(kind){if(PANO[kind])return PANO[kind];const [c,x]=mk(PANO_W,PANO_H,SC),w=PANO_W,h=PANO_H,hz=kind==='sea'?40:58;
+ x.fillStyle=lg(x,0,0,0,hz,kind==='sea'?[[0,'#5aa0e0'],[0.7,'#bfe0f5'],[1,'#ffe2b0']]:[[0,'#4f8fd8'],[1,'#cfe6f7']]);x.fillRect(0,0,w,hz+2);
+ disc(x,'rgba(255,236,170,0.9)',w*0.62,hz-14,9);disc(x,'rgba(255,250,220,1)',w*0.62,hz-14,6);
+ for(let i=0;i<9;i++){const cx=hsh(i*5)*w,cy=8+hsh(i*3)*20;for(let k=0;k<3;k++)ell(x,'rgba(255,255,255,0.85)',cx+k*9,cy+(k===1?-3:0),10,4);}
+ if(kind==='sea'){
+  for(let i=0;i<5;i++){const cx=hsh(i*11+2)*w,wd=50+hsh(i*7)*120,ht=6+hsh(i*13)*16;x.fillStyle='#8aa4c0';x.beginPath();x.moveTo(cx-wd,hz+1);x.quadraticCurveTo(cx,hz-ht*1.4,cx+wd,hz+1);x.closePath();x.fill();}
+  x.fillStyle=lg(x,0,hz,0,h,[[0,'#3d8fd2'],[0.5,'#1f6fb5'],[1,'#17a2a8']]);x.fillRect(0,hz,w,h-hz);
+  x.fillStyle='rgba(255,236,170,0.55)';x.beginPath();x.moveTo(w*0.62-6,hz);x.lineTo(w*0.62+6,hz);x.lineTo(w*0.62+40,h);x.lineTo(w*0.62-40,h);x.closePath();x.fill();
+  for(let k=0;k<260;k++){const y=hz+2+hsh(k*3)*(h-hz-14),xx=hsh(k*7+1)*w,l=2+(y-hz)*0.25;R(x,'rgba(255,255,255,0.5)',xx,y,l,0.7);}
+  // öböl, fok a házakkal, világítótorony, vitorlások
+  x.fillStyle='#6f8f5a';x.beginPath();x.moveTo(0,h);x.lineTo(0,hz-8);x.quadraticCurveTo(70,hz-22,150,hz+6);x.quadraticCurveTo(200,h-12,230,h);x.closePath();x.fill();
+  for(let k=0;k<12;k++){const hx=12+k*11,hy=hz-14+k*2.2+hsh(k)*3;R(x,['#f2d6a2','#e8a87c','#f4efe2','#e9c46a'][k%4],hx,hy,8,7);R(x,'#c2552f',hx-0.5,hy-1.6,9,1.8);}
+  R(x,'#ffffff',176,hz-6,4,14);R(x,'#d32f2f',176,hz-2,4,3);R(x,'#3b3b3b',175,hz-8,6,2);
+  x.fillStyle='#7a6e60';x.beginPath();x.moveTo(w-260,h);x.quadraticCurveTo(w-180,hz-26,w-90,hz-30);x.quadraticCurveTo(w-30,hz-20,w,hz-4);x.lineTo(w,h);x.closePath();x.fill();
+  x.fillStyle='#5f8a50';x.beginPath();x.moveTo(w-200,hz-14);x.quadraticCurveTo(w-120,hz-36,w-40,hz-24);x.lineTo(w-60,hz-14);x.closePath();x.fill();
+  for(let i=0;i<6;i++){const sx=260+i*90+hsh(i)*30,sy=hz+6+hsh(i*3)*22,s=0.8+hsh(i*5)*0.8;x.fillStyle='#ffffff';x.beginPath();x.moveTo(sx,sy);x.lineTo(sx,sy-12*s);x.lineTo(sx+7*s,sy);x.closePath();x.fill();R(x,'#2f3d4c',sx-5*s,sy,13*s,2*s);}
+  x.fillStyle='#ecd7a0';x.beginPath();x.moveTo(0,h);x.lineTo(0,h-8);for(let xx=0;xx<=w;xx+=16)x.lineTo(xx,h-9+3*Math.sin(xx*0.02));x.lineTo(w,h);x.closePath();x.fill();R(x,'rgba(255,255,255,0.8)',0,h-10,w,1);
+  for(let k=0;k<14;k++)parasol(x,30+k*66+hsh(k)*20,h-1,['#e53935','#1e88e5','#fdd835','#43a047'][k%4]);}
+ else{
+  const ridge=(col,base,amp,f,sd,snow)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,h);const pts=[];for(let xx=0;xx<=w;xx+=8){const y=base-amp*Math.abs(Math.sin(xx*f+sd))-amp*0.4*Math.sin(xx*f*2.7+sd*2);pts.push([xx,y]);x.lineTo(xx,y);}x.lineTo(w,h);x.closePath();x.fill();
+   if(snow){x.save();x.clip();x.fillStyle=lg(x,0,base-amp*1.2,0,base-amp*0.55,[[0,'#ffffff'],[0.8,'#f2f7fc'],[1,'rgba(240,246,252,0)']]);x.fillRect(0,0,w,base-amp*0.55);x.restore();}};
+  ridge('#8a9bb8',hz-4,30,0.011,1,true);ridge('#6a80a2',hz+6,24,0.016,4,true);ridge('#5f7f62',hz+22,16,0.022,7,false);ridge('#3f6a45',h-6,10,0.03,2,false);
+  for(let k=0;k<5;k++){const vx=120+k*180,vy=h-20+hsh(k)*6;R(x,'#f4efe2',vx,vy,7,5);R(x,'#9a3b2a',vx-0.5,vy-1.6,8,1.8);}
+  x.strokeStyle='#d9d2c0';x.lineWidth=1;x.beginPath();for(let xx=0;xx<=w;xx+=6){const y=h-10-6*Math.sin(xx*0.03);xx?x.lineTo(xx,y):x.moveTo(xx,y);}x.stroke();}
+ PANO[kind]=c;return c;}
+function drawPano(g,r,t){const a=Math.min(1,Math.max(0,(r.t-60)/25))*Math.min(1,Math.max(0,(470-r.t)/25));if(a<=0)return;
+ const pw=300,ph=PANO_H,px=(W-pw)/2,py=66,img=panoImg(r.vista),u=Math.min(1,Math.max(0,(r.t-70)/360)),ox=(PANO_W-pw)*(0.5-0.5*Math.cos(u*Math.PI));
+ g.save();g.globalAlpha=a;frr(g,'rgba(10,14,22,0.85)',px-4,py-14,pw+8,ph+18,4);text(g,r.vista==='sea'?'TENGERI PANORÁMA':'PANORÁMA A KILÁTÓBÓL',px+2,py-10,'#ffd84a',1,'left',null);
+ g.drawImage(img,ox*SC,0,pw*SC,ph*SC,px,py,pw,ph);
+ const bx=px+pw-60;R(g,'rgba(255,255,255,0.25)',bx,py-9,56,3);R(g,'#ffffff',bx+ox/(PANO_W-pw)*48,py-10,8,5);
+ if(r.t>=250&&r.t<262){g.globalAlpha=a*(1-(r.t-250)/12);R(g,'#ffffff',px,py,pw,ph);}
+ if(r.t>=250)text(g,'+1 FOTÓ',px+pw-4,py+ph-10,'#ffffff',1,'right',null);
+ if(r.t>150){const tx='KOPPINTS A TOVÁBBHOZ',tw=textW(tx)+10;frr(g,'rgba(8,11,18,0.72)',px+4,py+ph-13,tw,11,5);text(g,tx,px+9,py+ph-11,'#bff5cf',1,'left',null);}
+ g.restore();if(r.t===250)SFX.click();}
 
 /* ---------- ütközés ---------- */
 function setCruise(v){P.cruise=v;SFX.click();vib(12);flash(v?'Tempomat: '+v+' km/h':'Tempomat kikapcsolva','#9fd8ff',100);}
@@ -467,8 +505,8 @@ function tapPOI(tp){if(!LEG||!P)return null;
   if(tp.x>=x0&&tp.x<=x1){const dd=Math.abs(tp.x-(x0+x1)/2);if(dd<bd){bd=dd;best=p;}}}
  return best;}
 function tryStopAt(p){const rem=stopTarget(p)-P.dist,v=Math.max(0,P.kmh)*KPX,need=v*v/(2*0.32*KPX);
- if(rem<4){flash('Ezt már elhagytuk: '+POI_NAME[p.type]+'.','#ffb347',110);return;}
- if(rem<need*0.92){flash('Túl közel van, ennyi idő alatt nem tudunk megállni: '+POI_NAME[p.type]+'.','#ffb347',130);return;}
+ if(rem<4){flash('Ezt már elhagytuk: '+poiName(p)+'.','#ffb347',110);return;}
+ if(rem<need*0.92){flash('Túl közel van, ennyi idő alatt nem tudunk megállni: '+poiName(p)+'.','#ffb347',130);return;}
  if(P.auto&&P.auto.p===p){P.auto=null;flash('Megállás törölve.','#9fd8ff',80);return;}
  startAuto(p);}
 function stopTarget(p){return p.type==='fuel'?p.x+38.4:p.x+(p.type==='hiper'?66:30)-60;}
@@ -502,7 +540,7 @@ function drawSvc(g,L,dist){const snow=L.weather==='snow',wet=L.weather==='rain'|
   g.save();g.globalAlpha=0.7;g.fillStyle='#f2f2ec';for(const ax of [xa+30,(xa+xb)/2]){if(ax>xb-40)continue;g.beginPath();g.moveTo(ax,t0+4.6);g.lineTo(ax+12,t0+4.6);g.lineTo(ax+12,t0+3);g.lineTo(ax+17,t0+5.4);g.lineTo(ax+12,t0+7.8);g.lineTo(ax+12,t0+6.2);g.lineTo(ax,t0+6.2);g.closePath();g.fill();}g.restore();}}
 function stopChips(){const out=[],seen={};if(!LEG||!P)return out;for(const p of LEG.pois){if(p.type==='veda'||seen[p.type])continue;const rem=stopTarget(p)-P.dist;const d=kmBetween(LEG,P.dist,stopTarget(p));if(rem<8||d>2.5)continue;seen[p.type]=1;out.push({p:p,d:d});if(out.length>=3)break;}return out;}
 function startAuto(p){P.auto={p:p,tx:stopTarget(p),type:p.type,cd:0};P.cruise=0;if(P.lane!==0&&autoFree(P.lane-1,false)){P.lastLane=P.lane;P.lane--;P.blink=120;P.auto.cd=50;}P.stopCD=undefined;SFX.click();vib(15);
- flash('Megállunk: '+POI_NAME[p.type]+'. Apa kikerüli az akadályokat, és lehúzódik a szélső sávba.','#7cd99c',150);}
+ flash('Megállunk: '+poiName(p)+'. Apa kikerüli az akadályokat, és lehúzódik a szélső sávba.','#7cd99c',150);}
 /* ---- autopilóta: akadályok és forgalom az egyes sávokban ---- */
 function autoHaz(e){return !(e.gone||e.fly||e.done||e.chase)&&(e.kind==='hole'||e.kind==='cone'||e.kind==='puddle'||e.kind==='animal'||e.kind==='debris'||e.kind==='traffic');}
 function autoIn(e,l){if(l===0&&P.svc)return Math.abs(e.y-P.y)<9;return Math.abs(e.y-LANE[l])<10||(e.kind==='traffic'&&e.lane===l);}
@@ -832,7 +870,7 @@ function fixPose(){const f=P.fix,k=P.flat,wx=PX+(k==='f'?WHEELS[1]:WHEELS[0]),do
 let [DK,dg]=mk(W,H,SC*0.5);
 // előre elkészített fénykör: a sötétítő rétegből ezzel vágjuk ki a lámpák fényét (nem kell minden lámpához új színátmenet)
 let LSPR=null;const mkLSPR=()=>{const [c,x]=mk(64,64,1);x.fillStyle=rg(x,32,32,0,32,[[0,'rgba(0,0,0,0.9)'],[0.5,'rgba(0,0,0,0.5)'],[1,'rgba(0,0,0,0)']]);x.fillRect(0,0,64,64);return c;};LSPR=mkLSPR();
-function onSC(){TITLE_DRAWN=null;try{if(typeof tmFlush==='function')tmFlush();}catch(e){}GRC=null;LSPR=mkLSPR();try{HUDC=null;TFX=null;POSTER=null;}catch(e){}try{STARS=null;}catch(e){}try{if(typeof CTBG!=='undefined')CTBG=null;}catch(e){}if(G&&G.state==='title'){try{render();}catch(e){}}[DK,dg]=mk(W,H,SC*0.5);COBBLE=null;for(const k in MAPCACHE)delete MAPCACHE[k];}
+function onSC(){TITLE_DRAWN=null;try{if(typeof tmFlush==='function')tmFlush();}catch(e){}GRC=null;LSPR=mkLSPR();try{HUDC=null;TFX=null;POSTER=null;}catch(e){}try{STARS=null;}catch(e){}try{if(typeof CTBG!=='undefined')CTBG=null;}catch(e){}if(G&&G.state==='title'){try{render();}catch(e){}}[DK,dg]=mk(W,H,SC*0.5);COBBLE=null;PANO={};for(const k in MAPCACHE)delete MAPCACHE[k];}
 function darkness(g,L){let a=0;if(L.time==='night')a=0.62;else if(L.time==='dusk')a=0.26;else if(L.weather==='storm')a=0.3;else if(L.time==='sunset')a=0.05;
  if(L.time==='dusk'||L.time==='sunset')R(g,'rgba(255,130,60,0.1)',0,0,W,H);if(a<=0)return;
  dg.setTransform(SC*0.5,0,0,SC*0.5,0,0);dg.globalCompositeOperation='source-over';dg.clearRect(0,0,W,H);dg.fillStyle='rgba(8,12,38,'+a+')';dg.fillRect(0,0,W,H);dg.globalCompositeOperation='destination-out';
@@ -913,7 +951,7 @@ function upIcon(g,k,x,y,st){// 9x9-es ikonok
  else if(k==='flag'){line(g,'#e6ebf2',x+2,y+0.5,x+2,y+9,0.8);for(let i=0;i<3;i++)for(let j=0;j<2;j++)R(g,(i+j)%2?'#1a1a1a':'#ffffff',x+2.4+i*1.9,y+1+j*1.8,1.9,1.8);}
  else{g.fillStyle='#ffb02e';g.beginPath();g.moveTo(x+4.5,y+0.6);g.lineTo(x+8.8,y+8.4);g.lineTo(x+0.2,y+8.4);g.closePath();g.fill();R(g,'#1a1a1a',x+4,y+3,1,3);R(g,'#1a1a1a',x+4,y+6.6,1,1);}}
 function upcoming(){const out=[],front=P.dist+112,fk=pxToKm(LEG,front);
- let nf=null;for(const p of LEG.pois){const d=(pxToKm(LEG,p.x)-fk);if(p.type==='fuel'&&d>2&&d<60&&!nf){nf=p;out.push({k:'fuel',d:d,n:POI_NAME.fuel,p:p});}if(d<0||d>2)continue;if(p.type==='veda'&&p.passed)continue;out.push({k:p.type,d:d,n:POI_NAME[p.type],p:p});}
+ let nf=null;for(const p of LEG.pois){const d=(pxToKm(LEG,p.x)-fk);if(p.type==='fuel'&&d>2&&d<60&&!nf){nf=p;out.push({k:'fuel',d:d,n:POI_NAME.fuel,p:p});}if(d<0||d>2)continue;if(p.type==='veda'&&p.passed)continue;out.push({k:p.type,d:d,n:poiName(p),p:p});}
  for(const l of LEG.lights){const d=(pxToKm(LEG,l.x)-fk);if(d>0&&d<2)out.push({k:'light',d:d,n:'Lámpa',st:lightState(l,G.t)});}
  for(let i=1;i<LEG.segs.length;i++){const s=LEG.segs[i],d=(pxToKm(LEG,s.x0)-fk),pv=LEG.segs[i-1];if(d<0||d>3)continue;
   if((s.type==='town'||s.type==='village')&&s.name&&s.name!==pv.name)out.push({k:'town',d:d,n:s.name});else if(s.type==='motorway'&&pv.type!=='motorway')out.push({k:'motorway',d:d,n:s.name||'Autópálya'});}
@@ -1035,13 +1073,13 @@ function drawHUD(g){const L=LEGS[G.leg],T=G.trip,s=seg(),t=G.t,blinkOn=(t%40)<20
  // érkező dolgok listája jobb oldalt (a GPS külön gombbal nyílik)
  const mr=[W-112,52,109,0];/* a közeledő dolgok a felső haladási sávon (drawStrip), a lámpa a jobb oldali lámpafigyelőn */
  // jelzések
- const cxp=(W-mr[2]-8)/2+2;let y=PERF.on?95:84;const pill=(txt,col)=>{const w=textW(txt.toUpperCase())+10;frr(g,'rgba(8,11,18,0.72)',cxp-w/2,y-2,w,11,5);text(g,txt,cxp,y,col,1,'center',null);y+=13;};
+ const cxp=(W-mr[2]-8)/2+2;const pano=P.sub==='rest'&&P.rest&&P.rest.vista&&P.rest.t>55&&P.rest.t<475;let y=PERF.on?95:84;const pill=(txt,col)=>{if(pano)return;/* a panoráma idején a felirata a képen van */const w=textW(txt.toUpperCase())+10;frr(g,'rgba(8,11,18,0.72)',cxp-w/2,y-2,w,11,5);text(g,txt,cxp,y,col,1,'center',null);y+=13;};
  if(G.segInfo)pill(G.segInfo.txt,'#ffffff');if(G.msg)pill(G.msg.txt,G.msg.col);
  if(P.ev&&EVDEF[P.ev.type]){const d=EVDEF[P.ev.type];pill(d.msg,'#ffb347');const pr2=P.ev.stopT/d.stop;frr(g,'#2a2f3a',cxp-60,y-3,120,4,2);frr(g,P.ev.stopT?'#5bd06a':'#ff8a5a',cxp-60,y-3,120*(P.ev.stopT?pr2:P.ev.t/d.time),4,2);y+=5;}
  G.chips=[];if(P.sub==='drive'){
   if(P.auto){const d=Math.max(0,kmBetween(LEG,P.dist,P.auto.tx));const tx='MEGÁLLÁS: '+POI_NAME[P.auto.type].toUpperCase()+' '+distStr(d).toUpperCase()+'   X MÉGSE';const w=textW(tx)+14;
    frr(g,'rgba(30,110,60,0.9)',cxp-w/2,y-3,w,13,6);g.strokeStyle='rgba(255,255,255,0.5)';g.lineWidth=0.6;rrect(g,cxp-w/2,y-3,w,13,6);g.stroke();text(g,tx,cxp,y,'#ffffff',1,'center',null);G.chips.push({r:[cxp-w/2-4,y-6,w+8,19],cancel:true});y+=16;}
-  else if(!P.flat){const cs=stopChips();if(cs.length){const items=cs.map(c=>({c:c,t:'P '+POI_NAME[c.p.type].toUpperCase()+' '+distStr(c.d).toUpperCase()}));const gap=4;let tw=-gap;for(const it of items){it.w=textW(it.t)+12;tw+=it.w+gap;}
+  else if(!P.flat){const cs=stopChips();if(cs.length){const items=cs.map(c=>({c:c,t:'P '+poiName(c.p).toUpperCase()+' '+distStr(c.d).toUpperCase()}));const gap=4;let tw=-gap;for(const it of items){it.w=textW(it.t)+12;tw+=it.w+gap;}
    let x=cxp-tw/2;const pulse=0.5+0.5*Math.sin(G.t*0.12);for(const it of items){frr(g,'rgba(8,11,18,0.78)',x,y-3,it.w,13,6);g.strokeStyle='rgba(124,217,156,'+(0.45+pulse*0.4)+')';g.lineWidth=0.8;rrect(g,x,y-3,it.w,13,6);g.stroke();
     frr(g,'#2e8b57',x+2,y-1.5,9,10,3);text(g,'P',x+6.5,y,'#ffffff',1,'center',null);text(g,it.t.slice(2),x+13,y,'#bff5cf',1,'left',null);G.chips.push({r:[x-2,y-7,it.w+4,21],p:it.c.p});x+=it.w+gap;}y+=16;}}
   const vd=LEG.pois.find(p=>p.type==='veda'&&!p.passed&&(p.x-P.dist)*LEG.kmPerPx>0.05&&(p.x-P.dist)*LEG.kmPerPx<0.6);if(vd)pill('Sebességmérés '+distStr((vd.x-P.dist)*LEG.kmPerPx),'#ffcf33');
@@ -1053,7 +1091,7 @@ function drawHUD(g){const L=LEGS[G.leg],T=G.trip,s=seg(),t=G.t,blinkOn=(t%40)<20
  if(P.sub==='repair'&&P.rp)pill('Szerviz: javítás '+Math.min(100,Math.round(P.rp.t/420*100))+'%'+(P.rp.t>150?' - koppints a továbbhoz':''),'#ffd84a');
  if(P.sub==='wash'&&P.wash&&P.wash.step==='run'){const pr=WASH_PROGS[P.wash.prog];pill('Autómosó: '+WASH_NAME[P.wash.phase]+' ('+(Math.floor(P.wash.t/110)+1)+'/'+(P.wash.ph||pr.ph).length+')','#7fd1ff');}
  if(P.rsT>0&&P.sub==='drive')pill('Félreállunk pihenni...','#bff5cf');
- if(P.sub==='rest'&&P.rest)pill((P.rest.road?'Pihenő az út szélén':'Pihenő: nyújtózkodás, játszótér')+(P.rest.t>150?' - koppints a továbbhoz':''),'#bff5cf');
+ if(P.sub==='rest'&&P.rest)pill((P.rest.road?'Pihenő az út szélén':P.rest.vista==='sea'?'Tengerparti megálló: strand, panoráma':P.rest.vista==='mt'?'Kilátó: hegyi panoráma':'Pihenő: nyújtózkodás, játszótér')+(P.rest.t>150?' - koppints a továbbhoz':''),'#bff5cf');
  if(P.cranky&&P.sub==='drive'&&((t>>5)&1))pill('A család nyűgös: állj félre a szélső sávban!','#ff8a5a');
  if(radio.show>0){g.globalAlpha=Math.min(1,radio.show/30);const nm=radio.on?STATIONS[radio.idx].name:'Rádió kikapcsolva';text(g,nm,W/2,isTouch?140:84,'#ffd84a',1.8,'center','#3a1a00');g.globalAlpha=1;}
  if(G.banner>0&&G.banner<230&&P.boarding<0){const a=Math.min(1,G.banner/30);g.globalAlpha=a;frr(g,'rgba(8,11,18,0.85)',70,100,340,50,8);text(g,L.from+' > '+L.to,W/2,108,'#ffd84a',1.3,'center');
@@ -1106,7 +1144,7 @@ function drawPlay(g){if(typeof TM!=='undefined'&&(TM.view!=='now'||TM.fx&&TM.fx.
  if(tilt){g=g0;const c=GRC.c,st=8;for(let x=0;x<W;x+=st){const sx=Math.round(x*SC),sw=Math.round((x+st)*SC)-sx,dy=Math.round(scrDy(x+st/2)*SC)/SC;
    g.drawImage(c,sx,0,sw,c.height,sx/SC,dy-GRM,sw/SC,c.height/SC);}
   for(let i=nL0;i<lights.length;i++){const l=lights[i],d=scrDy(l.x);l.y+=d;if(l.cone)l.g+=d;}}
- drawWeather(g,L,t);darkness(g,L);drawLaneGuide(g,t,L);drawBubble(g);g.restore();drawParts(g,false);drawHUDc(g);drawHelpBtn(g);if(P.sub==='drive'||P.sub==='total'||P.sub==='fix'||P.sub==='sos'){drawStrip(g);const la=drawLightAdvisor(g);if(P.sub==='drive')drawTownAdvisor(g,la?144:82);}if(P.fadeA>0)R(g,'rgba(0,0,0,'+P.fadeA+')',0,0,W,H);if(G.eyelid>0.02){const k=G.eyelid,hh=H*0.2*k;g.fillStyle=lg(g,0,0,0,hh+12,[[0,'#000'],[Math.max(0.01,hh/(hh+12)),'#000'],[1,'rgba(0,0,0,0)']]);g.fillRect(0,0,W,hh+12);g.fillStyle=lg(g,0,H,0,H-hh-12,[[0,'#000'],[Math.max(0.01,hh/(hh+12)),'#000'],[1,'rgba(0,0,0,0)']]);g.fillRect(0,H-hh-12,W,hh+12);const msg='Apa elbóbiskolt! Fáradt, állj meg pihenni!';const mw=textW(msg.toUpperCase())+16;frr(g,'rgba(120,20,20,0.9)',W/2-mw/2,H/2-8,mw,16,6);text(g,msg,W/2,H/2-3,'#ffffff',1,'center',null);}if(P.sub==='pump')drawPumpUI(g);if(P.sub==='wash')drawWashUI(g);if(P.sub==='sos')drawSOSUI(g);if(P.sub==='shop')drawShopUI(g);if(MG)drawMini(g);if(typeof TM!=='undefined')tmTop(g);}
+ drawWeather(g,L,t);darkness(g,L);drawLaneGuide(g,t,L);drawBubble(g);g.restore();drawParts(g,false);drawHUDc(g);if(P.sub==='rest'&&P.rest&&P.rest.vista)drawPano(g,P.rest,t);drawHelpBtn(g);if(P.sub==='drive'||P.sub==='total'||P.sub==='fix'||P.sub==='sos'){drawStrip(g);const la=drawLightAdvisor(g);if(P.sub==='drive')drawTownAdvisor(g,la?144:82);}if(P.fadeA>0)R(g,'rgba(0,0,0,'+P.fadeA+')',0,0,W,H);if(G.eyelid>0.02){const k=G.eyelid,hh=H*0.2*k;g.fillStyle=lg(g,0,0,0,hh+12,[[0,'#000'],[Math.max(0.01,hh/(hh+12)),'#000'],[1,'rgba(0,0,0,0)']]);g.fillRect(0,0,W,hh+12);g.fillStyle=lg(g,0,H,0,H-hh-12,[[0,'#000'],[Math.max(0.01,hh/(hh+12)),'#000'],[1,'rgba(0,0,0,0)']]);g.fillRect(0,H-hh-12,W,hh+12);const msg='Apa elbóbiskolt! Fáradt, állj meg pihenni!';const mw=textW(msg.toUpperCase())+16;frr(g,'rgba(120,20,20,0.9)',W/2-mw/2,H/2-8,mw,16,6);text(g,msg,W/2,H/2-3,'#ffffff',1,'center',null);}if(P.sub==='pump')drawPumpUI(g);if(P.sub==='wash')drawWashUI(g);if(P.sub==='sos')drawSOSUI(g);if(P.sub==='shop')drawShopUI(g);if(MG)drawMini(g);if(typeof TM!=='undefined')tmTop(g);}
 
 /* ---------- képernyők ---------- */
 const VIEWS=['side','front','rear','top'],VNAMES=['Oldalnézet','Elölnézet','Hátulnézet','Felülnézet'];

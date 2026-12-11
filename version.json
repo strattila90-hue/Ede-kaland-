@@ -1,5 +1,5 @@
 {
- "version": "2.50.1",
+ "version": "2.51.0",
  "apk": 3,
  "files": {
   "index.html": 61299,
@@ -12,7 +12,7 @@
   "js/gps.js": 21973,
   "js/geohd.js": 121325,
   "js/car.js": 99776,
-  "js/world.js": 88221,
+  "js/world.js": 93460,
   "js/towns.js": 54865,
   "js/minigames.js": 20198,
   "js/shops.js": 31707,
@@ -20,7 +20,7 @@
   "js/wreck.js": 55861,
   "js/time.js": 47069,
   "js/eras.js": 53559,
-  "js/game.js": 182567,
+  "js/game.js": 187797,
   "js/app.js": 60246,
   "icons/icon-192.png": 27752,
   "icons/icon-512.png": 94753,
