@@ -10,7 +10,7 @@
 
 ---
 
-# 🚐 Családi Vakáció – v2.48.0
+# 🚐 Családi Vakáció – v2.49.0
 
 Családi autós kalandjáték. A család **Komáromból, a Táncsics Mihály utcából** indul, és bejárja Európát, valós távolságokon és valós fogyasztással, **forintban** számolva.
 
@@ -221,6 +221,8 @@ A főmenü egyetlen álló kép, családi road movie plakát: naplemente csíkos
 **Koppints oda, ahol meg akarsz állni:** egy boltra, hipermarketre, trafikra, újságosra, benzinkútra, gyorsétteremre, pihenőre, szervizre vagy autómosóra koppintva (gépen kattintva), vagy a felső haladási sávon az ikonjára, az autó kijelzi a megállást, behúzódik a szélső sávba, odamegy és megáll. Újabb koppintás a megállást törli. Ha a hely már elmaradt, vagy olyan közel van, hogy a sebesség miatt nem lehet biztonságosan megállni, a játék szól.
 
 **v2.48: okosabb autopilóta.** Megállás felé menet az autó magától kikerüli az előtte lévő akadályokat (kátyú, tócsa, útépítés bójái, baleset, lerobbant autó): ha a szomszéd sáv szabad (mellette és előtte sincs semmi, hátulról sem jön gyorsabb autó), átsorol, majd vissza. A lassú járművet (traktor, kamion) megelőzi, ha még messze a cél. Az előtte haladóhoz igazodik: a féktávolság alapján lassít, ha fogy a hely, és gyorsít, ha nő. Álló akadály előtt megáll, ha nem tudja kikerülni; állat előtt lelassít. A célnál csak a szélső sávból áll meg: ha mellette még foglalt, lassan továbbgurul, és amint lehet, behúzódik. **A sávváltás is gyorsabb nagyobb sebességnél**, exponenciálisan: 130 km/h-nál kb. másfélszer olyan gyors, mint régen, lassan menet ugyanolyan finom.
+
+**v2.49: saját sáv a megállóknál, forgalom megállás közben is.** A benzinkút, az autómosó és a boltok (kisbolt, hipermarket, trafik, újságos, gyorsétterem) előtt lehajtó vezet egy saját, az úttól szaggatott vonallal elválasztott sávba az út szélén, a végén pedig felhajtón tér vissza az autó a szélső sávba. Megállni csak ebből a sávból lehet. Az autopilóta magától behajt; kézi vezetésnél a fel nyíllal (SÁV ▲) vagy fékezéssel lehet behajtani, a le nyíllal lemondani róla. Faluban nincs külön sáv, ott az autó az út szélén áll meg. Amíg állunk (tankolás, bolt, mosás, pihenő, defekt, segélyhívás), hátulról is jön a forgalom, és elhalad mellettünk; ha az autónk az úton áll, a mögötte jövő átsorol, vagy ha nincs hely, mögötte megáll. A felhajtón a szélső sávban érkező elenged minket. A benzinkút valószerűbb: betonozott előtér, töltőszigetek ütközésvédő oszlopokkal, kutak kijelzővel és két pisztollyal, kúttető alsó lámpákkal, üvegportálos nonstop bolt ATM-mel és jégládával, ártábla benzin és dízel árral. Az autómosónál felhúzott redőnyös kapu, porszívóoszlop és csempézett előtér; bent csempés csarnok fénycsövekkel, nedves padló lefolyórácsal, sínen guruló portál villogó lámpával, ívelt vízsugarak, pára, hablepel, a kocsi vonalát követő szárítófúvóka, és nedves fény a karosszérián.
 
 A megállókat előjelző tábla jelzi („Benzinkút 500 m”), a következők pedig a kijelző alatt is látszanak:
 

@@ -386,15 +386,39 @@ function drawTrafficLight(g,l,dist,t){const x=l.x-dist+PX;if(x<-20||x>W+20)retur
  R(g,'#eef1f4',x,ROADT+4,1.6,ROADB-ROADT-8);line(g,'#2f343b',x+4,ROADT-8,x+4,ROADT-58,1.8);frr(g,'#1f2329',x,ROADT-74,8,18,2);
  for(const [k,c,yy] of [['red','#ff3b30',-70],['yellow','#ffcc00',-65],['green','#34c759',-60]]){disc(g,st===k?c:'#3a3f47',x+4,ROADT+yy,1.9);if(st===k)glow(g,x+4,ROADT+yy,7,{red:'rgba(255,59,48,0.6)',yellow:'rgba(255,204,0,0.6)',green:'rgba(52,199,89,0.6)'}[k]);}}
 /* ---- benzinkút ---- */
-function drawStation(g,sx,L,lights){if(sx<-230||sx>W+60)return;const night=L.time==='night'||L.time==='dusk';
- frr(g,lg(g,0,ROADT-60,0,ROADT-10,[[0,'#f3f5f7'],[1,'#d6dbe0']]),sx+150,ROADT-56,70,48,2);frr(g,'#2e7d4f',sx+150,ROADT-56,70,6,1);text(g,'SHOP',sx+175,ROADT-55,'#fff',0.8,'left',null);
- frr(g,night?'#ffe9a8':'#8fb4cf',sx+156,ROADT-44,30,22,1.5);frr(g,'#5a6470',sx+192,ROADT-40,16,32,1);
- frr(g,'#e9ecef',sx-10,ROADT-76,160,10,2);frr(g,'#2e7d4f',sx-10,ROADT-68,160,4,1);R(g,'#ffcf33',sx-10,ROADT-76,160,2);
- for(const c of [10,72,134])frr(g,'#b8bec6',sx+c,ROADT-64,4,56,1);text(g,'BENZINKÚT',sx+48,ROADT-74,'#2e7d4f',1,'left',null);
- for(const q of [40,104]){frr(g,'#3a3f47',sx+q-4,ROADT-4,18,4,1);frr(g,lg(g,0,ROADT-28,0,ROADT-4,[[0,'#3a9b62'],[1,'#25694a']]),sx+q-2,ROADT-28,14,24,2);frr(g,'#e9ecef',sx+q,ROADT-25,10,7,1);text(g,'95',sx+q+1.5,ROADT-23.5,'#1a1a1a',0.6,'left',null);
-  frr(g,'#1b1f2a',sx+q+12,ROADT-20,2,10,1);}
- line(g,'#7d858d',sx+230,ROADT-8,sx+230,ROADT-112,2.4);frr(g,'#2e7d4f',sx+214,ROADT-136,34,26,2);R(g,'#ffcf33',sx+216,ROADT-134,30,2);text(g,'95',sx+217,ROADT-130,'#fff',0.8,'left',null);text(g,String(L.price),sx+217,ROADT-121,'#fff',0.8,'left',null);
- if(night&&lights){lights.push({x:sx+40,y:ROADT-60,r:44});lights.push({x:sx+104,y:ROADT-60,r:44});lights.push({x:sx+170,y:ROADT-34,r:30});}}
+function drawStation(g,sx,L,lights){if(sx<-270||sx>W+60)return;const night=L.time==='night'||L.time==='dusk';
+ /* az álló rész egy tárolt képben (képkockánként egyetlen rajzolás) */
+ sprite(g,'st|'+night+'|'+L.price,sx-16,ROADT-140,272,146,lights,(q,ll)=>{q.save();q.translate(16,140-ROADT);stationBody(q,0,night,L.price,ll);q.restore();for(const l of ll){l.x+=16;l.y+=140-ROADT;}});}
+function stationBody(g,sx,night,price,ll){const b=ROADT;
+ // betonozott előtér fugákkal, olajfoltok a kutaknál
+ R(g,'#aeb2b7',sx-14,b-8,168,10);for(let k=0;k<168;k+=14)R(g,'rgba(0,0,0,0.12)',sx-14+k,b-8,0.7,10);R(g,'rgba(255,255,255,0.25)',sx-14,b-8,168,0.8);R(g,'rgba(0,0,0,0.18)',sx-14,b+1.4,168,0.6);
+ for(const q of [40,104])ell(g,'rgba(40,36,30,0.18)',sx+q+28,b-1.5,7,1.4);
+ // bolt: üvegportál, tolóajtó, felirat, ATM, jégláda, levegő-víz oszlop
+ frr(g,lg(g,0,b-62,0,b-8,[[0,'#f4f6f8'],[1,'#d5dadf']]),sx+150,b-62,76,54,2);R(g,'#2e7d4f',sx+150,b-62,76,7);R(g,'#ffcf33',sx+150,b-55,76,1.6);text(g,'SHOP - NONSTOP',sx+188,b-61,'#ffffff',0.62,'center',null);
+ frr(g,'#4f5a64',sx+154,b-50,50,42,1);for(let k=0;k<3;k++)frr(g,night?'#ffefb8':lg(g,0,b-49,0,b-9,[[0,'#cfe6f3'],[1,'#86aac0']]),sx+155+k*12,b-49,11,40,0.5);
+ frr(g,night?'#ffe39a':'#9cc0d6',sx+191,b-49,12,41,0.5);line(g,'#4f5a64',sx+197,b-49,sx+197,b-8,0.8);R(g,'rgba(255,255,255,0.35)',sx+157,b-48,1.2,36);
+ for(let k=0;k<3;k++)frr(g,['#e53935','#1e88e5','#fdd835'][k],sx+157+k*12,b-24,9,2,0.5);
+ frr(g,'#2a3036',sx+208,b-40,12,30,1.5);frr(g,'#7fd1ff',sx+210,b-37,8,6,0.8);R(g,'#11161b',sx+210,b-27,8,1.2);text(g,'ATM',sx+214,b-44,'#2e7d4f',0.5,'center',null);
+ frr(g,'#e9f3fb',sx+160,b-17,22,9,1.5);R(g,'#1e88e5',sx+160,b-17,22,2.4);text(g,'JÉG',sx+171,b-14,'#1e88e5',0.55,'center',null);
+ frr(g,'#1e88e5',sx+137,b-30,7,22,1.5);frr(g,'#eef1f4',sx+138,b-27,5,4,0.8);g.strokeStyle='#1b1f26';g.lineWidth=0.8;g.beginPath();g.moveTo(sx+144,b-20);g.quadraticCurveTo(sx+149,b-12,sx+145,b-9);g.stroke();
+ // kúttető: oszlopok talppal, vastag homlokzat csíkokkal, alul lámpatestek
+ for(const c of [10,72,134]){frr(g,lg(g,sx+c,0,sx+c+5,0,[[0,'#c9ced4'],[1,'#9aa2ab']]),sx+c,b-70,5,62,1);frr(g,'#8a929b',sx+c-1.5,b-11,8,4,1);}
+ frr(g,'#4b525b',sx-12,b-72,164,3,1);for(const q of [26,58,90,122]){frr(g,night?'#fff6cf':'#e8ecef',sx+q-8,b-71,16,1.6,0.8);}
+ frr(g,lg(g,0,b-86,0,b-72,[[0,'#ffffff'],[1,'#e3e7ea']]),sx-14,b-86,168,14,2);R(g,'#2e7d4f',sx-14,b-78,168,4);R(g,'#ffcf33',sx-14,b-86,168,2);R(g,'rgba(0,0,0,0.15)',sx-14,b-73,168,1);
+ text(g,'BENZINKÚT',sx+70,b-83.2,'#2e7d4f',0.8,'center',null);
+ // töltőszigetek ütközésvédő oszlopokkal, kutak kijelzővel és két pisztollyal
+ for(const q of [40,104]){const x=sx+q;frr(g,'#c4c8cc',x-12,b-8,38,4,1.2);R(g,'#ffcf33',x-12,b-8,38,1);
+  for(const px of [x-10,x+22]){frr(g,'#ffcf33',px,b-16,3,9,1);R(g,'#1b1f26',px,b-13,3,1.6);R(g,'#1b1f26',px,b-10,3,1.6);}
+  frr(g,'#2b3036',x-3,b-10,16,3,0.8);frr(g,lg(g,x-2,0,x+12,0,[[0,'#3fa66a'],[1,'#256b48']]),x-2,b-36,14,27,2);frr(g,'#f2f4f6',x-2,b-38,14,5,2);R(g,'#ffcf33',x-2,b-34,14,1);
+  frr(g,'#10161c',x,b-31,10,7,0.8);text(g,'95',x+1,b-30.4,'#7cff7c',0.5,'left',null);text(g,String(price),x+1,b-27.2,'#ffcf33',0.42,'left',null);
+  frr(g,'#e9ecef',x+1,b-22,8,4,0.8);R(g,'#1b1f26',x+2,b-20.8,6,0.8);
+  frr(g,'#1b1f26',x+12,b-24,2.6,9,1);frr(g,'#1b1f26',x+12,b-31,2.6,5,1);R(g,'#2e7d4f',x+12.4,b-30.4,1.8,2);R(g,'#ffcf33',x+12.4,b-23.4,1.8,2);
+  g.strokeStyle='#1b1f26';g.lineWidth=0.9;g.beginPath();g.moveTo(x+12,b-26);g.quadraticCurveTo(x+18,b-14,x+13,b-11);g.stroke();}
+ // ártábla: 95 és dízel
+ line(g,'#7d858d',sx+230,b-8,sx+230,b-100,2.4);frr(g,'#ffffff',sx+212,b-138,38,40,2);frr(g,'#2e7d4f',sx+214,b-136,34,36,2);R(g,'#ffcf33',sx+216,b-134,30,2);
+ text(g,'95',sx+217,b-130,'#ffffff',0.8,'left',null);text(g,String(price),sx+247,b-130,'#ffcf33',0.8,'right',null);text(g,'D',sx+217,b-121,'#ffffff',0.8,'left',null);text(g,String(price+20),sx+247,b-121,'#ffcf33',0.8,'right',null);
+ frr(g,'#1b1f26',sx+216,b-111,30,8,1);text(g,'0-24',sx+231,b-109.5,'#7cff7c',0.6,'center',null);
+ if(night&&ll){ll.push({x:sx+40,y:b-62,r:46});ll.push({x:sx+104,y:b-62,r:46});ll.push({x:sx+180,y:b-30,r:32});glow(g,sx+40,b-70,14,'rgba(255,246,207,0.5)');glow(g,sx+104,b-70,14,'rgba(255,246,207,0.5)');}}
 /* ---- megállók: kisbolt, hipermarket, trafik, újságos, sebességmérő kapu ---- */
 function shopFront(g,sx,w,h,wall,sign,signCol,txtCol,night,lights){const b=ROADT-6;
  frr(g,lg(g,sx,0,sx+w,0,[[0,wall],[1,shade(wall,0.86)]]),sx,b-h,w,h,2);R(g,shade(wall,0.7),sx,b-h,w,2);
@@ -402,7 +426,7 @@ function shopFront(g,sx,w,h,wall,sign,signCol,txtCol,night,lights){const b=ROADT
  frr(g,night?'#ffe9a8':lg(g,0,b-h+8,0,b-4,[[0,'#d4ebf6'],[1,'#7ea8c2']]),sx+5,b-h+8,w*0.55,h-12,1.5);R(g,'rgba(255,255,255,0.35)',sx+8,b-h+9,1.2,h-14);
  frr(g,'#4a3a2c',sx+w*0.68,b-h+6,w*0.22,h-6,1.5);disc(g,'#d9b24a',sx+w*0.68+2,b-h/2+2,0.6);
  if(night&&lights){lights.push({x:sx+w/2,y:b-h/2,r:w*0.6});glow(g,sx+w/2,b-h-4,w*0.4,'rgba(255,240,190,0.35)');}}
-function drawPOI(g,p,sx,L,lights,t){const night=L.time==='night'||L.time==='dusk',b=ROADT-6;if(sx<-200||sx>W+60)return;
+function drawPOI(g,p,sx,L,lights,t){const night=L.time==='night'||L.time==='dusk',b=ROADT-6;if(sx<(p.type==='fuel'?-270:-200)||sx>W+60)return;
  if(p.type==='kis'){shopFront(g,sx,74,34,'#f3ead6','KISBOLT - ABC','#2e7d4f','#ffffff',night,lights);for(let k=0;k<3;k++){frr(g,'#a1744a',sx+8+k*12,b-6,10,6,1);for(let j=0;j<3;j++)disc(g,['#e53935','#fdd835','#43a047'][k],sx+10+k*12+j*3,b-6.5,1.3);}
   for(let k=0;k<74;k+=8){g.fillStyle=(k/8)%2?'#2e7d4f':'#ffffff';g.beginPath();g.moveTo(sx+k,b-27);g.lineTo(sx+k+8,b-27);g.lineTo(sx+k+8,b-24);g.quadraticCurveTo(sx+k+4,b-22.5,sx+k,b-24);g.fill();}}
  else if(p.type==='hiper'){frr(g,lg(g,0,b-52,0,b,[[0,'#dfe5ec'],[1,'#b9c3ce']]),sx-20,b-52,170,52,2);R(g,'#1e4fb5',sx-20,b-52,170,7);R(g,'#d32f2f',sx-20,b-45,170,3);
@@ -444,7 +468,7 @@ function advanceSign(g,sx,p,km,pk){const b=ROADT+2;const name=POI_NAME[p.type];
 function drawPOIs(g,L,leg,dist,lights,t){const pk=1/leg.kmPerPx;
  for(const p of leg.pois){const sx=p.x-dist+PX;
   const adv=p.type==='veda'?0.3:0.5,ax=p.x-adv*pk-dist+PX;if(ax>-60&&ax<W+20)advanceSign(g,ax,p,adv,pk);
-  if(sx>-240&&sx<W+80)drawPOI(g,p,sx,L,lights,t);}}
+  if(sx>-280&&sx<W+80)drawPOI(g,p,sx,L,lights,t);}}
 /* ---- útburkolati jelek: felirat és nyíl a megállók előtt, STOP a lámpáknál, sebesség a település elején ---- */
 const MARK_TXT={wash:'MOSÓ',garage:'SZERVIZ',fuel:'BENZIN',kis:'BOLT',hiper:'BOLT',trafik:'TRAFIK',ujsag:'ÚJSÁG',burger:'ÉTTEREM',rest:'PIHENŐ'};
 function paint(g,txt,x,y,a){g.save();g.translate(x,y);g.scale(1.5,0.62);g.globalAlpha=a||0.78;text(g,txt,0,-3.5,'#f2f2ec',1,'left',null);g.restore();}
@@ -470,28 +494,62 @@ function drawGarage(g,sx,night,lights,t,busy){const b=ROADT-6;if(sx<-220||sx>W+4
 /* ---- forgókefés autómosó: épület, hátsó fal, mozgó kapu ---- */
 function brush(g,x,y0,y1,w,t,col){frr(g,col,x-w/2,y0,w,y1-y0,w/2);const off=(t*1.6)%6;g.fillStyle='rgba(255,255,255,0.35)';for(let y=y0-6+off;y<y1;y+=6){const a=Math.max(y0,y),b=Math.min(y1,y+2.4);if(b>a)g.fillRect(x-w/2+1,a,w-2,b-a);}}
 function drawWashBuilding(g,sx,night,lights,t){const b=ROADT-6;if(sx<-200||sx>W+40)return;
+ sprite(g,'wb|'+night,sx-6,b-86,178,96,lights,(q,ll)=>{q.save();q.translate(6,86-b);washBody(q,0,b,night,ll);q.restore();for(const l of ll){l.x+=6;l.y+=86-b;}});
+ for(let k=0;k<5;k++)disc(g,['#7fd1ff','#ffffff','#ff9fc4'][k%3],sx+34+k*21,b-82+Math.sin(t*0.05+k)*1.5,2.2);
+ for(const [k,c] of [[0,'#ff3b30'],[1,'#34c759']])disc(g,(k===1)===(((t>>6)&1)===1)?c:'#333',sx+127,b-34+k*9,3);}
+function washBody(g,sx,b,night,ll){
+ // csempézett előtér, épület, felirat
+ R(g,'#b7c2cb',sx-6,b-2,178,10);for(let k=0;k<178;k+=10)R(g,'rgba(0,0,0,0.1)',sx-6+k,b-2,0.6,10);R(g,'rgba(255,255,255,0.3)',sx-6,b-2,178,0.8);
  frr(g,lg(g,0,b-58,0,b,[[0,'#f4f8fb'],[1,'#d3dde6']]),sx,b-58,150,58,3);R(g,'#1e88e5',sx,b-58,150,9);for(let k=0;k<150;k+=10)disc(g,'rgba(255,255,255,0.6)',sx+5+k,b-53,1.6);
- frr(g,'#0d47a1',sx+30,b-80,90,18,4);text(g,'AUTÓMOSÓ',sx+75,b-76,'#ffffff',1.1,'center',null);for(let k=0;k<5;k++)disc(g,['#7fd1ff','#ffffff','#ff9fc4'][k%3],sx+34+k*21,b-82+Math.sin(t*0.05+k)*1.5,2.2);
- frr(g,'#26323c',sx+18,b-44,96,44,3);frr(g,night?'#3a4a58':'#4a5a68',sx+20,b-42,92,42,2);
- brush(g,sx+40,b-40,b-2,9,t*0.3,'#1e88e5');brush(g,sx+92,b-40,b-2,9,t*0.3,'#e53935');frr(g,'#2a3a48',sx+30,b-44,72,5,2);
- frr(g,'#1b1f26',sx+122,b-40,10,22,2);for(const [k,c] of [[0,'#ff3b30'],[1,'#34c759']])disc(g,(k===1)===(((t>>6)&1)===1)?c:'#333',sx+127,b-34+k*9,3);
- if(night&&lights)lights.push({x:sx+66,y:b-24,r:50});}
-function drawWashBack(g,t){const gy=P.y,top=gy-74,w=P.wash,run=w&&w.step==='run';frr(g,'#3b4a58',PX-40,top,200,gy-top-2,4);for(let k=0;k<200;k+=14)R(g,'rgba(255,255,255,0.05)',PX-40+k,top,7,gy-top-2);R(g,'#1e88e5',PX-40,top,200,6);
- // futófény a gerendán és a padló vízfilmje
- for(let k=0;k<10;k++){const on=run&&((t>>3)+k)%10<3;disc(g,on?'#7fd1ff':'#24506e',PX-32+k*20,top+3,1.3);if(on)glow(g,PX-32+k*20,top+3,4,'rgba(127,209,255,0.6)');}
- if(run){R(g,'rgba(160,210,240,0.18)',PX-40,gy-3,200,3);for(let k=0;k<6;k++){const x=PX-36+((k*37+t*0.6)%196);line(g,'rgba(255,255,255,0.25)',x,gy-1.5,x+6,gy-1.5,0.5);}}}
-function drawWashFront(g,t){const w=P.wash;if(!w||w.step!=='run')return;const gy=P.y,x=w.gx,ph=w.phase,top=gy-70;
- // kapu: oszlop elöl, felső gerenda, kefék
- frr(g,'#1565c0',x-4,top,8,gy-top,2);frr(g,'#1e88e5',x-40,top-6,48,8,3);
- if(ph==='brush'||ph==='polish'){brush(g,x+7,gy-52,gy-4,10,t,ph==='polish'?'#ffd84a':'#e53935');const ty=w.roof;g.save();g.translate(x+2,ty);brush(g,0,-6,6,30,t,'#1e88e5');g.restore();}
- if(ph==='spray'||ph==='rinse'||ph==='foam'){const c=ph==='foam'?'rgba(255,160,210,0.75)':'rgba(170,220,255,0.7)';for(let k=0;k<(LOWQ?6:12);k++){const yy=top+8+k*5,ln=6+((t*3+k*7)%8);line(g,c,x-2,yy,x-2-ln,yy+3,0.8);}}
+ frr(g,'#0d47a1',sx+30,b-80,90,18,4);text(g,'AUTÓMOSÓ',sx+75,b-76,'#ffffff',1.1,'center',null);
+ // nyitott kapu: felhúzott redőny, bent a portál és a kefék
+ frr(g,'#26323c',sx+18,b-46,96,46,3);frr(g,night?'#3a4a58':'#4a5a68',sx+20,b-44,92,44,2);for(let k=0;k<5;k++)R(g,'rgba(255,255,255,0.05)',sx+20,b-32+k*6,92,0.6);
+ frr(g,'#7d8b96',sx+20,b-44,92,7,1);for(let k=0;k<4;k++)R(g,'#66737e',sx+20,b-43+k*1.7,92,0.7);
+ frr(g,'#eef6ff',sx+30,b-36,20,1.6,0.8);frr(g,'#eef6ff',sx+82,b-36,20,1.6,0.8);
+ frr(g,'#1565c0',sx+60,b-36,8,36,1.5);frr(g,'#1e88e5',sx+56,b-38,16,5,1.5);brush(g,sx+46,b-33,b-3,8,0,'#1e88e5');brush(g,sx+82,b-33,b-3,8,0,'#e53935');
+ R(g,'#8a949e',sx+20,b-1,92,0.8);R(g,'#2b3138',sx+56,b-1.6,16,1.2);
+ frr(g,'#ffcf33',sx+14,b-4,4,4,1);frr(g,'#ffcf33',sx+114,b-4,4,4,1);
+ // jelzőlámpa doboza és pénztár-terminál
+ frr(g,'#1b1f26',sx+122,b-40,10,22,2);frr(g,'#3b4149',sx+136,b-26,9,22,1.5);frr(g,'#7fd1ff',sx+137.5,b-23,6,5,0.8);R(g,'#11161b',sx+137.5,b-16,6,1);
+ // porszívóoszlop tömlővel
+ frr(g,'#ffcf33',sx+156,b-40,10,40,2);frr(g,'#1b1f26',sx+157.5,b-36,7,8,1);text(g,'PORSZÍVÓ',sx+161,b-46,'#1e88e5',0.45,'center',null);
+ g.strokeStyle='#2b3036';g.lineWidth=1.4;g.beginPath();g.moveTo(sx+157,b-24);g.bezierCurveTo(sx+148,b-18,sx+152,b-4,sx+160,b-8);g.stroke();
+ if(night&&ll){ll.push({x:sx+66,y:b-24,r:50});glow(g,sx+66,b-36,16,'rgba(230,245,255,0.45)');}}
+/* mosócsarnok belülről: csempézett hátfal, tető fénycsövekkel, kapukeret felhúzott redőnnyel, nedves padló lefolyóval és sínnel */
+function drawWashBack(g,t){const gy=P.y,top=gy-80,w=P.wash,run=w&&w.step==='run',x0=PX-44,ww=208;
+ g.fillStyle=lg(g,0,top,0,gy,[[0,'#4c5a68'],[1,'#3a4652']]);g.fillRect(x0,top,ww,gy-top);
+ g.fillStyle='rgba(255,255,255,0.06)';for(let y=top+18;y<gy-4;y+=8)g.fillRect(x0,y,ww,0.6);for(let x=x0+12;x<x0+ww-10;x+=12)g.fillRect(x,top+16,0.6,gy-top-20);
+ R(g,'#26303a',x0,top,ww,14);for(let k=0;k<4;k++){const lx=x0+20+k*48;frr(g,'#eef6ff',lx,top+9,26,2.6,1.3);glow(g,lx+13,top+12,12,'rgba(220,240,255,0.25)');}
+ R(g,'#1e88e5',x0,top+14,ww,3);
+ for(let k=0;k<10;k++){const on=run&&((t>>3)+k)%10<3;disc(g,on?'#7fd1ff':'#24506e',x0+12+k*20,top+15.5,1.2);if(on)glow(g,x0+12+k*20,top+15.5,4,'rgba(127,209,255,0.6)');}
+ for(const fx of [x0,x0+ww-10]){frr(g,'#5b6772',fx,top,10,gy-top,1);for(let k=0;k<6;k++)R(g,'#46525d',fx,top+2+k*2.4,10,1.4);R(g,'#ffcf33',fx,gy-14,10,1.6);R(g,'#1b1f26',fx,gy-12.4,10,1.6);}
+ R(g,'#59636d',x0+10,gy-4,ww-20,4);R(g,'#2b3138',x0+ww/2-15,gy-3.2,30,2.2);for(let k=0;k<8;k++)R(g,'#66717b',x0+ww/2-14+k*4,gy-3.2,1,2.2);
+ line(g,'#9aa4ae',x0+10,gy-0.8,x0+ww-10,gy-0.8,0.7);
+ if(run){R(g,'rgba(160,210,240,0.2)',x0+10,gy-4,ww-20,4);for(let k=0;k<6;k++){const x=x0+14+((k*37+t*0.6)%(ww-28));line(g,'rgba(255,255,255,0.3)',x,gy-2,x+6,gy-2,0.5);}}}
+function drawWashFront(g,t){const w=P.wash;if(!w||w.step!=='run')return;const gy=P.y,x=w.gx,ph=w.phase,top=gy-74,wet=ph==='spray'||ph==='rinse'||ph==='under'||ph==='bug';
+ // pára a portál körül vizes programoknál
+ if(wet||ph==='foam'){g.fillStyle=lg(g,x-34,0,x+22,0,[[0,'rgba(225,242,255,0)'],[0.65,'rgba(225,242,255,'+(ph==='foam'?0.14:0.22)+')'],[1,'rgba(225,242,255,0)']]);g.fillRect(x-34,top+6,56,gy-top-8);}
+ // portál élből: sínen guruló láb, oszlop fúvókákkal, felső ház villogó lámpával, tömlő
+ frr(g,lg(g,x-5,0,x+5,0,[[0,'#1e88e5'],[1,'#1257a8']]),x-5,top,10,gy-top-3,2);for(let k=0;k<7;k++)disc(g,'#cfd8dc',x-5.4,top+10+k*8,0.9);
+ frr(g,'#2b3036',x-8,gy-5,16,3,1);disc(g,'#1b1f26',x-4.5,gy-1.6,1.6);disc(g,'#1b1f26',x+4.5,gy-1.6,1.6);
+ frr(g,'#eef1f4',x-10,top-8,20,10,2);R(g,'#1e88e5',x-10,top-1,20,2);disc(g,(t>>3)&1?'#ffb300':'#7a5a10',x,top-9.5,1.6);if((t>>3)&1)glow(g,x,top-9.5,5,'rgba(255,179,0,0.6)');
+ g.strokeStyle='#1b1f26';g.lineWidth=1;g.beginPath();g.moveTo(x+8,top-4);g.quadraticCurveTo(x+18,top-18,x+30,top-6);g.stroke();
+ if(ph==='brush'||ph==='polish'){brush(g,x+8,gy-54,gy-4,10,t,ph==='polish'?'#ffd84a':'#e53935');const ty=w.roof;g.save();g.translate(x+2,ty);brush(g,0,-6,6,30,t,'#1e88e5');g.restore();
+  for(let k=0;k<(LOWQ?3:6);k++){const a=((t*0.3+k)*2.1)%TAU;disc(g,'rgba(220,240,255,0.55)',x+8+Math.cos(a)*7,gy-50+k*8+Math.sin(a)*2,0.8);}}
+ if(wet&&ph!=='under'&&ph!=='bug'){const c=ph==='spray'?'rgba(175,222,255,0.75)':'rgba(200,232,255,0.8)';for(let k=0;k<(LOWQ?5:9);k++){const yy=top+10+k*7,ph2=((t*2+k*5)%10)/10;
+   for(const d of [-1,1]){g.strokeStyle=c;g.lineWidth=0.7;g.beginPath();g.moveTo(x+d*5,yy);g.quadraticCurveTo(x+d*12,yy-2,x+d*(16+ph2*4),yy+5);g.stroke();disc(g,c,x+d*(17+ph2*6),yy+6+ph2*4,0.7);}}}
+ if(ph==='foam'){const fy=top+2;g.fillStyle='rgba(255,182,220,0.55)';g.beginPath();g.moveTo(x-7,fy);for(let y=fy;y<=gy-6;y+=6)g.lineTo(x-7+Math.sin(y*0.4+t*0.2)*1.4,y);for(let y=gy-6;y>=fy;y-=6)g.lineTo(x+7+Math.sin(y*0.35+t*0.18)*1.4,y);g.closePath();g.fill();
+  for(let k=0;k<(LOWQ?3:6);k++){const yy=fy+((t*1.2+k*17)%(gy-fy-8));disc(g,'rgba(255,255,255,0.7)',x+Math.sin(k+t*0.1)*5,yy,1.4);}}
  if(ph==='bug'){for(let k=0;k<(LOWQ?5:10);k++){const yy=gy-46+k*3.4,ln=8+((t*2+k*5)%7);line(g,'rgba(180,255,170,0.7)',x+4,yy,x+4+ln,yy+1.5,0.9);}}
  if(ph==='wheel'){for(const wx of WHEELS){const cx=PX+wx;if(Math.abs(cx-x)<60){g.save();g.translate(cx,gy-WR);g.rotate(t*0.5);for(let k=0;k<8;k++){g.rotate(TAU/8);line(g,'#ffd84a',0,0,WR+2,0,1.1);}g.restore();disc(g,'rgba(255,216,74,0.25)',cx,gy-WR,WR+2.5);}}}
  if(ph==='wax'||ph==='ceramic'){for(let k=0;k<(LOWQ?4:8);k++){const ph2=((t*0.8+k*13)%40)/40,yy=top+10+k*6-ph2*8;disc(g,ph==='ceramic'?'rgba(170,240,255,'+(0.6*(1-ph2))+')':'rgba(255,230,160,'+(0.5*(1-ph2))+')',x-4-ph2*10,yy,1.2+ph2*2.4);}
   if(ph==='ceramic'&&((t>>2)&1))for(let k=0;k<3;k++){const sx=PX+10+hsh(k*5+(t>>4))*96,sy=gy-48+hsh(k*9+(t>>4))*30;line(g,'#e6fbff',sx-2,sy,sx+2,sy,0.5);line(g,'#e6fbff',sx,sy-2,sx,sy+2,0.5);}}
  if(ph==='under'){for(let k=0;k<(LOWQ?4:8);k++){const xx=x-12+k*3,h=4+((t*3+k*5)%5);line(g,'rgba(170,220,255,0.7)',xx,gy,xx+1,gy-h,0.7);}}
- if(ph==='dry'){for(let k=0;k<3;k++){const yy=top+12+k*16;frr(g,'#90a4ae',x-10,yy,10,8,3);for(let j=0;j<3;j++)line(g,'rgba(255,255,255,0.5)',x-12-((t*4+j*5)%14),yy+2+j*2,x-18-((t*4+j*5)%14),yy+2+j*2,0.6);}}
- // hab a kocsin (a kapu mögötti részen), korlátozott számú buborék
+ if(ph==='dry'){/* tetőfúvóka a kocsi vonalát követi, oldalt légkések; a vízcseppeket hátrafújja */
+  frr(g,'#90a4ae',x-9,w.roof-9,18,5,2);R(g,'#607d8b',x-7,w.roof-4.5,14,1.2);for(let j=0;j<3;j++){const o=(t*4+j*5)%14;line(g,'rgba(255,255,255,0.55)',x-10-o,w.roof-6+j*1.6,x-16-o,w.roof-6+j*1.6,0.6);}
+  for(let k=0;k<3;k++){const yy=top+14+k*16;frr(g,'#90a4ae',x-10,yy,10,8,3);for(let j=0;j<3;j++)line(g,'rgba(255,255,255,0.5)',x-12-((t*4+j*5)%14),yy+2+j*2,x-18-((t*4+j*5)%14),yy+2+j*2,0.6);}
+  for(let k=0;k<(LOWQ?3:6);k++){const o=((t*3+k*11)%30);disc(g,'rgba(200,232,255,0.6)',x-14-o,w.roof+2+k*5,0.8);}}
  // csöpögő víz a karosszériáról
- if(w.drip>0.05){const n=LOWQ?6:12;for(let k=0;k<n;k++){const bx=PX+6+hsh(k*17)*100,ph2=((t*1.4+k*11)%30)/30,by=gy-48+hsh(k*5)*16+ph2*30;if(by<gy-2)line(g,'rgba(190,225,255,'+(0.65*w.drip)+')',bx,by,bx,by+2.4,0.6);}}
+ if(w.drip>0.05){const n=LOWQ?6:12;for(let k=0;k<n;k++){const bx=PX+6+hsh(k*17)*100,ph2=((t*1.4+k*11)%30)/30,by=gy-48+hsh(k*5)*16+ph2*30;if(by<gy-2)line(g,'rgba(190,225,255,'+(0.65*w.drip)+')',bx,by,bx,by+2.4,0.6);}
+  /* nedves fény a karosszérián */if(w.drip>0.3){g.save();g.globalAlpha=0.18*w.drip;for(let k=0;k<4;k++){const sx=PX+14+k*24;line(g,'#ffffff',sx,gy-46,sx+10,gy-24,1.2);}g.restore();}}
  if(w.foam>0){const a=w.foam,n=LOWQ?14:28;for(let k=0;k<n;k++){const bx=PX+4+hsh(k*7)*104,by=gy-50+hsh(k*13)*40;if((w.foamDir>0&&bx<x)||(w.foamDir<0&&bx>x))continue;disc(g,'rgba(255,255,255,'+(0.55*a)+')',bx,by,2+hsh(k)*2.4);disc(g,'rgba(255,190,225,'+(0.35*a)+')',bx+1,by-1,1.2);}}}

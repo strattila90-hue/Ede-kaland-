@@ -77,15 +77,25 @@ function roadH(x){const s=segAtIn(LEG.segs,x),A=QAMP[s.q];let h=vnoise(x/14)*A*1
 /* ---------- forgalom és akadályok ---------- */
 /* autópályán a felső sáv mindig szabad: oda nem kerül forgalom, akadály vagy kátyú */
 function isMW(x){const s=segAtIn(LEG.segs,x);return !!s&&s.type==='motorway';}
+function trafPick(s){return pick(s.serp?['hatch','moto','hatch','van']:/* a hágón kamion és busz nem járhat */s.type==='motorway'?['hatch','truck','van','hatch','bus','camper','moto','truck']:s.type==='town'?['hatch','van','bus','hatch','moto']:s.type==='village'?['tractor','hatch','van','moto']:['hatch','van','truck','tractor','moto']);}
+function trafKmh(tp,lim){return tp==='tractor'?25:tp==='truck'?Math.min(85,lim*0.85):tp==='bus'?Math.min(100,lim*0.85):tp==='moto'?lim*rnd(0.9,1.1):lim*rnd(0.72,0.95);}
+/* hátulról érkező forgalom: álló vagy lassú autónk mellett is folyamatos a forgalom (a mi sávunkba nem tesz autót) */
+function backSpawn(){if(P.arriving||P.kmh>40||P.dist<400||P.dist>LEG.len-600)return;P.bkT=(P.bkT===undefined?rnd(60,180):P.bkT)-1;if(P.bkT>0)return;
+ const s=seg(),mw=s.type==='motorway';P.bkT=mw?rnd(100,220):s.type==='town'?rnd(140,280):rnd(200,400);
+ const tp=trafPick(s),w=TW[tp],x=P.dist-PX-w-30;
+ const ls=(mw?[1,2]:[0,1,2]).filter(l=>Math.abs(LANE[l]-P.y)>9&&!ents.some(e=>e.kind==='traffic'&&e.lane===l&&e.x<x+w+140&&e.x+(e.w||0)>x-80));if(!ls.length)return;
+ let lane=pick(ls);if(mw&&(tp==='truck'||tp==='bus'||tp==='camper')&&ls.includes(1))lane=1;
+ const kmh=trafKmh(tp,s.limit);ents.push({kind:'traffic',tp:tp,x:x,lane:lane,y:LANE[lane],ty:LANE[lane],w:w,h:TH[tp],kmh:kmh,base:kmh,cur:kmh,col:pick(TCOLS)});}
+/* megállás közben (tankolás, bolt, mosó, pihenő, defekt) is megy a forgalom, de nekünk nem ütközik */
+function idleTraffic(){backSpawn();updEnts(true);}
 function spawnAt(x){const s=segAtIn(LEG.segs,x),L=LEGS[G.leg],r=Math.random(),mw=s.type==='motorway';let lane=mw?1+((Math.random()*2)|0):(Math.random()*3)|0;
  for(const p of LEG.pois)if(p.type!=='veda'&&Math.abs(x-p.x-60)<320)return;
  if(x>LEG.len-400)return;
  const trafP=s.type==='motorway'?0.55:s.type==='town'?0.35:0.3;
  if(r<trafP){if(ents.some(e=>e.kind==='traffic'&&e.lane===lane&&x<e.x+e.w+180&&x+420>e.x))return;
-  const types=s.serp?['hatch','moto','hatch','van']:/* a hágón kamion és busz nem járhat */s.type==='motorway'?['hatch','truck','van','hatch','bus','camper','moto','truck']:s.type==='town'?['hatch','van','bus','hatch','moto']:s.type==='village'?['tractor','hatch','van','moto']:['hatch','van','truck','tractor','moto'];
-  const tp=pick(types),lim=s.limit;/* a kamion, a busz és a lakóautó az autópályán a lassú (külső) sávot tartja */
+  const tp=trafPick(s),lim=s.limit;/* a kamion, a busz és a lakóautó az autópályán a lassú (külső) sávot tartja */
   if(mw&&(tp==='truck'||tp==='bus'||tp==='camper')&&lane!==1&&Math.random()<0.85&&!ents.some(e=>e.kind==='traffic'&&e.lane===1&&x<e.x+e.w+180&&x+420>e.x))lane=1;
-  const kmh=tp==='tractor'?25:tp==='truck'?Math.min(85,lim*0.85):tp==='bus'?Math.min(100,lim*0.85):tp==='moto'?lim*rnd(0.9,1.1):lim*rnd(0.72,0.95);
+  const kmh=trafKmh(tp,lim);
   ents.push({kind:'traffic',tp:tp,x:x,lane:lane,y:LANE[lane],ty:LANE[lane],w:TW[tp],h:TH[tp],kmh:kmh,base:kmh,col:pick(TCOLS)});return;}
  const wet=L.weather==='rain'||L.weather==='storm',holeP=s.type!=='town'?0:s.q==='bad'?0.12:s.q==='medium'?0.06:s.q==='cobble'?0.05:0.02;
  if(Math.random()<holeP){ents.push({kind:'hole',x:x,lane:lane,y:LANE[lane],w:24});return;}
@@ -462,12 +472,40 @@ function tryStopAt(p){const rem=stopTarget(p)-P.dist,v=Math.max(0,P.kmh)*KPX,nee
  if(P.auto&&P.auto.p===p){P.auto=null;flash('Megállás törölve.','#9fd8ff',80);return;}
  startAuto(p);}
 function stopTarget(p){return p.type==='fuel'?p.x+38.4:p.x+(p.type==='hiper'?66:30)-60;}
+/* ---- szervizsáv: a benzinkút, az autómosó és a boltok előtt lehajtó, saját sáv az út szélén, a végén felhajtó (falun belül nincs: ott az út szélén áll meg) ---- */
+const SVC_DY=18,SVC_T=110,SVC_P={fuel:1,wash:1,kis:1,hiper:1,burger:1,trafik:1,ujsag:1};
+function svcZones(){if(LEG.svc)return LEG.svc;const zs=[];for(const p of LEG.pois){if(!SVC_P[p.type]||segAtIn(LEG.segs,p.x).type==='village')continue;
+  const sp=stopTarget(p),a=sp-(p.type==='fuel'?110:150),b=sp+(p.type==='fuel'?190:150),o=zs[zs.length-1];
+  if(o&&a-SVC_T<o.e+40){o.b=Math.max(o.b,b);o.e=o.b+SVC_T;o.ps.push(p);}else zs.push({s0:a-SVC_T,a:a,b:b,e:b+SVC_T,ps:[p]});}
+ return LEG.svc=zs;}
+function svcOf(p){for(const z of svcZones())if(z.ps.includes(p))return z;return null;}
+function svcAt(x){for(const z of svcZones())if(x>=z.s0&&x<z.e)return z;return null;}
+/* 1: fent a szervizsávban, 0: a főúton; a felhajtón fokozatosan visszatér a szélső sávba */
+function svcK(){const z=P.svc;if(!z)return 0;return P.dist<=z.b?1:clamp(1-(P.dist-z.b)/(z.e-z.b),0,1);}
+function pTY(){return LANE[P.lane]-(P.lane===0?SVC_DY*svcK():0);}
+function svcIn(p){const z=P.svc;return !!z&&P.lane===0&&z.ps.includes(p)&&P.dist<=z.b&&Math.abs(P.y-(LANE[0]-SVC_DY))<3;}
+function svcUpd(brake){const z=P.svc;
+ if(z){if(P.lane!==0||P.dist>=z.e||P.dist<z.s0-60){P.svc=null;return;}if(K.dnP&&P.dist<z.b){K.dnP=false;P.svc=null;P.blink=90;}return;}
+ if(P.lane!==0||P.sub!=='drive'||P.arriving||P.rev)return;const n=svcAt(P.dist);if(!n||P.dist>n.b-60)return;
+ if(P.auto?n.ps.includes(P.auto.p):K.upP||brake&&P.kmh<60){P.svc=n;P.blink=90;return;}
+ if(!P.auto&&!n.hint&&P.dist<n.a&&(LEG.svcHint||0)<3){n.hint=true;LEG.svcHint=(LEG.svcHint||0)+1;flash('Lehajtó: '+POI_NAME[n.ps[0].type]+'. Fel nyíllal vagy fékezve behajtasz a saját sávjába.','#9fd8ff',160);}}
+function drawSvc(g,L,dist){const snow=L.weather==='snow',wet=L.weather==='rain'||L.weather==='storm',base=snow?'#7b818b':wet?'#3e424a':'#52565d',t0=ROADT-8;
+ for(const z of svcZones()){const x0=z.s0+50-dist+PX,xa=z.a+50-dist+PX,xb=z.b+112-dist+PX,x1=z.e+112-dist+PX;if(x1<-10||x0>W+10)continue;
+  // aszfalt a lehajtóval és a felhajtóval (a főút szegélyvonalát is eltakarja)
+  g.fillStyle=base;g.beginPath();g.moveTo(x0,ROADT+5);g.lineTo(x0,ROADT);g.quadraticCurveTo(xa-30,ROADT,xa,t0);g.lineTo(xb,t0);g.quadraticCurveTo(xb+30,t0,x1,ROADT);g.lineTo(x1,ROADT+5);g.closePath();g.fill();
+  R(g,'rgba(0,0,0,0.12)',xa,t0,xb-xa,2);
+  // szegélykő fent
+  g.strokeStyle='#c9ccd0';g.lineWidth=1.6;g.beginPath();g.moveTo(x0,ROADT-0.8);g.quadraticCurveTo(xa-30,ROADT-0.8,xa,t0-0.8);g.lineTo(xb,t0-0.8);g.quadraticCurveTo(xb+30,t0-0.8,x1,ROADT-0.8);g.stroke();
+  // szaggatott elválasztó vonal a főút és a szervizsáv között, a két végén rövidebb (be- és kihajtás)
+  const lc=snow?'rgba(240,244,248,0.45)':'#e9ecef';for(let x=x0-((x0+dist)%12+12)%12;x<x1;x+=12){const xs=Math.max(x0,x),xe=Math.min(x1,x+(x<xa||x>xb?4:7));if(xe>xs)R(g,lc,xs,ROADT+4,xe-xs,0.9);}
+  // nyíl a sávban: előre, a végén ferdén vissza a főútra
+  g.save();g.globalAlpha=0.7;g.fillStyle='#f2f2ec';for(const ax of [xa+30,(xa+xb)/2]){if(ax>xb-40)continue;g.beginPath();g.moveTo(ax,t0+4.6);g.lineTo(ax+12,t0+4.6);g.lineTo(ax+12,t0+3);g.lineTo(ax+17,t0+5.4);g.lineTo(ax+12,t0+7.8);g.lineTo(ax+12,t0+6.2);g.lineTo(ax,t0+6.2);g.closePath();g.fill();}g.restore();}}
 function stopChips(){const out=[],seen={};if(!LEG||!P)return out;for(const p of LEG.pois){if(p.type==='veda'||seen[p.type])continue;const rem=stopTarget(p)-P.dist;const d=rem*LEG.kmPerPx;if(rem<8||d>2.5)continue;seen[p.type]=1;out.push({p:p,d:d});if(out.length>=3)break;}return out;}
 function startAuto(p){P.auto={p:p,tx:stopTarget(p),type:p.type,cd:0};P.cruise=0;if(P.lane!==0&&autoFree(P.lane-1,false)){P.lastLane=P.lane;P.lane--;P.blink=120;P.auto.cd=50;}P.stopCD=undefined;SFX.click();vib(15);
  flash('Megállunk: '+POI_NAME[p.type]+'. Apa kikerüli az akadályokat, és lehúzódik a szélső sávba.','#7cd99c',150);}
 /* ---- autopilóta: akadályok és forgalom az egyes sávokban ---- */
 function autoHaz(e){return !(e.gone||e.fly||e.done||e.chase)&&(e.kind==='hole'||e.kind==='cone'||e.kind==='puddle'||e.kind==='animal'||e.kind==='debris'||e.kind==='traffic');}
-function autoIn(e,l){return Math.abs(e.y-LANE[l])<10||(e.kind==='traffic'&&e.lane===l);}
+function autoIn(e,l){if(l===0&&P.svc)return Math.abs(e.y-P.y)<9;return Math.abs(e.y-LANE[l])<10||(e.kind==='traffic'&&e.lane===l);}
 /* a legközelebbi előttünk lévő dolog az l sávban: rés (px) és sebesség (km/h; álló akadálynál 0, kátyú/tócsa: soft) */
 function autoLead(l,max){const fr=P.dist+112;let b=null;for(const e of ents){if(!autoHaz(e)||!autoIn(e,l))continue;const gap=e.x-fr;if(gap<-(e.w||20)*0.6||gap>max)continue;
   if(!b||gap<b.gap)b={e:e,gap:gap,v:e.kind==='traffic'?(e.cur||0):0,soft:e.kind==='hole'||e.kind==='puddle'};}return b;}
@@ -479,8 +517,8 @@ function autoFree(l,ahead){if(l<0||l>2)return false;const v=P.kmh,x0=P.dist-26,x
 function autoDrive(){const A=P.auto,L=LEGS[G.leg];const rem=A.tx-P.dist;let lim=seg().limit;const v=P.kmh,la=80+v*3;
  {const h=nextHp();if(h){const gap=h.x-(P.dist+112);if(gap>-40)lim=Math.min(lim,30+Math.max(0,gap)*0.012);}}/* hajtűkanyar előtt lassít */
  // sávválasztás: akadály vagy lassú jármű előtt kikerül, utána (és a cél előtt) visszahúzódik a szélső sávba
- A.cd=(A.cd||0)-1;const ld=autoLead(P.lane,900),settled=Math.abs(P.y-LANE[P.lane])<3;
- if(A.cd<=0&&settled&&!P.hb){const block=ld&&ld.gap<la&&(ld.v<2||(ld.v<lim-15&&rem>600&&ld.gap<la*0.8));let to=null;
+ A.cd=(A.cd||0)-1;const ld=autoLead(P.lane,900),settled=Math.abs(P.y-pTY())<3;
+ if(A.cd<=0&&settled&&!P.hb&&!P.svc){const block=ld&&ld.gap<la&&(ld.v<2||(ld.v<lim-15&&rem>600&&ld.gap<la*0.8));let to=null;
   if(block){for(const l of (P.lane===0?[1]:[P.lane-1,P.lane+1]))if(autoFree(l,true)){to=l;break;}if(to===null&&ld.soft){/* kátyú, tócsa: ha nincs hely, lassan átmegy rajta */}}
   else if(P.lane>0&&autoFree(P.lane-1,true))to=P.lane-1;
   if(to!==null){P.lastLane=P.lane;P.lane=to;P.blink=120;A.cd=45;}}
@@ -488,7 +526,7 @@ function autoDrive(){const A=P.auto,L=LEGS[G.leg];const rem=A.tx-P.dist;let lim=
  if(ld){if(ld.soft){if(ld.gap<la)lim=Math.min(lim,Math.max(25,30+ld.gap*0.2));}
   else{const safe=14+v*0.4,dec=0.3*KPX,u=ld.v*KPX;lim=Math.min(lim,Math.sqrt(u*u+2*dec*Math.max(0,ld.gap-safe))/KPX,ld.gap<safe?Math.max(0,ld.v-3):999);}}
  for(const e of ents)if(e.kind==='animal'&&!e.gone&&e.y>ROADT-4&&e.y<ROADB+4){const gap=e.x-(P.dist+112);if(gap>-20&&gap<la)lim=Math.min(lim,Math.max(10,gap*0.25));}
- let stopAt=rem;if(P.lane!==0||!settled){/* a cél előtt csak a szélső sávból áll meg; ha mellettünk még foglalt, lassan továbbgurul a célig */
+ let stopAt=rem;if(P.lane!==0||!settled&&!P.svc){/* a cél előtt csak a szélső sávból áll meg; ha mellettünk még foglalt, lassan továbbgurul a célig */
   if(rem>75||autoFree(P.lane-1,false))stopAt=Math.max(0,rem-70);else lim=Math.min(lim,12);}for(const l of LEG.lights){const gap=l.x-(P.dist+114);const need=Math.pow(P.kmh*KPX,2)/(2*0.45*KPX)+2;if(gap>need*(lightState(l,G.t)==='yellow'?1:0.6)&&gap<rem&&lightState(l,G.t)!=='green')stopAt=Math.min(stopAt,gap);}
  const dec=0.32*KPX;const vd=Math.sqrt(2*dec*Math.max(0,stopAt))/KPX;return Math.min(lim,vd,stopAt<3?0:999);}
 /* ---- hajtűkanyarok: 35 km/h fölött megcsúszik az autó (szalagkorlát, oldalsérülés); előtte figyelmeztetés ---- */
@@ -518,14 +556,14 @@ function updPlay(){if(G.shake>0&&!G.paused)G.shake--;if(K.gpsP){K.gpsP=false;if(
   if(P.boarding===20)say('Mindenki beszáll! Indulunk nyaralni!','apa');
   if(all&&P.walk.length){P.walk=[];P.hide={};SFX.clunk();}if(!P.walk.length){P.door=Math.max(0,P.door-0.05);if(P.door<=0){P.boarding=-1;say('Kösd be magad, Anna!','anya');G.banner=200;}}
   susp(0,0);return;}
- if(P.sub==='pump'){updPump();engine(850,0);susp(0,0);return;}
- if(P.sub==='shop'){updShop();engine(850,0);susp(0,0);return;}
- if(P.sub==='rest'){updRest();engine(850,0);susp(0,0);return;}
- if(P.sub==='wash'){updWash();engine(P.wash&&P.wash.step==='run'?0:850,0);susp(0,0);return;}
- if(P.sub==='sos'){updSOS();engine(P.engineOff?0:850,0);susp(0,0);return;}
+ if(P.sub==='pump'){updPump();engine(850,0);susp(0,0);idleTraffic();return;}
+ if(P.sub==='shop'){updShop();engine(850,0);susp(0,0);idleTraffic();return;}
+ if(P.sub==='rest'){updRest();engine(850,0);susp(0,0);idleTraffic();return;}
+ if(P.sub==='wash'){updWash();engine(P.wash&&P.wash.step==='run'?0:850,0);susp(0,0);idleTraffic();return;}
+ if(P.sub==='sos'){updSOS();engine(P.engineOff?0:850,0);susp(0,0);idleTraffic();return;}
  if(P.sub==='total'){updTotal();engine(0,0);susp(0,0);return;}
- if(P.sub==='repair'){updRepair();engine(850,0);susp(0,0);return;}
- if(P.sub==='fix'){updFix();susp(0,0);return;}
+ if(P.sub==='repair'){updRepair();engine(850,0);susp(0,0);idleTraffic();return;}
+ if(P.sub==='fix'){updFix();idleTraffic();susp(0,0);return;}
  // lámpák, kapcsolók
  if(K.lightP){const n=(lightStage(P)+1)%5;P.lightMode=[0,1,2,3,2][n];P.fogF=P.fogR=n===4;SFX.click();flash(['Világítás kikapcsolva','Helyzetjelző','Tompított fényszóró','Reflektor (távolsági)','Tompított + ködlámpák'][n],'#9fd8ff',90);}
  if(K.fogP){const st=(P.fogF?1:0)+(P.fogR?1:0);const n=(st+1)%3;P.fogF=n>=1;P.fogR=n>=2;SFX.click();flash(['Ködlámpák kikapcsolva','Első ködlámpa','Első és hátsó ködlámpa'][n],'#9cff9c',90);}
@@ -561,7 +599,7 @@ function updPlay(){if(G.shake>0&&!G.paused)G.shake--;if(K.gpsP){K.gpsP=false;if(
    if(P.cruise&&!K.gas&&!brake&&P.kmh>P.cruise+0.5)P.kmh-=Math.min(0.25,(P.kmh-P.cruise)*0.12);}/* lejtőn a tempomat visszafog (motorfék) */
   if(P.flat)P.kmh=Math.min(P.kmh,38);P.kmh=clamp(P.kmh,0,CAR.top);const vmx=hpMax();if(P.kmh>vmx)P.kmh=Math.max(vmx,P.kmh-0.3);}
  let autoBrk=false;if(P.auto&&autoV>=0&&P.kmh>autoV){const d=Math.min(0.45,P.kmh-autoV+0.012);P.kmh=Math.max(0,P.kmh-d);autoBrk=d>0.05;}
- let autoEnd=false;if(P.auto&&P.lane===0&&Math.abs(P.y-LANE[0])<3){const rem=P.auto.tx-P.dist;if(rem<=0.5||P.kmh*KPX>=rem||(rem<2.5&&P.kmh<1.2)){P.kmh=Math.max(0,rem)/KPX;autoEnd=true;}}
+ let autoEnd=false;if(P.auto&&P.lane===0&&Math.abs(P.y-pTY())<3){const rem=P.auto.tx-P.dist;if(rem<=0.5||P.kmh*KPX>=rem||(rem<2.5&&P.kmh<1.2)){P.kmh=Math.max(0,rem)/KPX;autoEnd=true;}}
  P.brake=brake||autoBrk||P.arriving&&P.kmh>0.5;if(P.rev)P.brake=K.gas&&P.kmh<-0.3;
  // fáradás: valós idejű folyamatos vezetés (60 képkocka = 1 mp)
  {if(P.msCD>0)P.msCD--;if(P.sub==='drive'&&Math.abs(P.kmh)>3&&!P.arriving)T.driveS=PROF.easy?0:(T.driveS||0)+1/60;const F=T.driveS||0,D=clamp((F-1800)/900,0,1);
@@ -595,10 +633,10 @@ function updPlay(){if(G.shake>0&&!G.paused)G.shake--;if(K.gpsP){K.gpsP=false;if(
  if(T.food<=0){if(++P.hungerT%1500===0){(PROF.easy||T.mood--);say('Éhesek vagyunk!','petra');flash('Elfogyott a kaja! A család éhes (-1 kedv). Vásárolj egy boltban!','#ff8a8a');checkMood();}}
  // motorhang
  const gears=[0,20,38,60,90,125,186];let gi=1;while(gi<gears.length-1&&P.kmh>gears[gi])gi++;const av=Math.abs(P.kmh);let gi2=1;while(gi2<gears.length-1&&av>gears[gi2])gi2++;const rpm=P.engineOff?0:850+(av-gears[gi2-1])/(gears[gi2]-gears[gi2-1])*4600;engine(rpm,clamp(P.gasF*(1+Math.max(0,P.gr||0)*8),0,1));P.rpm=rpm;P.gear=P.rev?'R':av<1?'N':gi2;
- // sávváltás
- if(!P.arriving){if(K.upP&&P.lane>0){P.lastLane=P.lane;P.lane--;P.blink=120;}if(K.dnP&&P.lane<2){P.lastLane=P.lane;P.lane++;P.blink=120;}
+ // sávváltás (előbb a szervizsáv: lehajtó, lemondás)
+ svcUpd(brake);if(!P.arriving){if(K.upP&&P.lane>0){P.lastLane=P.lane;P.lane--;P.blink=120;}if(K.dnP&&P.lane<2){P.lastLane=P.lane;P.lane++;P.blink=120;}
   if(K.honkP){SFX.honk();yieldAhead('duda');for(const e of ents){const d=e.x-(P.dist+110);if(e.kind==='animal'&&d<260&&d>-60&&!e.flee){e.flee=true;e.tp==='cow'?SFX.moo():SFX.baa();}}}}
- const ty=LANE[P.lane],dy=ty-P.y,grip=L.weather==='snow'?0.55:(L.weather==='rain'||L.weather==='storm')?0.7:1;
+ const ty=pTY(),dy=ty-P.y,grip=L.weather==='snow'?0.55:(L.weather==='rain'||L.weather==='storm')?0.7:1;
  // sima sávváltás: az oldalirányú sebesség fokozatosan nő és csökken (S-görbe), nincs rántás
  {/* a sávváltás a sebességgel exponenciálisan gyorsul */const sp=Math.min(Math.abs(P.kmh),130)/130,f=Math.expm1(2*sp)/Math.expm1(2),vmax=(0.2+0.45*f)*grip,amax=(0.012+0.03*f)*grip;const vd=clamp(dy*(0.055+0.05*f),-vmax,vmax);P.vy=(P.vy||0)+clamp(vd-(P.vy||0),-amax,amax);P.y+=P.vy;
   if(Math.abs(dy)<0.06&&Math.abs(P.vy)<0.015){P.y=ty;P.vy=0;}}
@@ -616,9 +654,9 @@ function updPlay(){if(G.shake>0&&!G.paused)G.shake--;if(K.gpsP){K.gpsP=false;if(
  for(const p of LEG.pois){if(p.type!=='veda'||p.passed)continue;const front=P.dist+112;if(front>p.x+8&&front-p.x<400){p.passed=true;const lim=s.limit,over=P.kmh-lim;
    if(over>5){const fine=over<=15?15000:over<=25?30000:over<=35?45000:over<=45?60000:100000;p.flash=14;book(-fine,'fine','Traffipax (VÉDA): '+Math.round(P.kmh)+' km/h, '+lim+' km/h-s szakasz');tone(1800,0.05,'square',0.08);vib(150);flash('Villant a traffipax! '+Math.round(P.kmh)+' km/h a '+lim+'-es szakaszon. Bírság: '+fmt(fine)+' Ft','#ff8a8a',300);say('Ez most villant...','anya');}}}
  const stopOK=Math.abs(P.dist-(P.stopCD===undefined?-1e9:P.stopCD))>260;
- if(stopOK&&!P.auto&&Math.abs(P.kmh)<1&&P.lane===0&&!P.flat&&!P.arriving&&!P.rev)for(const p of LEG.pois){if(p.type==='veda'||p.type==='fuel')continue;const dx=(P.dist+60)-(p.x+(p.type==='hiper'?66:30));
+ if(stopOK&&!P.auto&&Math.abs(P.kmh)<1&&P.lane===0&&!P.flat&&!P.arriving&&!P.rev)for(const p of LEG.pois){if(p.type==='veda'||p.type==='fuel'||svcOf(p)&&!svcIn(p))continue;const dx=(P.dist+60)-(p.x+(p.type==='hiper'?66:30));
   if(Math.abs(dx)<40){if(p.type==='rest')startRest(p);else if(p.type==='wash')enterWash(p);else enterShop(p.type);return;}}
- for(const st of LEG.stations){const flapX=P.dist+13.6;for(const q of [st+40,st+104])if(stopOK&&!P.auto&&P.lane===0&&Math.abs(q+12-flapX)<30&&Math.abs(P.kmh)<1&&!P.flat&&!P.arriving){P.sub='pump';P.pump={step:'nozzle',liters:0,q:q,msg:'',start:T.fuel,t:0};P.hide.apa=1;SFX.click();vib(15);
+ for(const st of LEG.stations){const flapX=P.dist+13.6,fp=LEG.pois.find(p=>p.type==='fuel'&&p.x===st);if(fp&&svcOf(fp)&&!svcIn(fp))continue;for(const q of [st+40,st+104])if(stopOK&&!P.auto&&P.lane===0&&Math.abs(q+12-flapX)<30&&Math.abs(P.kmh)<1&&!P.flat&&!P.arriving){P.sub='pump';P.pump={step:'nozzle',liters:0,q:q,msg:'',start:T.fuel,t:0};P.hide.apa=1;SFX.click();vib(15);
   if(P.ev&&P.ev.type==='pee'){P.ev=null;flash('Anna elszaladt a mosdóba. Megkönnyebbült!','#7cff7c');}return;}}
  // megállós események
  if(P.ev){const d=EVDEF[P.ev.type];
@@ -702,7 +740,13 @@ function updScene(e){e.t++;const vis=e.x-P.dist<W+260&&e.x+e.w>P.dist-120,wa=e.w
 function trafHurt(e,d,zone){if(!e||e.kind!=='traffic'||e.chase)return;e.hurt=Math.min(1,(e.hurt||0)+d/40);e.hz=zone;
  if(d>=12&&!e.parked){e.parked=true;e.kmh=e.base=0;e.cur=0;e.hurtT=900;}
  ents.push({kind:'debris',x:zone==='r'?e.x-14:zone==='f'?e.x+e.w-30:e.x+e.w*0.4,lane:-1,y:e.y+2,w:44,seed:(Math.random()*999)|0,big:d>=25?1:0});}
-function updEnts(){const pl=P.dist+6,pr=P.dist+112,t=G.t,L=LEGS[G.leg];
+/* mögöttünk jövő jármű: ha állunk a sávjában, kikerül (sávot vált); ha nincs hely, fékez, és mögöttünk megáll; a felhajtón elenged minket */
+function followCap(e){if(e.chase||e.x>=P.dist+6||P.sub==='total'||P.sub==='repair')return 999;const gap=P.dist-(e.x+e.w);if(gap<-10||gap>260)return 999;
+ const mine=()=>Math.abs(e.ty-P.y)<9||Math.abs(e.y-P.y)<8||!!P.svc&&e.lane===0&&P.dist>P.svc.b&&P.y>LANE[0]-SVC_DY+2;if(!mine())return 999;
+ if(P.kmh<3&&Math.abs(e.ty-P.y)<9&&gap<220&&(G.t+((e.x|0)&15))%16===0){const lo=isMW(e.x)?1:0;for(const l of [e.lane+1,e.lane-1])if(l>=lo&&l<3&&!ents.some(o=>o!==e&&o.kind==='traffic'&&o.lane===l&&o.x<e.x+e.w+100&&o.x+(o.w||0)>e.x-60)){e.lane=l;e.ty=LANE[l];break;}
+  if(!mine())return 999;}
+ return Math.max(0,P.kmh-1+Math.sqrt(2*0.8*KPX*Math.max(0,gap-16))/KPX);}
+function updEnts(idle){const pl=P.dist+6,pr=P.dist+112,t=G.t,L=LEGS[G.leg];
  for(const e of ents){
   if(e.kind==='traffic'&&e.hurtT>0){if(--e.hurtT<=0){e.parked=false;e.kmh=e.base=40;}else if(e.hurt>0.5&&G.t%9===0&&parts.length<300)parts.push({type:'puff',x:e.hz==='r'?e.x+6:e.x+e.w-10,y:e.y-22,vx:-0.2,vy:-0.5,life:70,max:70,gr:6,sz:1.5,col:'rgba(150,152,158,0.4)',world:true});}
   if(e.kind==='traffic'){if(!e.parked&&!e.chase&&e.lane===0&&(G.t+((e.x|0)&15))%16===0&&isMW(e.x+e.w)){const nl=ents.some(o=>o!==e&&o.kind==='traffic'&&o.lane===1&&Math.abs(o.x-e.x)<o.w+60)?2:1;e.lane=nl;e.ty=LANE[nl];}
@@ -710,10 +754,10 @@ function updEnts(){const pl=P.dist+6,pr=P.dist+112,t=G.t,L=LEGS[G.leg];
     if(e.jam&&e.x>cv.x1+40){e.jam=false;e.kmh=e.base=Math.min(seg().limit,90);}}
    if(!e.parked){let v=e.kmh;if(P.ev&&P.ev.type==='crash'&&e.x+e.w>P.ev.x-700&&e.x<P.ev.x1)v=Math.min(v,e.jam?12:20);for(const l of LEG.lights){const st=lightState(l,t);if(st!=='green'&&e.x+e.w<l.x&&l.x-(e.x+e.w)<40)v=0;}
     for(const o of ents)if(o!==e&&o.kind==='traffic'&&o.lane===e.lane&&o.x>e.x&&o.x-(e.x+e.w)<14)v=Math.min(v,o.kmh);
-    if(Math.abs(e.y-P.y)<9&&e.x<P.dist+6&&P.dist+6-(e.x+e.w)<34&&P.sub==='drive')v=Math.min(v,Math.max(0,P.kmh-2));
+    const pc=followCap(e);v=Math.min(v,pc);
     const big=e.tp==='truck'||e.tp==='bus'||e.tp==='fire';if(big&&LEG.gr){const gr=gradeAt(LEG,e.x+e.w/2);if(gr>0.02)v=Math.min(v,Math.max(35,e.kmh*(1-(gr-0.02)*7)));}
     e.brk=v<(e.cur||0)-1.5||(v<1&&(e.cur||0)>0.5);const acc=e.cur!==undefined&&v>e.cur+3;
-    e.cur=lerp(e.cur===undefined?v:e.cur,v,big?0.03:0.05);e.x+=e.cur*KPX;
+    e.cur=lerp(e.cur===undefined?v:e.cur,v,big?0.03:0.05);if(e.cur>pc)e.cur=Math.max(pc,e.cur-1);e.x+=e.cur*KPX;
     /* dízelfüst: induláskor, gyorsításkor sötétebb */
     if(big&&e.cur>1&&parts.length<300&&(G.t+(e.x|0))%(acc?6:16)===0&&e.x-P.dist<W+60&&e.x+e.w>P.dist-PX){const tr=e.tp==='truck';parts.push({type:'puff',x:tr?e.x+e.w-73:e.x+3,y:tr?e.y-92:e.y-14,vx:tr?-0.15:-0.5,vy:tr?-0.5:-0.15,life:50,max:50,gr:acc?6:4,sz:1,col:acc?'rgba(70,72,78,0.4)':'rgba(170,174,180,0.28)',world:true});}}
    {const d=e.ty-e.y,vd=clamp(d*0.05,-0.35,0.35);e.vy=(e.vy||0)+clamp(vd-(e.vy||0),-0.012,0.012);e.y+=e.vy;if(Math.abs(d)<0.06&&Math.abs(e.vy)<0.015){e.y=e.ty;e.vy=0;}}}
@@ -724,7 +768,7 @@ function updEnts(){const pl=P.dist+6,pr=P.dist+112,t=G.t,L=LEGS[G.leg];
   else if(e.kind==='scene')updScene(e);
   else if(e.fly){e.fx+=e.fvx;e.fz+=e.fvz;e.fvz+=0.3;if(e.fz>40)e.gone=true;}
   if(e.gone||e.fly||e.done)continue;
-  if(e.x<pr&&e.x+e.w>pl&&Math.abs(e.y-P.y)<8){
+  if(!idle&&e.x<pr&&e.x+e.w>pl&&Math.abs(e.y-P.y)<8){
    if(e.kind==='hole'){e.done=true;if(P.kmh>15){P.vF-=1.6*(P.kmh/60);P.vR-=1.2*(P.kmh/60);SFX.bump();vib(40);G.shake=3;const s=seg();const ch=(s.q==='bad'?0.07:0.03)*Math.min(1.5,P.kmh/70);if(Math.random()<ch)flatTire();else if(P.kmh>60&&Math.random()<0.5)say('Hú, de nagy kátyú!','anya');}}
    else if(e.kind==='puddle'){e.done=true;if(P.kmh>20){G.trip.dirt=Math.min(1,(G.trip.dirt||0)+0.04);SFX.splash();P.kmh*=0.92;for(let k=0;k<14;k++)parts.push({type:'dot',x:P.dist+rnd(10,100),y:P.y-2,vx:rnd(-1,1.5),vy:rnd(-3,-1),life:28,max:28,col:'#9cc3e6',world:true});}}
    else if(e.kind==='cone'){if(P.kmh>3&&hit('Elütöttük a bóját!','anna')){damage(2,'cone','f');e.fly=true;e.fx=0;e.fz=0;e.fvx=3+P.kmh/40;e.fvz=-4;}}
@@ -825,7 +869,7 @@ function drawPlayer(g,t){if(typeof TM!=='undefined'){tmUnder(g,t);if(TM.hide)ret
   const hd=person(g,fp.px,gy+4,'apa',t,fp.mode,{dir:fp.dir,hand:fp.hand});
   if(fp.triHand&&hd)triangle(g,fp.px+(fp.dir<0?-6:10),gy-8);
   if(fp.wrench&&fp.hand){const a=t*0.3;line(g,'#9aa3ad',fp.hand[0],fp.hand[1],fp.hand[0]+Math.cos(a)*7,fp.hand[1]+Math.sin(a)*7,1.4);disc(g,'#cfd6dc',fp.hand[0],fp.hand[1],1.2);}}
- if((P.sub==='pump'||P.sub==='shop'&&P.shop&&P.shop.type==='fuel')&&P.pump){const q=P.pump.q-P.dist+PX;person(g,PX-10,gy+4,'apa',t,'work');g.strokeStyle='#1b1f2a';g.lineWidth=1;g.beginPath();g.moveTo(q+13,ROADT-14);g.quadraticCurveTo((q+PX+13)/2,gy-6,PX+13.6,body+31);g.stroke();frr(g,'#2e8b57',PX+11.6,body+29.6,4,2.4,1);}
+ if((P.sub==='pump'||P.sub==='shop'&&P.shop&&P.shop.type==='fuel')&&P.pump){const q=P.pump.q-P.dist+PX;person(g,PX-10,gy+4,'apa',t,'work');g.strokeStyle='#1b1f2a';g.lineWidth=1;g.beginPath();g.moveTo(q+13.3,ROADT-21);g.quadraticCurveTo((q+PX+13)/2,gy-6,PX+13.6,body+31);g.stroke();frr(g,'#2e8b57',PX+11.6,body+29.6,4,2.4,1);}
  if(P.ev&&EVDEF[P.ev.type]&&P.ev.stopT>0){const out=EVDEF[P.ev.type].out;let k=0;for(const w of out)if(w!=='atti')person(g,PX+34+k++*18,gy+5,w,t,'wave');}}
 function drawBubble(g){if(!P.bub)return;const b=P.bub,txt=b.txt.toUpperCase(),w=textW(txt)+8,hx=WHO_X[b.who]||40;
  const ax=PX+hx,top=P.y-55.5-18;let bx=clamp(ax-w/2,2,W-w-2);frr(g,'#ffffff',bx,top,w,11,3);g.strokeStyle='#1b1f2a';g.lineWidth=0.6;rrect(g,bx,top,w,11,3);g.stroke();
@@ -1045,7 +1089,7 @@ function drawPlay(g){if(typeof TM!=='undefined'&&(TM.view!=='now'||TM.fx&&TM.fx.
  drawMid(g,L,LEG,P.dist,lights);
  if(L.weather==='fog')R(g,'rgba(222,228,234,0.55)',0,0,W,ROADT);
  if(G.leg===0&&P.dist<400){house(g,PX+14-P.dist,ROADT-8,'#f2e2b8','#b5452b',L.time==='night',lights,false,'12');roadSign(g,PX-66-P.dist,ROADT-4,'Táncsics Mihály utca','town');}
- drawNear(g,L,LEG,P.dist,lights,t);drawTerrainSigns(g,LEG,P.dist);drawRoad(g,L,LEG,P.dist,t);drawMarkings(g,LEG,P.dist,t);drawSkids(g);
+ drawNear(g,L,LEG,P.dist,lights,t);drawTerrainSigns(g,LEG,P.dist);drawRoad(g,L,LEG,P.dist,t);drawMarkings(g,LEG,P.dist,t);drawSvc(g,L,P.dist);drawSkids(g);
  drawPOIs(g,L,LEG,P.dist,lights,t);
  const dsx=LEG.len+260-P.dist+PX;if(dsx<W+150&&dsx>-200){const txt=(G.leg===LEGS.length-1?'Isten hozott itthon, Komárom!':'Üdvözöl: '+L.to).toUpperCase(),w=textW(txt)+16;line(g,'#6b4a2b',dsx+6,ROADT-8,dsx+6,ROADT-70,2.4);line(g,'#6b4a2b',dsx+w-6,ROADT-8,dsx+w-6,ROADT-70,2.4);frr(g,'#ffffff',dsx,ROADT-88,w,24,2);frr(g,'#2e7d4f',dsx+2,ROADT-86,w-4,20,2);text(g,txt,dsx+8,ROADT-79,'#ffffff',1,'left',null);}
  for(const l of LEG.lights)drawTrafficLight(g,l,P.dist,t);
