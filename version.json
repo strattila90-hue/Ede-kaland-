@@ -1,8 +1,8 @@
 {
- "version": "2.51.0",
+ "version": "2.52.0",
  "apk": 3,
  "files": {
-  "index.html": 61299,
+  "index.html": 62257,
   "manifest.webmanifest": 863,
   "sw.js": 1503,
   "js/core.js": 35139,
@@ -18,10 +18,10 @@
   "js/shops.js": 31707,
   "js/crash.js": 41775,
   "js/wreck.js": 55861,
-  "js/time.js": 47069,
-  "js/eras.js": 53559,
+  "js/time.js": 49146,
+  "js/eras.js": 78667,
   "js/game.js": 187797,
-  "js/app.js": 60246,
+  "js/app.js": 60699,
   "icons/icon-192.png": 27752,
   "icons/icon-512.png": 94753,
   "icons/icon-maskable-512.png": 90587

@@ -10,7 +10,7 @@
 
 ---
 
-# 🚐 Családi Vakáció – v2.51.0
+# 🚐 Családi Vakáció – v2.52.0
 
 Családi autós kalandjáték. A család **Komáromból, a Táncsics Mihály utcából** indul, és bejárja Európát, valós távolságokon és valós fogyasztással, **forintban** számolva.
 
@@ -221,6 +221,8 @@ A főmenü egyetlen álló kép, családi road movie plakát: naplemente csíkos
 **Koppints oda, ahol meg akarsz állni:** egy boltra, hipermarketre, trafikra, újságosra, benzinkútra, gyorsétteremre, pihenőre, szervizre vagy autómosóra koppintva (gépen kattintva), vagy a felső haladási sávon az ikonjára, az autó kijelzi a megállást, behúzódik a szélső sávba, odamegy és megáll. Újabb koppintás a megállást törli. Ha a hely már elmaradt, vagy olyan közel van, hogy a sebesség miatt nem lehet biztonságosan megállni, a játék szól.
 
 **v2.48: okosabb autopilóta.** Megállás felé menet az autó magától kikerüli az előtte lévő akadályokat (kátyú, tócsa, útépítés bójái, baleset, lerobbant autó): ha a szomszéd sáv szabad (mellette és előtte sincs semmi, hátulról sem jön gyorsabb autó), átsorol, majd vissza. A lassú járművet (traktor, kamion) megelőzi, ha még messze a cél. Az előtte haladóhoz igazodik: a féktávolság alapján lassít, ha fogy a hely, és gyorsít, ha nő. Álló akadály előtt megáll, ha nem tudja kikerülni; állat előtt lelassít. A célnál csak a szélső sávból áll meg: ha mellette még foglalt, lassan továbbgurul, és amint lehet, behúzódik. **A sávváltás is gyorsabb nagyobb sebességnél**, exponenciálisan: 130 km/h-nál kb. másfélszer olyan gyors, mint régen, lassan menet ugyanolyan finom.
+
+**v2.52: élethűbb idősíkok, több izgalom, érdekességek.** Számítógépen is látszik a kapcsolósor, egérrel kattintható: világítás (kattintás = következő fokozat, nyomva tartva fénykürt), ködlámpa, fénykürt, vészvillogó, rádió. Az időutazás minden szereplője új rajzot kapott: az emberek arányos testtel, hajlított térddel és könyökkel, arccal (orr, fül, szemöldök), ruharedőkkel, kalappal és hajjal; ló izmos testtel, sörénnyel, patával; kutya, szarvas, macska, galamb, kis dínó, gyapjas mamut, triceratopsz, hosszúnyakú dínó és T-rex árnyékolással, mintázattal; a járművek közül a postakocsi (lengő kocsiszekrény, csomagok, kocsis), a katonai teherautó (ponyva, fülke, sárvédők), a 70-es évekbeli autó (krómlécek, kerek fényszóró), a stúdiótúra-kisvonat és a lebegőautó. Új izgalmak: a kőkorszakban kardfogú tigris, a vadnyugaton lovas banditák üldöznek (dudával elriaszthatók, gyorsítással lerázhatók; a banditák 3 000 Ft-ot visznek el, ha utolérnek), 2126-ban meteorzápor jön, a becsapódás helyét piros jel mutatja. Ha az autó megáll a felső sávban egy járókelő mellett, az megáll, odafordul, és elmond egy érdekességet a koráról (idősíkonként 6).
 
 **v2.51: tengerpart, strand, panoráma.** Új tengerparti táj az olasz partokon (Aurelia Civitavecchia és Livorno között, Versilia, Riviera di Ponente, Côte d'Azur) és a Côte Vermeille-en: a tenger a horizontig ér, a távolban fokok és szigetek, vitorlások, homokos part sziklákkal, közel pínea fenyők, pálmák, napernyők és agávék. Itt a pihenők helyén tengerparti megállók (STRAND tábla és útburkolati felirat) vannak: parkoló, napernyők, nyugágyak, zuhany, vízimentő-torony. Megálláskor egy széles tengeri panorámakép lassan végigpásztáz (öböl színes házakkal, világítótorony, vitorlások, napfény a vízen), közben elkészül a fotó. A hágók tetején lévő kilátó-pihenőnél havas csúcsokkal hegyi panoráma jelenik meg. A panorámás megálló +2 kedvet és +2 fotót ad.
 

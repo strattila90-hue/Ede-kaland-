@@ -90,6 +90,7 @@ html,body{margin:0;height:100%;height:100dvh;width:100%;position:fixed;inset:0;b
 
 #touch{position:fixed;inset:0;pointer-events:none;display:none;z-index:10}
 #touch.crashui .ctl:not(#bGas):not(#bBr),#touch.crashui #ctlrow{display:none}
+#bFog,#bFlash{display:none!important}#touch.deskui>.ctl{display:none!important}#touch.deskui #bFog,#touch.deskui #bFlash{display:flex!important}#touch.deskui #ctlrow{left:50%;bottom:6px}#touch.deskui #ctlrow .ctl{width:min(58px,10vh);height:min(52px,8.6vh);cursor:pointer}#touch.deskui #ctlrow .ctl:hover{filter:brightness(1.25)}
 .ctl{position:absolute;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#e8eef5;
  background:linear-gradient(180deg,#2f3646 0%,#161a23 100%);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--hi),0 6px 14px rgba(0,0,0,.55);transition:transform .06s,box-shadow .15s}
 .ctl svg{width:58%;height:58%;pointer-events:none}
@@ -398,6 +399,8 @@ body.tab #ctlrow{left:calc(30px + var(--sl) + var(--u)*2.24)!important}
  <div class="ctl" id="bHb" title="Kézifék (B)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="none" stroke="#fff" stroke-width="2"/><path d="M4.5 6.5a10 10 0 0 0 0 11M19.5 6.5a10 10 0 0 1 0 11" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><text x="12" y="15.5" fill="#fff" font-size="9" font-weight="800" text-anchor="middle" font-family="system-ui">P</text></svg><small>KÉZI</small></div>
  <div id="ctlrow">
   <div class="ctl" id="bLight" title="Világítás: érintés = fokozat, tartva = fénykürt"><svg viewBox="0 0 24 24"><path d="M9 6a6 6 0 0 0 0 12z" fill="#fff"/><path d="M12 8l7 1.5M12 12h7M12 16l7-1.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg><small id="lLight">TOMP</small></div>
+  <div class="ctl" id="bFog" title="Ködlámpák (F)"><svg viewBox="0 0 24 24"><path d="M9 6a6 6 0 0 0 0 12z" fill="#fff"/><path d="M12 9l7 0M12 12h7M12 15l7 0" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M13.5 7.5q1 4.5 0 9M16.5 7.5q1 4.5 0 9" stroke="#fff" stroke-width="1.2" fill="none"/></svg><small id="lFog">KÖD</small></div>
+  <div class="ctl" id="bFlash" title="Fénykürt: nyomva tartva (K)"><svg viewBox="0 0 24 24"><path d="M9 6a6 6 0 0 0 0 12z" fill="#69a8ff"/><path d="M12 7l8 -2M12 12h9M12 17l8 2" stroke="#69a8ff" stroke-width="2" stroke-linecap="round"/></svg><small>FÉNYK.</small></div>
   <div class="ctl" id="bHaz"><svg viewBox="0 0 24 24"><path d="M12 4l9 16H3z" fill="none" stroke="#ff6b5a" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 9.5l4 7H8z" fill="none" stroke="#ff6b5a" stroke-width="1.6" stroke-linejoin="round"/></svg><small>VÉSZ</small></div>
   <div class="ctl" id="bRadio"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="11" rx="2" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="15.5" cy="13.5" r="2.6" fill="#fff"/><path d="M6 11h5M6 14h5M6 17h5" stroke="#fff" stroke-width="1.4"/><path d="M5 8l11-4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg><small>RÁDIÓ</small></div>
  </div>
