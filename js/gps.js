@@ -78,7 +78,7 @@ function gpsDraw(now){const cv2=$('gpsc'),g=cv2.getContext('2d'),w=GV.w,h=GV.h,d
   poly(pts,lw+3.4,C.ro);poly(done,lw+1,C.done);poly(ahead,lw+1.4,C.rt);if(z>=120)poly(ahead,1,'rgba(255,255,255,0.7)',[3,5]);}
  // megállók az aktuális szakaszon (közelről)
  const occ=[];const free=(x,y,ww,hh)=>{for(const o of occ)if(x<o[0]+o[2]&&x+ww>o[0]&&y<o[1]+o[3]&&y+hh>o[1])return false;occ.push([x,y,ww,hh]);return true;};
- if(z>=320&&gpsLive()){const seen={};g.textAlign='center';g.textBaseline='middle';g.font='13px '+GV.ff;for(const p of LEG.pois){if(p.type==='veda'||!GPS_ICON[p.type])continue;const pk=p.x*LEG.kmPerPx;if(pk<km-0.3)continue;
+ if(z>=320&&gpsLive()){const seen={};g.textAlign='center';g.textBaseline='middle';g.font='13px '+GV.ff;for(const p of LEG.pois){if(p.type==='veda'||!GPS_ICON[p.type])continue;const pk=pxToKm(LEG,p.x);if(pk<km-0.3)continue;
   const q=gpsPos(G.leg,pk),x=gpsX(q[1]),y=gpsY(MY(q[0]));if(x<-20||x>w+20||y<-20||y>h+20)continue;const key=Math.round(x/22)+'|'+Math.round(y/22);if(seen[key])continue;seen[key]=1;
   g.fillStyle='rgba(0,0,0,0.25)';g.beginPath();g.arc(x,y+1.5,10,0,TAU);g.fill();g.fillStyle='#ffffff';g.beginPath();g.arc(x,y,10,0,TAU);g.fill();g.strokeStyle=C.rt;g.lineWidth=1.6;g.stroke();g.fillStyle='#000';g.fillText(GPS_ICON[p.type],x,y+0.5);occ.push([x-10,y-10,20,20]);}}
  // városok
@@ -112,7 +112,7 @@ function gpsResize(){const el=$('gpsv'),c=$('gpsc');GV.w=el.clientWidth||innerWi
 function gpsEta(rem){const v=gpsLive()?Math.abs(P.kmh||0):0,sp=v>=15?v:85,m=rem/sp*60;return (v<15?'kb. ':'')+(m>=60?Math.floor(m/60)+' ó '+Math.round(m%60)+' p':Math.max(1,Math.round(m))+' p');}
 function gpsInfo(){const L=LEGS[G.leg],km=gpsKm(),rem=Math.max(0,L.km-km),tot=LEGS.reduce((a,l)=>a+l.km,0),done=LEGS.slice(0,G.leg).reduce((a,l)=>a+l.km,0)+km,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
  const from=L.from.split(',')[0],to=L.to.split(' (')[0],cc=gpsCountry(G.leg,km),sn=gpsSegName(G.leg,km);
- const it=[];if(gpsLive()){const seen={},front=P.dist+112;for(const p of LEG.pois){if(p.type==='veda'||seen[p.type]||!GPS_ICON[p.type])continue;const d=(p.x-front)*LEG.kmPerPx;if(d<0.05)continue;seen[p.type]=1;it.push({i:GPS_ICON[p.type],n:POI_NAME[p.type],d:d,k:p.x*LEG.kmPerPx});}}
+ const it=[];if(gpsLive()){const seen={},front=P.dist+112;for(const p of LEG.pois){if(p.type==='veda'||seen[p.type]||!GPS_ICON[p.type])continue;const d=kmBetween(LEG,front,p.x);if(d<0.05)continue;seen[p.type]=1;it.push({i:GPS_ICON[p.type],n:POI_NAME[p.type],d:d,k:p.x*LEG.kmPerPx});}}
  const a=gpsAnchors(G.leg);let nt=0;for(let k=1;k<L.path.length-1&&nt<2;k++)if(a[k]>km+0.2&&typeof L.path[k]==='string'){it.push({i:GPS_ICON.town,n:L.path[k],d:a[k]-km,k:a[k]});nt++;}
  it.sort((x,y)=>x.d-y.d);const li=it.slice(0,6);li.push({i:GPS_ICON.flag,n:to,d:rem,k:L.km});
  const fd=d=>d<1?fmt(Math.round(d*1000/10)*10)+' m':fmt(d,d<10?1:0)+' km';

@@ -251,8 +251,8 @@ function lmDef(id){if(LMD[id])return LMD[id];const m=/^([vg]):(.*)$/.exec(id);if
  /* város, saját nevezetesség nélkül: nagy templom/székesegyház a város stílusában */
  return [160,(g,c,b,n,L)=>{const st=tst(cc);tbx(g,c-60,b,120,60,st.f[s%st.f.length]);ttri(g,c-62,b-59,124,24,st.r[0]);for(const tx of [c-56,c+40]){tbx(g,tx,b,16,110,st.f[(s+1)%st.f.length]);(s%2?tonion:(gg,x,y,r,cl)=>tspire(gg,x,y,r*2,r*3,cl))(g,tx+8,b-110,8,'#4f7a6a');}}];}
 /* a szakasz nevezetességeinek helye (világkoordináta), egyszer kiszámolva a szakaszra */
-function townLM(leg){if(leg.lmk)return leg.lmk;if(!leg.len)return (leg.lmk=[]);const out=[],pk=1/leg.kmPerPx;
- for(const s of leg.segs){if((s.type!=='town'&&s.type!=='village')||!s.name)continue;const x0=Math.max(0,s.x0),x1=Math.min(s.x1,leg.len),sd=tSeed(s.name),cc=s.ctry||'HU';
+function townLM(leg){if(leg.lmk)return leg.lmk;if(!leg.len)return (leg.lmk=[]);const out=[];
+ for(const s of leg.segs){if((s.type!=='town'&&s.type!=='village')||!s.name)continue;const pk=1/(s.kpx||leg.kmPerPx);const x0=Math.max(0,s.x0),x1=Math.min(s.x1,leg.len),sd=tSeed(s.name),cc=s.ctry||'HU';
   const own=TLMK[s.name];
   if(s.type==='village'){const ids=own?[own[0],'v:'+cc+'|'+sd+'|'+s.name]:['v:'+cc+'|'+sd+'|'+s.name];const len=x1-x0;ids.forEach((id,k)=>out.push({wx:x0+len*(ids.length===1?0.5:0.3+k*0.4),id:id}));}
   else{const ids=own||['g:'+cc+'|'+sd+'|'+s.name];for(let wx=x0+pk*0.35,k=0;wx<x1-pk*0.2;wx+=pk*0.8,k++)out.push({wx:wx,id:ids[k%ids.length]});}}
