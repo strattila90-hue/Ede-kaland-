@@ -325,20 +325,32 @@ function drawAirbag(g,ab){// ab: 0..1 felfúvódás, 2 = leeresztett, lelógó
  const r=1+ab*5.2;g.fillStyle=rg(g,72.6,18.4,0.5,r,[[0,'#ffffff'],[1,'#d8dcdf']]);g.beginPath();g.ellipse(73.2,20,r*0.85,r,0,0,TAU);g.fill();}
 function doorClip(g,x0,x1){bodyPath(g);g.clip();g.beginPath();g.rect(x0,12.4,x1-x0,31.4);g.clip();
  g.beginPath();g.rect(-20,-10,160,80);for(const cx of WHEELS){g.moveTo(cx+ARCH,WCY);g.arc(cx,WCY,ARCH,0,TAU);}g.clip('evenodd');}
-function drawDoors(g,x,y,a,t,hide){for(const [x0,x1] of [[22.9,50.2],[50.6,76.6]]){const w=x1-x0;
+function drawDoors(g,x,y,a,t,hide){const th=a*1.2,c=Math.cos(th),sn=Math.sin(th);/* a ajtó kifelé, a néző felé fordul az első élén lévő zsanér körül (legfeljebb ~70°) */
+ for(const [x0,x1] of [[22.9,50.2],[50.6,76.6]]){const w=x1-x0;
+  // utastér a nyílásban: tetőkárpit, oszlop, ülés, padló, küszöb
   g.save();g.translate(x,y);doorClip(g,x0,x1);
-  // utastér a nyílásban
-  g.fillStyle='#231d19';g.fillRect(x0,12.4,w,14.6);g.fillStyle=lg(g,0,27,0,44,[[0,'#a39280'],[1,'#6e5f50']]);g.fillRect(x0,27,w,17);
-  frr(g,'#3d4f6a',x0+3,14,7,14,2);frr(g,'#4d6284',x0+3,14,7,2,1);frr(g,'#3d4f6a',x0+3,26.5,w-8,4.6,1.6);frr(g,'rgba(0,0,0,0.25)',x0+3,31,w-8,1,0.5);
-  g.fillStyle='rgba(255,230,170,'+(0.18*a)+')';g.fillRect(x0,12.4,w,8);
-  // az ajtólap a zsanér felé fordul
-  g.translate(x1,0);g.scale(Math.max(0.1,1-0.88*a),1);g.translate(-x1,0);
+  g.fillStyle='#231d19';g.fillRect(x0,12.4,w,14.6);g.fillStyle=lg(g,0,27,0,44,[[0,'#8a7a68'],[1,'#4e4338']]);g.fillRect(x0,27,w,17);
+  R(g,'#cfc6b8',x0,12.4,w,1.6);g.fillStyle='rgba(255,230,170,'+(0.22*a)+')';g.fillRect(x0,13.4,w,7);
+  frr(g,'#3d4f6a',x0+3,14,7,15,2);frr(g,'#4d6284',x0+3.6,14.6,5.8,2,1);R(g,'#2a3647',x0+9.4,16,0.8,12);
+  frr(g,'#3d4f6a',x0+3,26.5,w-8,5,1.8);frr(g,'#4d6284',x0+4,26.9,w-10,1.4,0.7);frr(g,'rgba(0,0,0,0.3)',x0+3,31.4,w-8,1,0.5);
+  R(g,'#2b2622',x0,38.5,w,5.3);R(g,'#9aa3ab',x0,38.3,w,0.9);R(g,'#5b636b',x0+2,40.5,w-4,0.6);
+  disc(g,'#c9ccd0',x1-1.6,22,0.9);disc(g,'#c9ccd0',x1-1.6,35,0.9);/* zsanérok */
+  g.restore();
+  // az ajtólap: rövidülve fordul, a szabad széle közelebb jön (nagyobb, lejjebb ér)
+  const sy=1+0.07*sn,yc=28;
+  g.save();g.translate(x,y);g.translate(x1,yc);g.scale(Math.max(0.06,c),sy);g.translate(-x1,-yc);doorClip(g,x0,x1);
   g.fillStyle=lg(g,0,12,0,44,[[0,CP.hl],[0.35,CP.l],[0.7,CP.m],[1,CP.d]]);g.fillRect(x0,12.4,w,31.4);
-  g.fillStyle=lg(g,0,12,0,27,[[0,'#b4d6e8'],[1,'#2b4558']]);g.fillRect(x0+1.2,13.2,w-2.4,13.4);
-  g.fillStyle='rgba(0,0,0,'+(0.32*a)+')';g.fillRect(x0,12.4,w,31.4);
-  g.strokeStyle='#e6edf2';g.lineWidth=0.6;g.strokeRect(x0+1.2,13.2,w-2.4,13.4);g.strokeStyle='#0c0f14';g.lineWidth=0.9;g.strokeRect(x0,12.4,w,31.4);
-  frr(g,'#dfe6ec',x0+5,30.4,5.4,1.4,0.7);
-  g.restore();}}
+  g.fillStyle=lg(g,x0,0,x1,0,[[0,'rgba(0,0,0,'+(0.38*sn)+')'],[1,'rgba(0,0,0,'+(0.12*sn)+')']]);g.fillRect(x0,12.4,w,31.4);
+  R(g,'#151a20',x0,12.4,w,14.6);g.fillStyle=lg(g,0,13,0,27,[[0,'#b4d6e8'],[1,'#2b4558']]);g.fillRect(x0+1.4,13.6,w-2.8,12.6);
+  g.fillStyle='rgba(255,255,255,'+(0.10+0.25*sn)+')';g.beginPath();g.moveTo(x0+4,26.2);g.lineTo(x0+10,13.6);g.lineTo(x0+14,13.6);g.lineTo(x0+8,26.2);g.closePath();g.fill();
+  R(g,'#0f1318',x0,26.6,w,1.1);R(g,'rgba(255,255,255,0.35)',x0,30.6,w,0.5);R(g,'rgba(0,0,0,0.25)',x0,37.8,w,0.6);
+  frr(g,'#dfe6ec',x0+4,31,6,1.6,0.8);R(g,'rgba(0,0,0,0.35)',x0+4.4,32.6,5.2,0.5);
+  g.strokeStyle='#0c0f14';g.lineWidth=0.8;g.strokeRect(x0+0.3,12.6,w-0.6,31);
+  g.restore();
+  // a szabad él vastagsága (zár, tömítés) - a fordulással szélesedik
+  const ex=x1-w*Math.max(0.06,c),ew=2.8*sn,t0=yc+(12.8-yc)*sy,t1=yc+(43.6-yc)*sy;
+  if(ew>0.3){g.save();g.translate(x,y);g.fillStyle=lg(g,ex-ew,0,ex,0,[[0,shade(CP.d,0.7)],[1,CP.d]]);g.fillRect(ex-ew,t0+14,ew,t1-t0-15.5);
+   R(g,'#1c1c1c',ex-ew,t0,ew,14);R(g,'#2b2b2b',ex-ew*0.6,t0+14,ew*0.6,t1-t0-15.5);frr(g,'#b9c0c7',ex-ew*0.8,t0+19,ew*0.6,2.4,0.4);g.restore();}}}
 /* ---- elölnézet (72 széles, talaj y=55.5) ---- */
 function drawFront(g,x,y,o){g.save();g.translate(x,y);const t=o.t||0;
  frr(g,'#14171b',6.5,43,12,12.5,3.5);frr(g,'#14171b',53.5,43,12,12.5,3.5);

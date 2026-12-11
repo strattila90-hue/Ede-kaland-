@@ -10,7 +10,7 @@
 
 ---
 
-# 🚐 Családi Vakáció – v2.50.0
+# 🚐 Családi Vakáció – v2.50.1
 
 Családi autós kalandjáték. A család **Komáromból, a Táncsics Mihály utcából** indul, és bejárja Európát, valós távolságokon és valós fogyasztással, **forintban** számolva.
 
@@ -221,6 +221,8 @@ A főmenü egyetlen álló kép, családi road movie plakát: naplemente csíkos
 **Koppints oda, ahol meg akarsz állni:** egy boltra, hipermarketre, trafikra, újságosra, benzinkútra, gyorsétteremre, pihenőre, szervizre vagy autómosóra koppintva (gépen kattintva), vagy a felső haladási sávon az ikonjára, az autó kijelzi a megállást, behúzódik a szélső sávba, odamegy és megáll. Újabb koppintás a megállást törli. Ha a hely már elmaradt, vagy olyan közel van, hogy a sebesség miatt nem lehet biztonságosan megállni, a játék szól.
 
 **v2.48: okosabb autopilóta.** Megállás felé menet az autó magától kikerüli az előtte lévő akadályokat (kátyú, tócsa, útépítés bójái, baleset, lerobbant autó): ha a szomszéd sáv szabad (mellette és előtte sincs semmi, hátulról sem jön gyorsabb autó), átsorol, majd vissza. A lassú járművet (traktor, kamion) megelőzi, ha még messze a cél. Az előtte haladóhoz igazodik: a féktávolság alapján lassít, ha fogy a hely, és gyorsít, ha nő. Álló akadály előtt megáll, ha nem tudja kikerülni; állat előtt lelassít. A célnál csak a szélső sávból áll meg: ha mellette még foglalt, lassan továbbgurul, és amint lehet, behúzódik. **A sávváltás is gyorsabb nagyobb sebességnél**, exponenciálisan: 130 km/h-nál kb. másfélszer olyan gyors, mint régen, lassan menet ugyanolyan finom.
+
+**v2.50.1: valószerű ajtónyitás.** Célba érkezéskor ismét kinyílnak az ajtók (eddig a vezetés közbeni ajtókezelés minden képkockán visszacsukta őket, így a család csukott ajtón át szállt ki). Az ajtólap az első élén lévő zsanér körül kifelé fordul: rövidül, a szabad széle közelebb jön, látszik az él vastagsága a zárral, az ablakon csillanás fut végig. A nyílásban látszik az utastér: tetőkárpit, ülések, B-oszlop, küszöb és a zsanérok. A pihenőnél sem csapódik ki és be egy pillanat alatt az ajtó, hanem fokozatosan nyílik és csukódik.
 
 **v2.50: gyorsabb út, új tájak és hágók.** A km a szakasz fajtája szerint telik: városban és faluban marad a régi tempó, országúton négyszer, autópályán tízszer gyorsabban, a szerpentinen nem gyorsul. A kilométerszámláló, a GPS és a táblák továbbra is a valódi km-t mutatják. Így a teljes körút tiszta vezetési ideje kb. 44 óráról 11-12 órára csökken (5x gyorsítással kb. 2,5 óra), a leghosszabb szakasz kb. egy óra. Új tájegységek: holland–német polder csatornákkal, szélmalmokkal és szélerőművekkel (Amszterdam–Hamburg), lengyel fenyő- és nyírerdők (Berlin–Varsó–Krakkó), cseh-morva dombság kékes gerinccel (Krakkó–Prága, Prága–Brno), Pireneusok barnás, ritkán havas csúcsokkal (Côte Vermeille, Baszkföld) és zöld, hó nélküli Appenninek. Két új szerpentin: a Futa-hágó (903 m, 26 hajtű) Bologna és Firenze között, és a Banyuls-hágó (357 m, 20 hajtű) a francia–spanyol határon. Új falvak a hosszú szakaszokon: Vouvray, Zundert, Christiansfeld, Linum, Świebodzin, Chęciny, Štramberk, valamint Loiano, Barberino di Mugello, Collioure, Banyuls-sur-Mer és Espolla.
 

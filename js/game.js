@@ -227,9 +227,9 @@ function cheerUp(min,msg){const T=G.trip;const was=P.cranky;P.cranky=false;T.moo
 // félreállás bárhol: ha pihenő kell, a szélső sávban megállva a játék pihenőnek veszi
 function needRest(){const T=G.trip;return !!P.cranky||(T.driveS||0)>=1500||T.mood<=2;}
 function nearLight(){const f=P.dist+112;return LEG.lights.some(l=>Math.abs(l.x-f)<90);}
-function startRoadRest(){P.sub='rest';P.rest={t:0,x:P.dist+30,road:true,haz:P.haz};P.haz=true;P.hide={apa:1,anya:1,anna:1,petra:1,atti:1};P.door=1;P.rsT=0;SFX.click();vib(15);say('Félreálltunk, nyújtózzunk egy kicsit!','apa');}
-function startRest(p){stat('rests');P.sub='rest';P.rest={t:0,x:p.x};P.hide={apa:1,anya:1,anna:1,petra:1,atti:1};P.door=1;SFX.click();vib(15);say('Pihenő! Mindenki ki, nyújtózunk!','apa');}
-function updRest(){const r=P.rest;r.t++;if(r.t===40)P.door=0;
+function startRoadRest(){P.sub='rest';P.rest={t:0,x:P.dist+30,road:true,haz:P.haz};P.haz=true;P.hide={apa:1,anya:1,anna:1,petra:1,atti:1};P.door=0.05;P.rsT=0;SFX.click();vib(15);say('Félreálltunk, nyújtózzunk egy kicsit!','apa');}
+function startRest(p){stat('rests');P.sub='rest';P.rest={t:0,x:p.x};P.hide={apa:1,anya:1,anna:1,petra:1,atti:1};P.door=0.05;SFX.click();vib(15);say('Pihenő! Mindenki ki, nyújtózunk!','apa');}
+function updRest(){const r=P.rest;r.t++;P.door=r.t<40?Math.min(1,P.door+0.06):Math.max(0,P.door-0.05);
  if((r.t>150&&(K.enterP||TAPD))||r.t>=(r.road?360:480)){if(r.road)P.haz=!!r.haz;const T=G.trip;const was=P.cranky;cheerUp(3);T.mood=Math.min(5,T.mood+1);
   if(P.ev&&['baby','sick','pee'].includes(P.ev.type))evDone();
   P.hide={};P.door=0;P.sub='drive';P.rest=null;P.stopCD=P.dist;T.photos++;T.driveS=0;flash(was?'Kipihentük magunkat! Kedv: '+T.mood+'/5':'Jólesett a pihenő! (+1 kedv)','#7cff7c',220);SFX.clunk();}}
@@ -569,7 +569,7 @@ function updPlay(){if(G.shake>0&&!G.paused)G.shake--;if(K.gpsP){K.gpsP=false;if(
  if(K.fogP){const st=(P.fogF?1:0)+(P.fogR?1:0);const n=(st+1)%3;P.fogF=n>=1;P.fogR=n>=2;SFX.click();flash(['Ködlámpák kikapcsolva','Első ködlámpa','Első és hátsó ködlámpa'][n],'#9cff9c',90);}
  if(K.hazP){P.haz=!P.haz;SFX.click();}
  if(K.radioP){radioNext();}
- K.doorP=false;P.doorsOpen=false;/* az ajtók maguktól nyílnak és csukódnak, amikor a család ki- vagy beszáll */
+ K.doorP=false;P.doorsOpen=!!(P.arriving&&P.kmh<0.5&&P.arriveT>=90);/* az ajtók maguktól nyílnak és csukódnak, amikor a család ki- vagy beszáll */
  if(K.revP){if(Math.abs(P.kmh)<1){P.rev=!P.rev;SFX.clunk();flash(P.rev?'Hátramenet (R)':'Előremenet','#ffffff',80);}else flash('Előbb állj meg a sebességváltáshoz!','#ffb347',90);}
  const flashing=K.flash;if(flashing&&!P.flashOn)yieldAhead('fény');P.flashOn=flashing;
  P.door=P.doorsOpen?Math.min(1,P.door+0.05):Math.max(0,P.door-0.05);
@@ -705,7 +705,6 @@ function updPlay(){if(G.shake>0&&!G.paused)G.shake--;if(K.gpsP){K.gpsP=false;if(
  // érkezés
  if(!P.arriving&&P.dist>=LEG.len){P.arriving=true;P.arriveT=0;ents=[];say('Megérkeztünk!','apa');SFX.win();}
  if(P.arriving){if(P.arriveT%6===0)for(let k=0;k<4;k++)parts.push({type:'conf',x:rnd(0,W),y:-5,vx:rnd(-0.5,0.5),vy:rnd(0.5,1.5),life:200,max:200,col:pick(['#ff5a7a','#ffd54f','#4fc3f7','#81c784','#ba68c8']),world:false});
-  if(P.kmh<0.5&&P.arriveT>=90&&P.door<1)P.door=Math.min(1,P.door+0.05);
   if(P.arriveT>=110&&P.walk.length<['apa','anya','anna','petra'].filter(crewHas).length&&(P.arriveT-110)%16===0){const w=['apa','anya','anna','petra'].filter(crewHas)[P.walk.length];P.walk.push({w:w,x:PX+(w==='apa'||w==='anya'?60:36),y:P.y+4,tx:PX+150+P.walk.length*15,t:0,out:true});P.hide[w]=1;if(w==='anya')P.hide.atti=1;}
   for(const w of P.walk){w.t++;if(w.x<w.tx)w.x+=0.8;}
   if(P.arriveT===230)say('Juhééé! Itt vagyunk!','anna');if(P.arriveT>340){G.state='postcard';G.st=0;arriveRefill();
