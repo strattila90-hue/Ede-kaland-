@@ -463,12 +463,33 @@ function tryStopAt(p){const rem=stopTarget(p)-P.dist,v=Math.max(0,P.kmh)*KPX,nee
  startAuto(p);}
 function stopTarget(p){return p.type==='fuel'?p.x+38.4:p.x+(p.type==='hiper'?66:30)-60;}
 function stopChips(){const out=[],seen={};if(!LEG||!P)return out;for(const p of LEG.pois){if(p.type==='veda'||seen[p.type])continue;const rem=stopTarget(p)-P.dist;const d=rem*LEG.kmPerPx;if(rem<8||d>2.5)continue;seen[p.type]=1;out.push({p:p,d:d});if(out.length>=3)break;}return out;}
-function startAuto(p){P.auto={p:p,tx:stopTarget(p),type:p.type};P.cruise=0;if(P.lane!==0){P.lastLane=P.lane;P.lane=0;P.blink=120;}P.stopCD=undefined;SFX.click();vib(15);
- flash('Megállunk: '+POI_NAME[p.type]+'. Apa lehúzódik a szélső sávba.','#7cd99c',150);}
-function autoDrive(){const A=P.auto,L=LEGS[G.leg];const rem=A.tx-P.dist;let lim=seg().limit;
+function startAuto(p){P.auto={p:p,tx:stopTarget(p),type:p.type,cd:0};P.cruise=0;if(P.lane!==0&&autoFree(P.lane-1,false)){P.lastLane=P.lane;P.lane--;P.blink=120;P.auto.cd=50;}P.stopCD=undefined;SFX.click();vib(15);
+ flash('Megállunk: '+POI_NAME[p.type]+'. Apa kikerüli az akadályokat, és lehúzódik a szélső sávba.','#7cd99c',150);}
+/* ---- autopilóta: akadályok és forgalom az egyes sávokban ---- */
+function autoHaz(e){return !(e.gone||e.fly||e.done||e.chase)&&(e.kind==='hole'||e.kind==='cone'||e.kind==='puddle'||e.kind==='animal'||e.kind==='debris'||e.kind==='traffic');}
+function autoIn(e,l){return Math.abs(e.y-LANE[l])<10||(e.kind==='traffic'&&e.lane===l);}
+/* a legközelebbi előttünk lévő dolog az l sávban: rés (px) és sebesség (km/h; álló akadálynál 0, kátyú/tócsa: soft) */
+function autoLead(l,max){const fr=P.dist+112;let b=null;for(const e of ents){if(!autoHaz(e)||!autoIn(e,l))continue;const gap=e.x-fr;if(gap<-(e.w||20)*0.6||gap>max)continue;
+  if(!b||gap<b.gap)b={e:e,gap:gap,v:e.kind==='traffic'?(e.cur||0):0,soft:e.kind==='hole'||e.kind==='puddle'};}return b;}
+/* szabad-e az l sáv: mellettünk és előttünk nincs semmi, hátulról nem jön gyorsabb autó */
+function autoFree(l,ahead){if(l<0||l>2)return false;const v=P.kmh,x0=P.dist-26,x1=P.dist+112+40+v*0.7;
+ for(const e of ents){if(!autoHaz(e)||!autoIn(e,l))continue;const a=e.x,b=e.x+(e.w||20);if(b>x0&&a<x1)return false;
+  if(e.kind==='traffic'&&(e.cur||0)>v+3&&b<=x0&&b>x0-60-((e.cur||0)-v)*6)return false;}
+ if(ahead){const ld=autoLead(l,140+v*4.5);if(ld&&(ld.v<v-6||ld.gap<20+v*0.5))return false;}return true;}
+function autoDrive(){const A=P.auto,L=LEGS[G.leg];const rem=A.tx-P.dist;let lim=seg().limit;const v=P.kmh,la=80+v*3;
  {const h=nextHp();if(h){const gap=h.x-(P.dist+112);if(gap>-40)lim=Math.min(lim,30+Math.max(0,gap)*0.012);}}/* hajtűkanyar előtt lassít */
- for(const e of ents)if(e.kind==='traffic'&&!e.chase&&e.lane===0){const gap=e.x-(P.dist+118);if(gap>-4&&gap<A.tx-P.dist+40&&gap<90)lim=Math.min(lim,Math.max(0,(e.cur||0)-2+gap*0.08));}
- let stopAt=rem;for(const l of LEG.lights){const gap=l.x-(P.dist+114);const need=Math.pow(P.kmh*KPX,2)/(2*0.45*KPX)+2;if(gap>need*(lightState(l,G.t)==='yellow'?1:0.6)&&gap<rem&&lightState(l,G.t)!=='green')stopAt=Math.min(stopAt,gap);}
+ // sávválasztás: akadály vagy lassú jármű előtt kikerül, utána (és a cél előtt) visszahúzódik a szélső sávba
+ A.cd=(A.cd||0)-1;const ld=autoLead(P.lane,900),settled=Math.abs(P.y-LANE[P.lane])<3;
+ if(A.cd<=0&&settled&&!P.hb){const block=ld&&ld.gap<la&&(ld.v<2||(ld.v<lim-15&&rem>600&&ld.gap<la*0.8));let to=null;
+  if(block){for(const l of (P.lane===0?[1]:[P.lane-1,P.lane+1]))if(autoFree(l,true)){to=l;break;}if(to===null&&ld.soft){/* kátyú, tócsa: ha nincs hely, lassan átmegy rajta */}}
+  else if(P.lane>0&&autoFree(P.lane-1,true))to=P.lane-1;
+  if(to!==null){P.lastLane=P.lane;P.lane=to;P.blink=120;A.cd=45;}}
+ // követés: a rés szerint lassít vagy gyorsít (álló akadály előtt megáll, kátyún, tócsán lassan megy át)
+ if(ld){if(ld.soft){if(ld.gap<la)lim=Math.min(lim,Math.max(25,30+ld.gap*0.2));}
+  else{const safe=14+v*0.4,dec=0.3*KPX,u=ld.v*KPX;lim=Math.min(lim,Math.sqrt(u*u+2*dec*Math.max(0,ld.gap-safe))/KPX,ld.gap<safe?Math.max(0,ld.v-3):999);}}
+ for(const e of ents)if(e.kind==='animal'&&!e.gone&&e.y>ROADT-4&&e.y<ROADB+4){const gap=e.x-(P.dist+112);if(gap>-20&&gap<la)lim=Math.min(lim,Math.max(10,gap*0.25));}
+ let stopAt=rem;if(P.lane!==0||!settled){/* a cél előtt csak a szélső sávból áll meg; ha mellettünk még foglalt, lassan továbbgurul a célig */
+  if(rem>75||autoFree(P.lane-1,false))stopAt=Math.max(0,rem-70);else lim=Math.min(lim,12);}for(const l of LEG.lights){const gap=l.x-(P.dist+114);const need=Math.pow(P.kmh*KPX,2)/(2*0.45*KPX)+2;if(gap>need*(lightState(l,G.t)==='yellow'?1:0.6)&&gap<rem&&lightState(l,G.t)!=='green')stopAt=Math.min(stopAt,gap);}
  const dec=0.32*KPX;const vd=Math.sqrt(2*dec*Math.max(0,stopAt))/KPX;return Math.min(lim,vd,stopAt<3?0:999);}
 /* ---- hajtűkanyarok: 35 km/h fölött megcsúszik az autó (szalagkorlát, oldalsérülés); előtte figyelmeztetés ---- */
 function nextHp(){if(!LEG.hps)return null;const fr=P.dist+112;for(const h of LEG.hps)if(h.x>fr-40)return h;return null;}
@@ -540,7 +561,7 @@ function updPlay(){if(G.shake>0&&!G.paused)G.shake--;if(K.gpsP){K.gpsP=false;if(
    if(P.cruise&&!K.gas&&!brake&&P.kmh>P.cruise+0.5)P.kmh-=Math.min(0.25,(P.kmh-P.cruise)*0.12);}/* lejtőn a tempomat visszafog (motorfék) */
   if(P.flat)P.kmh=Math.min(P.kmh,38);P.kmh=clamp(P.kmh,0,CAR.top);const vmx=hpMax();if(P.kmh>vmx)P.kmh=Math.max(vmx,P.kmh-0.3);}
  let autoBrk=false;if(P.auto&&autoV>=0&&P.kmh>autoV){const d=Math.min(0.45,P.kmh-autoV+0.012);P.kmh=Math.max(0,P.kmh-d);autoBrk=d>0.05;}
- let autoEnd=false;if(P.auto){const rem=P.auto.tx-P.dist;if(rem<=0.5||P.kmh*KPX>=rem||(rem<2.5&&P.kmh<1.2)){P.kmh=Math.max(0,rem)/KPX;autoEnd=true;}}
+ let autoEnd=false;if(P.auto&&P.lane===0&&Math.abs(P.y-LANE[0])<3){const rem=P.auto.tx-P.dist;if(rem<=0.5||P.kmh*KPX>=rem||(rem<2.5&&P.kmh<1.2)){P.kmh=Math.max(0,rem)/KPX;autoEnd=true;}}
  P.brake=brake||autoBrk||P.arriving&&P.kmh>0.5;if(P.rev)P.brake=K.gas&&P.kmh<-0.3;
  // fáradás: valós idejű folyamatos vezetés (60 képkocka = 1 mp)
  {if(P.msCD>0)P.msCD--;if(P.sub==='drive'&&Math.abs(P.kmh)>3&&!P.arriving)T.driveS=PROF.easy?0:(T.driveS||0)+1/60;const F=T.driveS||0,D=clamp((F-1800)/900,0,1);
@@ -579,7 +600,7 @@ function updPlay(){if(G.shake>0&&!G.paused)G.shake--;if(K.gpsP){K.gpsP=false;if(
   if(K.honkP){SFX.honk();yieldAhead('duda');for(const e of ents){const d=e.x-(P.dist+110);if(e.kind==='animal'&&d<260&&d>-60&&!e.flee){e.flee=true;e.tp==='cow'?SFX.moo():SFX.baa();}}}}
  const ty=LANE[P.lane],dy=ty-P.y,grip=L.weather==='snow'?0.55:(L.weather==='rain'||L.weather==='storm')?0.7:1;
  // sima sávváltás: az oldalirányú sebesség fokozatosan nő és csökken (S-görbe), nincs rántás
- {const sp=Math.min(Math.abs(P.kmh),130)/130,vmax=(0.2+0.2*sp)*grip,amax=(0.012+0.01*sp)*grip;const vd=clamp(dy*0.055,-vmax,vmax);P.vy=(P.vy||0)+clamp(vd-(P.vy||0),-amax,amax);P.y+=P.vy;
+ {/* a sávváltás a sebességgel exponenciálisan gyorsul */const sp=Math.min(Math.abs(P.kmh),130)/130,f=Math.expm1(2*sp)/Math.expm1(2),vmax=(0.2+0.45*f)*grip,amax=(0.012+0.03*f)*grip;const vd=clamp(dy*(0.055+0.05*f),-vmax,vmax);P.vy=(P.vy||0)+clamp(vd-(P.vy||0),-amax,amax);P.y+=P.vy;
   if(Math.abs(dy)<0.06&&Math.abs(P.vy)<0.015){P.y=ty;P.vy=0;}}
  if(T.airbag===1){P.abT=(P.abT||0)+1;if(P.abT>150)T.airbag=2;}
  {const bo=(t%40)<20,bl=P.blink>0||P.haz||(P.flat&&P.sub==='drive');if(bl&&bo!==P.lastBo)blinkTick(bo);P.lastBo=bo;}if(P.flat&&P.sub==='drive'&&P.kmh>3){const rr=Math.floor(P.ang/TAU);if(rr!==P.lastRot){P.lastRot=rr;noise(0.07,0.2,0,240);G.shake=Math.max(G.shake||0,1.2);}}
