@@ -10,7 +10,7 @@ function ico(n){const d=ICO[n];if(!d)return '';return '<svg class="i" viewBox="0
 const ICO_P={};
 function icoDraw(g,n,x,y,s,col){const d=ICO[n];if(!d||typeof Path2D==='undefined')return;let p=ICO_P[n];if(!p)p=ICO_P[n]=[d[0]?new Path2D(d[0]):null,d[1]?new Path2D(d[1]):null];
  g.save();g.translate(x-s/2,y-s/2);g.scale(s/24,s/24);g.strokeStyle=g.fillStyle=col||'#000';g.lineWidth=2;g.lineCap=g.lineJoin='round';if(p[0])g.stroke(p[0]);if(p[1])g.fill(p[1]);g.restore();}
-const APP_VERSION='2.57.0';
+const APP_VERSION='2.57.1';
 const W=480,H=270,PX=70,ROADT=194,ROADB=262,LANE=[212,232,252];
 const TAU=Math.PI*2;
 let SC=2,LOWQ=false;
