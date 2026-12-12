@@ -54,6 +54,19 @@ async def main():
         info=await pg.evaluate("G.segInfo&&G.segInfo.txt||''");print('szakaszcím:',info);await pg.screenshot(path=OUT+'terrain_lodz.png')
         if 'Łódź' not in info:bad.append('nincs helyi név')
         print('nevek:',await pg.evaluate("[locName('Bécs'),locName('Koppenhága'),locName('Brüsszel'),locName('Velence')].join(', ')"))
+        # 5) alagutak a hegyi szakaszokon
+        for li in (3,4,5,7,11):
+            n=await pg.evaluate(START%li+"(LEG.tunnels||[]).length")
+            print('alagút',li,n)
+            if not n:bad.append('nincs alagút: '+str(li))
+        await pg.evaluate(START%7+"const tu=LEG.tunnels[0];P.dist=tu.x0-400;P.kmh=60;")
+        try:await pg.wait_for_function("G.msg&&/Alagút/.test(G.msg.txt)",timeout=8000)
+        except Exception:pass
+        msg=await pg.evaluate("G.msg&&G.msg.txt||''");print('alagútüzenet:',msg)
+        if 'Alagút' not in msg:bad.append('nincs alagútüzenet')
+        await pg.evaluate("const tu=LEG.tunnels[0];P.dist=tu.x0+200;");await pg.wait_for_timeout(500)
+        if not await pg.evaluate("!!tunnelScr()"):bad.append('alagút nem látszik')
+        await pg.screenshot(path=OUT+'terrain_tunnel.png')
         print('HIBÁK',len(bad));[print(' -',x) for x in bad]
         print('ERR',errs[:3]);await b.close()
 asyncio.run(main())

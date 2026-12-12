@@ -111,7 +111,7 @@ function buildLeg(i,ts){ts=ts||1;const L=LEGS[i],pk0=PXKM/(ts*DIST_X);let x=0,ka
  const leg={len:len,segs:segs,pois:pois,stations:pois.filter(p=>p.type==='fuel').map(p=>p.x),lights:lights,kp0:1/pk0,ts:ts};
  /* a helyi (az autó körüli) km/képpont arány: rövid távolságokhoz, km-enkénti fogyasztáshoz */
  Object.defineProperty(leg,'kmPerPx',{get(){return kpAt(leg,typeof P!=='undefined'&&P&&typeof LEG!=='undefined'&&LEG===leg?P.dist+56:0);}});
- buildTerrain(leg,L,i);return leg;}
+ buildTerrain(leg,L,i);buildTunnels(leg,L,i);return leg;}
 function segAtIn(segs,x){for(const s of segs)if(x<s.x1)return s;return segs[segs.length-1];}
 
 /* ---------- ORSZÁGOK, HELYI NEVEK, DOMBORZAT ----------
@@ -187,13 +187,60 @@ function drawTerrainSigns(g,leg,dist){const vis=x=>x>-60&&x<W+60,y=ROADT-2;
   for(const sg of leg.segs){if(!sg.serp)continue;const x=sg.x0-dist+PX-40;if(vis(x))signCurves(g,x,y,sg.hpN);}}
  if(leg.borders)for(const bd of leg.borders){const x=bd.x-dist+PX;if(vis(x))signBorder(g,x,y,bd.cc);}}
 /* a szerpentin a hegyoldalon (távoli réteg): cikcakkos út, rajta a családi autó helye (felfelé a hágóig, utána lefelé) */
-function drawSerpBG(g,leg,dist){const sg=segAtIn(leg.segs,dist+PX+56);if(!sg.serp)return;const u=clamp((dist+PX+56-sg.x0)/(sg.x1-sg.x0),0,1),up=sg.hpN<=24;
- const bx=W*0.62-u*W*0.18,by=ROADT-22,n=9,top=ROADT-128,pts=[];for(let i=0;i<=n;i++){const k=i/n,wd=(1-k*0.55)*70;pts.push([bx+(i%2?wd*0.5:-wd*0.5)+(up?k*30:-k*30),by+(top-by)*k]);}
- g.lineJoin='round';g.strokeStyle='rgba(90,84,74,0.55)';g.lineWidth=3.2;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
- g.strokeStyle='rgba(225,220,205,0.8)';g.lineWidth=1.4;g.stroke();
- const t=up?u:1-u,f=t*n,i=Math.min(n-1,Math.floor(f)),a=pts[i],b2=pts[i+1],q=f-i,cx=a[0]+(b2[0]-a[0])*q,cy=a[1]+(b2[1]-a[1])*q;
- disc(g,'rgba(255,255,255,0.9)',cx,cy,2.4);disc(g,CP.m,cx,cy,1.6);
- const p0=pts[n];frr(g,'#6b4a2b',p0[0]-5,p0[1]-6,10,6,1);poly(g,'#a23b2a',[[p0[0]-6,p0[1]-6],[p0[0]+6,p0[1]-6],[p0[0],p0[1]-10]]);}
+/* szerpentin-szintek a hegyoldalon az út mögött: a felső kanyarok aszfaltcsíkjai. Felfelé a hajtű előtti utolsó WIN px-en (amíg a kanyarív a képben van) a következő szint simán
+   leereszkedik az út szintjére (lefelé: a hajtű után simán felemelkedik), közben a kanyarív a képben köti össze, így ugrás nélkül látszik a cikcakk. */
+const SERP_HL=26;
+function drawSerpLevels(g,leg,dist,sg,t){const fr=dist+112,hs=leg.hps.filter(h=>h.x>=sg.x0&&h.x<=sg.x1);if(!hs.length)return;
+ const up=elevAt(leg,sg.x1)>=elevAt(leg,sg.x0);let a=sg.x0,b=sg.x1,nx=null,pv=null;for(const h of hs){if(h.x<=fr){a=h.x;pv=h;}else{b=h.x;nx=h;break;}}
+ const WIN=W-PX-112+30,ss=u=>{u=clamp(u,0,1);return u*u*(3-2*u);},off=(up?(nx?ss((fr-(b-WIN))/WIN):0):(pv?1-ss((fr-a)/WIN):0))*SERP_HL,base=ROADT-6,L=LEGS[G.leg],snow=L&&L.weather==='snow',night=L&&(L.time==='night'||L.time==='dusk');
+ // felfelé a hátralévő, lefelé a már megtett kanyarok szintjei látszanak fölöttünk
+ const left=Math.min(3,up?hs.filter(h=>h.x>fr).length:hs.filter(h=>h.x<=fr).length);if(!left)return;
+ const D=x=>typeof scrDy==='function'?scrDy(x):0,d0=D(0),dW=D(W),band=(y,h,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,y+d0);g.lineTo(W,y+dW);g.lineTo(W,y+h+dW);g.lineTo(0,y+h+d0);g.closePath();g.fill();};/* a lejtős talajjal együtt dől */
+ const top=base-left*SERP_HL+off-10,gc=snow?['#dfe7ee','#c3ced8']:night?['#2c4a33','#22392a']:['#6f9a58','#557f45'];
+ g.fillStyle=lg(g,0,top,0,base,[[0,gc[0]],[1,gc[1]]]);g.beginPath();g.moveTo(0,base+30+d0);g.lineTo(0,top+6+d0);for(let x=0;x<=W;x+=40)g.lineTo(x,top+3*Math.sin((x+dist*0.3)*0.02)+D(x));g.lineTo(W,base+30+dW);g.closePath();g.fill();
+ for(let k=left;k>=1;k--){const y=base-k*SERP_HL+off;if(y>base-3)continue;const th=8-k*1.4,sh=1-k*0.18;
+  band(y+th,2,'rgba(0,0,0,0.18)');band(y,th,snow?'#8d939a':'#5a5e64');
+  g.fillStyle='rgba(240,240,230,'+(0.75*sh).toFixed(2)+')';const ph=((dist*0.5*(k%2?-1:1))%14+14)%14;for(let x=-ph;x<W;x+=14)g.fillRect(x,y+th/2-0.3+D(x+3),6,0.6);/* felezővonal */
+  band(y-1.6,0.8,'#c9ced3');g.fillStyle='#8a9096';for(let x=-((dist*0.5)%20+20)%20;x<W;x+=20)g.fillRect(x,y-1.6+D(x),0.7,2.2);/* szalagkorlát oszlopokkal */
+  const v=(k%2?-1.2:0.9),cx=((hsh(k*31)*W+t*v-dist*0.5*(k%2?1:-1))%(W+60)+W+60)%(W+60)-30,cw=10-k*1.6,ch=3.6-k*0.5,cy=y+th*0.2-ch+1.5+D(cx+cw/2);
+  frr(g,['#d84a3a','#3a7bd8','#e8e2d0'][k%3],cx,cy,cw,ch,1);R(g,'rgba(160,210,240,0.9)',cx+cw*0.25,cy+0.4,cw*0.4,ch*0.4);}
+ // kanyarív: felfelé a következő hajtűnél, lefelé az előzőnél (ahonnan jöttünk)
+ const h=up?nx:pv;if(h){const sx=h.x-dist+PX+16,y1=base-SERP_HL+off,r=(base-y1)/2;if(r>1&&sx>-40&&sx<W+40){const cy=(base+y1)/2+D(sx);g.lineCap='butt';
+  g.strokeStyle=snow?'#8d939a':'#5a5e64';g.lineWidth=7;g.beginPath();g.arc(sx,cy,r,-Math.PI/2,Math.PI/2);g.stroke();
+  g.strokeStyle='#c9ced3';g.lineWidth=0.8;g.beginPath();g.arc(sx,cy,r+4,-Math.PI/2,Math.PI/2);g.stroke();}}}
+function drawSerpBG(g,leg,dist){const sg=segAtIn(leg.segs,dist+112);if(sg.serp)drawSerpLevels(g,leg,dist,sg,G.t);}
+
+/* ---- alagutak: hegyvidéki országúton és autópályán (Alpok, Appenninek, Pireneusok, olasz tengerparti autópálya) ----
+   leg.tunnels: {x0,x1,km}; megálló, lámpa, határ és hajtű közelébe nem kerül */
+const TUN_RG={alps:1,apen:1,pyr:1};
+function buildTunnels(leg,L,li){leg.tunnels=[];
+ for(const s of leg.segs){if(s.serp||(s.type!=='country'&&s.type!=='motorway'))continue;const rg=s.rg||L.region;if(!TUN_RG[rg]&&!(rg==='coast'&&s.type==='motorway'&&s.ctry==='IT'))continue;
+  const cnt=s.type==='motorway'?clamp(Math.round(s.km/30),1,4):clamp(Math.round(s.km/10),1,2);
+  for(let j=0;j<cnt;j++){const r=hsh(li*977+s.k*131+j*17),len=1800+hsh(li*313+s.k*29+j*7)*2400,xm=s.x0+(s.x1-s.x0)*(j+0.3+r*0.4)/cnt,x0=xm-len/2,x1=xm+len/2;
+   if(x0<s.x0+800||x1>s.x1-800)continue;
+   if(leg.pois.some(p=>p.x>x0-900&&p.x<x1+600)||leg.lights.some(l=>l.x>x0-600&&l.x<x1+600)||(leg.borders||[]).some(b=>b.x>x0-1200&&b.x<x1+1200)||(leg.hps||[]).some(h=>h.x>x0-1500&&h.x<x1+1500))continue;
+   leg.tunnels.push({x0:x0,x1:x1,km:len*s.kpx});}}}
+function tunAt(leg,x){if(leg.tunnels)for(const tu of leg.tunnels)if(x>=tu.x0&&x<tu.x1)return tu;return null;}
+const TUN_CY=ROADT-58;/* az alagút mennyezete */
+/* a hegy tömege, a belső fal mennyezeti lámpákkal és a két portál; a talajréteggel együtt dől, az út utána rajzolódik rá */
+function drawTunnels(g,leg,dist,t,lights){const L=LEGS[G.leg],snow=L.weather==='snow',yC=TUN_CY;
+ for(const tu of leg.tunnels){const a=tu.x0-dist+PX,b=tu.x1-dist+PX;if(b<-140||a>W+140)continue;
+  // hegy: a portálok előtt lejtős vállal, fent a kép fölé ér
+  g.fillStyle=lg(g,0,-GRM,0,ROADT,[[0,snow?'#d9dee3':'#7a776f'],[0.6,snow?'#b9c0c7':'#625f58'],[1,'#4e4b45']]);g.beginPath();
+  g.moveTo(a-120,ROADT-2);g.quadraticCurveTo(a-40,yC-20,a+10,-GRM);g.lineTo(b-10,-GRM);g.quadraticCurveTo(b+40,yC-20,b+120,ROADT-2);g.closePath();g.fill();
+  g.strokeStyle='rgba(40,38,34,0.35)';g.lineWidth=1;g.beginPath();for(let k=0;k<6;k++){const y=yC-8-k*14;g.moveTo(Math.max(a-20,-20),y);g.lineTo(Math.min(b+20,W+20),y-6+hsh(k+tu.x0)*8);}g.stroke();/* sziklarétegek */
+  g.lineCap='round';g.strokeStyle=snow?'#f2f5f8':'#4f7f3f';g.lineWidth=4;g.beginPath();g.moveTo(a-120,ROADT-2);g.quadraticCurveTo(a-40,yC-20,a+10,-GRM);g.moveTo(b+120,ROADT-2);g.quadraticCurveTo(b+40,yC-20,b-10,-GRM);g.stroke();g.lineCap='butt';/* füves perem a hegy vállán */
+  // belső fal: fent sötét beton, lent világos csempe; fugák a világgal együtt mozognak
+  const ia=Math.max(a,-10),ib=Math.min(b,W+10);if(ib>ia){R(g,'#2b2d31',ia,yC,ib-ia,ROADT-yC+2);R(g,'#1b1c1f',ia,yC,ib-ia,4);R(g,'#8e9297',ia,ROADT-24,ib-ia,22);
+   g.fillStyle='rgba(40,42,46,0.5)';for(let x=ia-(((ia+dist)%14)+14)%14;x<ib;x+=14)g.fillRect(x,ROADT-24,0.6,22);R(g,'rgba(40,42,46,0.5)',ia,ROADT-13,ib-ia,0.6);
+   R(g,'#e0c060',ia,ROADT-3,ib-ia,1);/* sárga szegélycsík */
+   const L0=Math.ceil((tu.x0+30)/70)*70;for(let wx=L0;wx<tu.x1-30;wx+=70){const sx=wx-dist+PX;if(sx<ia-6||sx>ib+6)continue;frr(g,'#ffd98a',sx-6,yC+4,12,2.4,1);if(lights)lights.push({x:sx,y:yC+9,r:38});}
+   const E0=Math.ceil((tu.x0+200)/500)*500;for(let wx=E0;wx<tu.x1-200;wx+=500){const sx=wx-dist+PX;if(sx<ia||sx>ib)continue;frr(g,'#2e9a52',sx-5,yC+16,10,6,1);R(g,'#ffffff',sx-3,yC+18,2,2);R(g,'#ffffff',sx,yC+18.5,3,1);}/* zöld menekülési jel */}
+  // portálok: betonkeret és fölötte tábla a hosszal
+  for(const sx of [a,b]){if(sx<-30||sx>W+30)continue;R(g,'#c7cacd',sx-7,yC-22,14,ROADT-yC+22);R(g,'#a3a7ab',sx-7,yC-22,14,3);R(g,'rgba(0,0,0,0.18)',sx+4,yC-19,3,ROADT-yC+19);}
+  if(a>-60&&a<W+20){const txt=fmt(tu.km,1)+' KM',w=textW(txt)+10;frr(g,'#1c5fb0',a-w/2,yC-40,w,12,2);text(g,txt,a,yC-38,'#ffffff',1,'center',null);}}}
+/* a képernyőn látszó alagút-belsők (a sötétítéshez), képernyő-x tartományok */
+function tunnelScr(){if(!LEG||!LEG.tunnels||!P)return null;let o=null;for(const tu of LEG.tunnels){const a=tu.x0-P.dist+PX,b=tu.x1-P.dist+PX;if(b<0||a>W)continue;(o=o||[]).push([Math.max(0,a),Math.min(W,b),a,b]);}return o;}
 
 /* ---- ég, felhők, nap ---- */
 function skyCols(L){if(L.time==='night')return ['#060a24','#22325f'];if(L.weather==='storm')return ['#2f3744','#6f7987'];

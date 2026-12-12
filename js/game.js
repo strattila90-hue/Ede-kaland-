@@ -104,7 +104,7 @@ function spawnAt(x){const s=segAtIn(LEG.segs,x),L=LEGS[G.leg],r=Math.random(),mw
  const wet=L.weather==='rain'||L.weather==='storm',holeP=s.type!=='town'?0:s.q==='bad'?0.12:s.q==='medium'?0.06:s.q==='cobble'?0.05:0.02;
  if(Math.random()<holeP){ents.push({kind:'hole',x:x,lane:lane,y:LANE[lane],w:24});return;}
  if(wet&&Math.random()<0.1){ents.push({kind:'puddle',x:x,lane:lane,y:LANE[lane],w:24});return;}
- const wp=!animalTime(L)?0:s.type==='country'?0.3:s.type==='village'?0.14:0;
+ const wp=!animalTime(L)||tunAt(LEG,x)?0:s.type==='country'?0.3:s.type==='village'?0.14:0;
  if(Math.random()<wp){let tp;if(s.type==='village'&&Math.random()<0.6)tp=pick(['sheep','cow','sheep']);else tp=['alps','pyr','apen'].includes(L.region)?pick(['deer','deer','fox','hare']):pick(['deer','boar','fox','hare','deer','hare']);
   const fromBottom=Math.random()<0.4&&tp!=='cow';const sp={cow:0.28,sheep:0.36,deer:0.55,boar:0.42,fox:0.6,hare:0.75}[tp];
   ents.push({kind:'animal',tp:tp,x:x+120,y:fromBottom?ROADB+8:ROADT+2,vy:fromBottom?-sp:sp,w:{cow:32,boar:24,deer:24,sheep:22,fox:18,hare:12}[tp],step:0,wild:['deer','boar','fox','hare'].includes(tp),dir:fromBottom?-1:1});}}
@@ -575,9 +575,11 @@ function autoDrive(){const A=P.auto,L=LEGS[G.leg];const rem=A.tx-P.dist;let lim=
 function nextHp(){if(!LEG.hps)return null;const fr=P.dist+112;for(const h of LEG.hps)if(h.x>fr-40)return h;return null;}
 function hairpins(){if(!LEG.hps||!LEG.hps.length)return;const fr=P.dist+112,pf=P.hpPrev===undefined?fr:P.hpPrev;P.hpPrev=fr;if(P.sub!=='drive')return;
  for(const h of LEG.hps){if(!h.warned&&h.x>fr&&h.x-fr<0.22/LEG.kmPerPx&&P.kmh>40){h.warned=true;flash('Hajtűkanyar ('+h.n+'.) következik: lassíts 30 km/h-ra!','#ffcf33',140);tone(880,0.12,'square',0.05);}
-  if(h.x>pf&&h.x<=fr){P.yaw=1;if(P.kmh>36){const over=P.kmh-36;P.kmh=Math.max(12,P.kmh*0.55);screech(1);vib([40,30,80]);G.shake=12;
+  if(h.x>pf&&h.x<=fr){if(P.kmh>36){const over=P.kmh-36;P.kmh=Math.max(12,P.kmh*0.55);screech(1);vib([40,30,80]);G.shake=12;
     flash('Túl gyors a '+h.n+'. hajtűben! Nekicsúsztál a korlátnak.','#ff8a5a',220);damage(Math.round(5+over*0.35),'kanyar','s');}
    else flash(h.n+'. hajtűkanyar, '+h.alt+' m','#9fd8ff',70);}}}
+/* ---- alagút: behajtáskor rövid üzenet (és ha nem ég a lámpa, figyelmeztetés) ---- */
+function tunnels(){if(!LEG.tunnels||P.sub!=='drive')return;const fr=P.dist+112;for(const tu of LEG.tunnels){if(!tu.in&&fr>=tu.x0&&fr<tu.x1){tu.in=true;flash('Alagút, '+fmt(tu.km,1)+' km'+(P.lightMode<2?': lámpát fel (L)!':''),P.lightMode<2?'#ffcf33':'#9fd8ff',160);}}}
 /* ---- országhatár: tábla, üzenet az ország nevével és sebességhatáraival ---- */
 function borders(){if(!LEG.borders)return;const x=P.dist+56;for(const b of LEG.borders){if(!b.done&&x>=b.x){b.done=true;if(P.sub!=='drive'||x-b.x>2000)continue;const C=CTRY[b.cc]||CTRY.HU;
   flash('Határ: '+C.n+' ('+C.l.split(' · ')[0]+') - 50 / '+C.co+' / '+C.mw+' km/h','#7fd1ff',360);tone(660,0.12,'sine',0.06);tone(990,0.18,'sine',0.06,0.14);}}}
@@ -659,8 +661,8 @@ function updPlay(){if(G.shake>0&&!G.paused)G.shake--;if(K.gpsP){K.gpsP=false;if(
   const lt=P.rev?0:brake&&P.kmh>3?Math.min(1,P.kmh/45)*2.4:gas?-0.5*Math.min(1,P.kmh/60+0.3):0;P.lean=lerp(P.lean||0,lt,lt>(P.lean||0)?0.22:0.08);}P.gasF=gas?a/0.15:0;
  let pxf=P.kmh*KPX;if(P.dist+pxf<0){pxf=-P.dist;P.kmh=0;}P.dist+=pxf;P.ang+=pxf/WR;
  // lejtő az autó alatt (fizika) és a kép dőlése (lassan követi, a valósnál kicsit meredekebbnek mutatva)
- P.gr=gradeAt(LEG,P.dist+56);P.tilt=lerp(P.tilt||0,clamp(P.gr*1.1,-0.13,0.13),0.08);if(P.yaw>0)P.yaw=Math.max(0,P.yaw-1/50);
- hairpins();borders();
+ P.gr=gradeAt(LEG,P.dist+56);P.tilt=lerp(P.tilt||0,clamp(P.gr*1.1,-0.13,0.13),0.08);
+ hairpins();borders();tunnels();
  if(autoEnd){P.dist=P.auto.tx;P.kmh=0;P.auto=null;P.stopCD=undefined;}
  // km, benzin, kaja
  const dkm=Math.abs(pxf)*LEG.kmPerPx;T.km+=dkm;P.avgKm+=dkm;{const wt=L.weather;T.dirt=Math.min(1,(T.dirt||0)+dkm*0.0025*(T.ceramic>T.km?0.35:1)*(wt==='snow'?4:wt==='rain'||wt==='storm'?3:1)*(seg().q==='bad'||seg().q==='cobble'?2:1));}
@@ -876,8 +878,10 @@ let [DK,dg]=mk(W,H,SC*0.5);
 let LSPR=null;const mkLSPR=()=>{const [c,x]=mk(64,64,1);x.fillStyle=rg(x,32,32,0,32,[[0,'rgba(0,0,0,0.9)'],[0.5,'rgba(0,0,0,0.5)'],[1,'rgba(0,0,0,0)']]);x.fillRect(0,0,64,64);return c;};LSPR=mkLSPR();
 function onSC(){TITLE_DRAWN=null;try{if(typeof tmFlush==='function')tmFlush();}catch(e){}GRC=null;LSPR=mkLSPR();try{HUDC=null;TFX=null;POSTER=null;}catch(e){}try{STARS=null;}catch(e){}try{if(typeof CTBG!=='undefined')CTBG=null;}catch(e){}if(G&&G.state==='title'){try{render();}catch(e){}}[DK,dg]=mk(W,H,SC*0.5);COBBLE=null;PANO={};for(const k in MAPCACHE)delete MAPCACHE[k];}
 function darkness(g,L){let a=0;if(L.time==='night')a=0.62;else if(L.time==='dusk')a=0.26;else if(L.weather==='storm')a=0.3;else if(L.time==='sunset')a=0.05;
- if(L.time==='dusk'||L.time==='sunset')R(g,'rgba(255,130,60,0.1)',0,0,W,H);if(a<=0)return;
- dg.setTransform(SC*0.5,0,0,SC*0.5,0,0);dg.globalCompositeOperation='source-over';dg.clearRect(0,0,W,H);dg.fillStyle='rgba(8,12,38,'+a+')';dg.fillRect(0,0,W,H);dg.globalCompositeOperation='destination-out';
+ if(L.time==='dusk'||L.time==='sunset')R(g,'rgba(255,130,60,0.1)',0,0,W,H);const tr=tunnelScr();if(a<=0&&!tr)return;
+ dg.setTransform(SC*0.5,0,0,SC*0.5,0,0);dg.globalCompositeOperation='source-over';dg.clearRect(0,0,W,H);if(a>0){dg.fillStyle='rgba(8,12,38,'+a+')';dg.fillRect(0,0,W,H);}
+ if(tr){const ta=1-(1-0.74)/(1-Math.min(a,0.7));dg.fillStyle='rgba(6,7,12,'+ta.toFixed(3)+')';for(const r of tr){const y0=TUN_CY-2+Math.min(scrDy(r[0]),scrDy(r[1])),c='rgba(6,7,12,',e=Math.min(40,(r[3]-r[2])/2),gr=dg.createLinearGradient(r[2],0,r[3],0),f=e/(r[3]-r[2]);/* a portáloknál 40 px-en át sötétedik */
+   gr.addColorStop(0,c+(ta*0.35).toFixed(3)+')');gr.addColorStop(f,c+ta.toFixed(3)+')');gr.addColorStop(1-f,c+ta.toFixed(3)+')');gr.addColorStop(1,c+(ta*0.35).toFixed(3)+')');dg.fillStyle=gr;dg.fillRect(r[0],y0,r[1]-r[0],H-y0);}}/* alagútban sötét, csak a lámpák világítanak */dg.globalCompositeOperation='destination-out';
  for(const l of lights){if(l.cone){const ln=l.high?320:170,sp=l.high?44:22;const gr=dg.createLinearGradient(l.x,0,l.x+ln,0);gr.addColorStop(0,'rgba(0,0,0,0.97)');gr.addColorStop(1,'rgba(0,0,0,0)');dg.fillStyle=gr;dg.beginPath();dg.moveTo(l.x,l.y-2);dg.lineTo(l.x+ln,l.y-sp);dg.lineTo(l.x+ln,l.g+10);dg.lineTo(l.x,l.y+3);dg.closePath();dg.fill();}
   else if(l.x+l.r>0&&l.x-l.r<W)dg.drawImage(LSPR,l.x-l.r,l.y-l.r,l.r*2,l.r*2);}
  dg.globalCompositeOperation='source-over';g.drawImage(DK,0,0,W,H);}
@@ -1131,7 +1135,7 @@ function drawPlay(g){if(typeof TM!=='undefined'&&(TM.view!=='now'||TM.fx&&TM.fx.
  drawMid(g,L,LEG,P.dist,lights);
  if(L.weather==='fog')R(g,'rgba(222,228,234,0.55)',0,0,W,ROADT);
  if(G.leg===0&&P.dist<400){house(g,PX+14-P.dist,ROADT-8,'#f2e2b8','#b5452b',L.time==='night',lights,false,'12');roadSign(g,PX-66-P.dist,ROADT-4,'Táncsics Mihály utca','town');}
- drawNear(g,L,LEG,P.dist,lights,t);drawTerrainSigns(g,LEG,P.dist);drawRoad(g,L,LEG,P.dist,t);drawMarkings(g,LEG,P.dist,t);drawSvc(g,L,P.dist);drawSkids(g);
+ drawNear(g,L,LEG,P.dist,lights,t);drawTerrainSigns(g,LEG,P.dist);if(LEG.tunnels&&LEG.tunnels.length)drawTunnels(g,LEG,P.dist,t,lights);drawRoad(g,L,LEG,P.dist,t);drawMarkings(g,LEG,P.dist,t);drawSvc(g,L,P.dist);drawSkids(g);
  drawPOIs(g,L,LEG,P.dist,lights,t);
  const dsx=LEG.len+260-P.dist+PX;if(dsx<W+150&&dsx>-200){const txt=(G.leg===LEGS.length-1?'Isten hozott itthon, Komárom!':'Üdvözöl: '+L.to).toUpperCase(),w=textW(txt)+16;line(g,'#6b4a2b',dsx+6,ROADT-8,dsx+6,ROADT-70,2.4);line(g,'#6b4a2b',dsx+w-6,ROADT-8,dsx+w-6,ROADT-70,2.4);frr(g,'#ffffff',dsx,ROADT-88,w,24,2);frr(g,'#2e7d4f',dsx+2,ROADT-86,w-4,20,2);text(g,txt,dsx+8,ROADT-79,'#ffffff',1,'left',null);}
  for(const l of LEG.lights)drawTrafficLight(g,l,P.dist,t);
@@ -1139,7 +1143,7 @@ function drawPlay(g){if(typeof TM!=='undefined'&&(TM.view!=='now'||TM.fx&&TM.fx.
  if(P.sub==='rest'&&P.rest)drawRest(g,t);
  const list=ents.map(e=>({y:e.y,e:e}));list.push({y:P.y+0.01,e:null});list.sort((a,b)=>a.y-b.y);
  if(P.sub==='wash'&&P.wash&&P.wash.step!=='menu')drawWashBack(g,t);
- for(const it of list){const e=it.e;if(!e){if(P.tw)drawTowTruck(g,P.tw.x+P.tw.dx,P.y,P.tw.tilt,t,lights,towHook());if(P.looseW)drawLooseW(g);if(P.carOff)towPose(g);if(P.yaw>0){g.save();const cx=PX+56;g.translate(cx,0);g.scale(1-0.38*Math.sin(Math.PI*P.yaw),1);g.translate(-cx,0);}drawPlayer(g,t);if(P.yaw>0)g.restore();if(P.carOff)g.restore();if(P.sub==='sos')drawMechanic(g,t);if(P.sub==='wash')drawWashFront(g,t);if(P.sparkle>0){P.sparkle--;for(let k=0;k<6;k++){const ph=((t+k*17)%40)/40,sx=PX+10+hsh(k*7+((t/40)|0))*96,sy=P.y-50+hsh(k*3+((t/40)|0))*30,r=Math.sin(ph*Math.PI)*3;if(r>0.3){line(g,'#ffffff',sx-r,sy,sx+r,sy,0.6);line(g,'#ffffff',sx,sy-r,sx,sy+r,0.6);}}}continue;}const ex=e.x-P.dist+PX;if(ex+(e.w||40)<-40||ex>W+20)continue;
+ for(const it of list){const e=it.e;if(!e){if(P.tw)drawTowTruck(g,P.tw.x+P.tw.dx,P.y,P.tw.tilt,t,lights,towHook());if(P.looseW)drawLooseW(g);if(P.carOff)towPose(g);drawPlayer(g,t);if(P.carOff)g.restore();if(P.sub==='sos')drawMechanic(g,t);if(P.sub==='wash')drawWashFront(g,t);if(P.sparkle>0){P.sparkle--;for(let k=0;k<6;k++){const ph=((t+k*17)%40)/40,sx=PX+10+hsh(k*7+((t/40)|0))*96,sy=P.y-50+hsh(k*3+((t/40)|0))*30,r=Math.sin(ph*Math.PI)*3;if(r>0.3){line(g,'#ffffff',sx-r,sy,sx+r,sy,0.6);line(g,'#ffffff',sx,sy-r,sx,sy+r,0.6);}}}continue;}const ex=e.x-P.dist+PX;if(ex+(e.w||40)<-40||ex>W+20)continue;
   if(e.kind==='traffic'){const cover=it.y>P.y&&ex<PX+112&&ex+e.w>PX&&e.y-P.y<46;e.fa=lerp(e.fa===undefined?1:e.fa,cover?(e.tp==='truck'||e.tp==='bus'?0.74:0.55):1,0.12);if(e.fa<0.98)g.globalAlpha=e.fa;drawTraffic(g,e,ex,lights,P.lightMode>=2,t);g.globalAlpha=1;if(e.help){if((t>>4)&1){glow(g,ex+e.w-1,e.y-14,6,'rgba(255,170,30,0.9)');glow(g,ex+1,e.y-16,6,'rgba(255,170,30,0.9)');}
    if(e.help==='truck')for(let k=0;k<5;k++)frr(g,['#b07a42','#c8955a','#8a5a2b'][k%3],ex-30+k*9,e.y-(k%2?16:8),8,8,1);if(!(P.ev&&P.ev.type==='help'&&P.ev.hs&&P.ev.x===e.x))person(g,ex-12,e.y+4,'idegen',t,'wave');triangle(g,ex-48,e.y+2);}}else if(e.kind==='animal')drawAnimal(g,e,ex,t);else if(e.kind==='spot')drawSpot(g,e,ex,t);else drawObstacle(g,e,ex,t);}
  for(const w of P.walk)person(g,w.x,w.y,w.w,w.t+(w.out?0:0),w.out&&w.x>=w.tx?'wave':'walk');
