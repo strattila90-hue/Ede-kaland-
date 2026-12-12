@@ -10,7 +10,17 @@
 
 ---
 
-# 🚐 Családi Vakáció – v2.52.0
+# 🚐 Családi Vakáció – v2.56.1
+
+<img src="icons/icon-192.png" width="96" alt="Ikon">
+
+**Röviden:** vezesd végig az ötfős családot Európán egy egyterű autóval. 22 szakasz, kb. 9700 km, 14 ország, valós távolságokkal, tankolással és költségekkel. Van benne törésteszt, roncsoló műhely és időgép is.
+
+| Főmenü | Országút | Falu | Apa garázsa |
+|---|---|---|---|
+| ![Főmenü](docs/bemutato/1-fomenu.jpg) | ![Országút](docs/bemutato/2-orszagut.jpg) | ![Falu](docs/bemutato/3-falu.jpg) | ![Apa garázsa](docs/bemutato/4-apa-garazsa.jpg) |
+
+📖 **Telepítési útmutató:** [TELEPITES.md](TELEPITES.md)
 
 Családi autós kalandjáték. A család **Komáromból, a Táncsics Mihály utcából** indul, és bejárja Európát, valós távolságokon és valós fogyasztással, **forintban** számolva.
 
