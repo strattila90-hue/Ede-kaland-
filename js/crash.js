@@ -298,7 +298,7 @@ function ctSpeedo(g,gm){const x=6,y=38,front=CT_TESTS[CT.ti].z==='f';frr(g,'rgba
  text(g,(front?'Fal':'Álló autó')+': '+Math.max(0,gm).toFixed(gm<10?1:0)+' m',x+8,y+42,gm<20?'#ff9a7a':'#cfd6df',0.75,'left',null);}
 /* lassulásgörbe: az autó lassulása (g) az idő függvényében; tc = az eddig lejátszott idő (lassított felvételnél) */
 function ctChart(g,x,y,w,h,tc,pu){const gpk=pu.A/9.81,tm=Math.max(0.1,pu.T*1.9),gmx=Math.max(10,Math.ceil(gpk*1.2/10)*10);
- frr(g,'rgba(8,11,18,0.85)',x,y,w,h,6);text(g,'Lassulás (g)',x+6,y+4,'#9fb0c2',0.55,'left',null);text(g,Math.round(tm*1000)+' ms',x+w-6,y+h-8,'#7d8794',0.5,'right',null);text(g,'0',x+6,y+h-8,'#7d8794',0.5,'left',null);
+ frr(g,UI_BG,x,y,w,h,10);text(g,'Lassulás (g)',x+6,y+4,'#9fb0c2',0.55,'left',null);text(g,Math.round(tm*1000)+' ms',x+w-6,y+h-8,'#7d8794',0.5,'right',null);text(g,'0',x+6,y+h-8,'#7d8794',0.5,'left',null);
  const px=x+8,py=y+14,pw=w-16,ph=h-28;R(g,'rgba(255,255,255,0.18)',px,py+ph,pw,0.6);R(g,'rgba(255,255,255,0.18)',px,py,0.6,ph);
  const ag=tt=>tt<pu.T?Math.sin(Math.PI*tt/pu.T):tt<pu.T*1.5?-0.12*Math.sin(Math.PI*(tt-pu.T)/(pu.T*0.5)):0,lim=tc==null?tm:Math.min(tm,tc);
  g.strokeStyle='#ff9a3c';g.lineWidth=1.1;g.lineJoin='round';g.beginPath();for(let i=0;i<=36;i++){const tt=lim*i/36,xx=px+pw*tt/tm,yy=py+ph-ph*ag(tt)*gpk/gmx;i?g.lineTo(xx,yy):g.moveTo(xx,yy);}g.stroke();
@@ -307,7 +307,7 @@ function ctChart(g,x,y,w,h,tc,pu){const gpk=pu.A/9.81,tm=Math.max(0.1,pu.T*1.9),
  text(g,'Ütközés: '+Math.round(pu.T*1000)+' ms, gyűrődés '+Math.round(pu.D*100)+' cm',x+w/2,y+h-8,'#cfd6df',0.5,'center',null);}
 function ctStar(g,cx,cy,r,col){g.fillStyle=col;g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*0.45:r;g.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);}g.closePath();g.fill();}
 function ctPanel(g){const r=CT.res,t=CT.t,a=clamp(t/18,0,1),x=6-(1-a)*40,y=37,w=232,h=r.brake?112:164;g.save();g.globalAlpha=a;
- frr(g,'rgba(8,11,18,0.9)',x,y,w,h,10);g.strokeStyle='rgba(255,216,74,0.45)';g.lineWidth=1;rrect(g,x+0.5,y+0.5,w-1,h-1,10);g.stroke();
+ frr(g,UI_BG,x,y,w,h,10);g.strokeStyle='rgba(255,216,74,0.45)';g.lineWidth=1;rrect(g,x+0.5,y+0.5,w-1,h-1,10);g.stroke();
  text(g,r.brake?'Fékpróba':'Eredmény',x+10,y+8,'#9fb0c2',0.8,'left',null);
  for(let k=0;k<5;k++){const tk=t-34-k*14,on=k<r.stars&&tk>=0,s=on?1+Math.max(0,0.5-tk/14)*0.8:1,cx=x+w-96+k*20,cy=y+13;ctStar(g,cx,cy,8.2*s,'rgba(0,0,0,0.35)');ctStar(g,cx,cy,7*s,on?'#ffd84a':'#2c3442');if(on)ctStar(g,cx-1,cy-1.2,3*s,'rgba(255,255,255,0.45)');}
  if(r.brake){const gs=r.gap<100?r.gap+' cm':(r.gap/100).toFixed(2).replace('.',',')+' m';

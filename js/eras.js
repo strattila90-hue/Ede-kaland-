@@ -65,7 +65,7 @@ function stoneBG(g,t){const d=P.dist;tmSky(g,'stone');
   deco:(x,px,h)=>{if(h<0.07)caveman(x,px,ROADT-2);else if(h<0.13)campfire(x,px,ROADT-2);else if(h<0.2){ell(x,'#8a8a86',px,ROADT-3,6,4);}else if(h<0.55)tuft(x,px,ROADT-1,'#4f7a3a');},bdeco:(x,px,h)=>{if(h<0.6)tuft(x,px,H,'#5a8a44');}}));}
 function stoneSetup(){const x=0.5*ERA_PX;TM.herd={k:'herd',x:x,y:ROADT-30,st:0,t:0,dur:480};TM.ents.push(TM.herd);TM.ents.push({k:'tablet',x:x-900,y:ROADT-3});TM.ents=TM.ents.filter(e=>e.k!=='item'||Math.abs(e.x-x)>300);}
 function stoneLogic(t){const h=TM.herd,fr=P.dist+112;if(!h)return;
- if(h.st===0&&fr>h.x-900){h.st=1;h.t=0;flash('Mamutcsorda kel át az úton! Állj meg előttük, és várd meg őket!','#ffcf33',320);say('Mamutok! Óriásiak!','petra');tone(140,0.8,'sawtooth',0.06,0,40);}
+ if(h.st===0&&fr>h.x-900){h.st=1;h.t=0;flash('Mamutcsorda! Állj meg, és várd meg őket!','#ffcf33',320);say('Mamutok! Óriásiak!','petra');tone(140,0.8,'sawtooth',0.06,0,40);}
  if(h.st===1){h.t++;h.y=lerp(ROADT-30,ROADB+60,h.t/h.dur);if(h.t%90===1)tone(110+rnd(0,40),0.6,'sawtooth',0.05,0,60);
   if(fr>h.x-2&&P.dist<h.x+120){if(P.kmh>6)tmBump(6,'Nekimentél a mamutcsordának! Várd meg, amíg átkelnek.','f');P.kmh=0;P.cruise=0;P.dist=h.x-2-112;}
   if(h.t>=h.dur){h.st=2;flash('Átkelt a csorda, mehetsz tovább!','#7cff7c',200);}}}
@@ -107,9 +107,9 @@ function ww2BG(g,t){const d=P.dist;tmSky(g,'ww2');
  layerTiles(g,'tmXg',1,d,ROADT-34,H-ROADT+34,(x,dd)=>eraGround(x,dd,{seed:7,band:'#3b3d42',road:['#3a3c44','#45484f','#36383f'],mark:'cobble',speck:['#2a2c30','#5a5c62'],bottom:'#2e3036',
   deco:(x,px,h)=>{if(h<0.25){ell(x,'#55504a',px,ROADT-3,5,3);ell(x,'#47423e',px+5,ROADT-2,4,2.4);}else if(h<0.32){line(x,'#2a2a30',px,ROADT-1,px,ROADT-30,1.6);R(x,'#2a2a30',px-3,ROADT-32,7,2);}}}));}
 function ww2Setup(){for(const km of [1.0,1.9,2.8])TM.ents.push({k:'beam',x0:km*TM_PXK,x:km*TM_PXK,y:ROADT+2,ph:km*3,cd:0});}
-function ww2Logic(t){if(!TM.flags.lt&&P.lightMode>=2){TM.flags.lt=1;flash('Elsötétítés! Kapcsold le a fényszórót (L / világítás gomb)!','#ffcf33',300);}
+function ww2Logic(t){if(!TM.flags.lt&&P.lightMode>=2){TM.flags.lt=1;flash('Elsötétítés! Kapcsold le a lámpát (L)!','#ffcf33',300);}
  for(const e of TM.ents){if(e.k!=='beam')continue;e.x=e.x0+Math.sin(t*0.012+e.ph)*170;if(e.cd>0)e.cd--;
-  if(Math.abs(e.x-(P.dist+56))<44&&P.lightMode>=2&&e.cd<=0){e.cd=200;if(TM.fuel>0){TM.fuel--;flash('A fényszóród elárult! Elvesztettél egy benzinkannát ('+TM.fuel+'/'+TM_NEED+'). Lámpát le (L)!','#ff8a5a',300);}else flash('Lámpát le (L)! A fénycsóva észrevett!','#ff8a5a',240);tone(520,0.4,'square',0.05);tone(440,0.4,'square',0.05,0.4);say('Apa, a lámpát!','anya');}}}
+  if(Math.abs(e.x-(P.dist+56))<44&&P.lightMode>=2&&e.cd<=0){e.cd=200;if(TM.fuel>0){TM.fuel--;flash('A lámpa elárult! -1 kanna ('+TM.fuel+'/'+TM_NEED+'). Lámpát le (L)!','#ff8a5a',300);}else flash('Lámpát le (L)! A fénycsóva észrevett!','#ff8a5a',240);tone(520,0.4,'square',0.05);tone(440,0.4,'square',0.05,0.4);say('Apa, a lámpát!','anya');}}}
 function drawBeam(g,e,sx,t){g.fillStyle='rgba(230,236,255,0.10)';g.beginPath();g.moveTo(sx-30,ROADT-200);g.lineTo(sx+30,ROADT-200);g.lineTo(sx+40,ROADB-6);g.lineTo(sx-40,ROADB-6);g.closePath();g.fill();
  g.fillStyle=rg(g,sx,(ROADT+ROADB)/2,4,46,[[0,'rgba(240,244,255,0.42)'],[1,'rgba(240,244,255,0)']]);g.fillRect(sx-46,ROADT,92,ROADB-ROADT);}
 
@@ -156,8 +156,8 @@ function s90Setup(){const x0=2.2*TM_PXK;TM.stunt={k:'stunt',x0:x0,x1:x0+0.15*TM_
 function s90Logic(t){const s=TM.stunt,c=P.dist+56;if(!s)return;
  if(!TM.flags.st&&c>s.x0-900){TM.flags.st=1;flash('Kaszkadőrjelenet! A bóják között hajts 60-80 km/h-val!','#ffe066',320);say('Felvétel indul! Csend legyen!','anya');}
  if(!s.done&&c>=s.x0&&c<=s.x1){s.mn=Math.min(s.mn,P.kmh);s.mx=Math.max(s.mx,P.kmh);if(!s.on){s.on=1;tone(1000,0.08,'square',0.05);}}
- if(!s.done&&c>s.x1){s.done=true;if(s.mn>=59.5&&s.mx<=80.5){s.res=1;TM.fuel=(TM.fuel|0)+1;book(20000,'income','Kaszkadőr gázsi (Filmváros)');SFX.cash();flash('Tökéletes jelenet, egy felvétel! Gázsi 20 000 Ft + 1 filmtekercs ('+TM.fuel+'/'+TM_NEED+')','#7cff9c',320);say('Apa filmsztár lett!','anna');}
-  else{s.res=2;flash('Vágás! '+(s.mx>80.5?'Túl gyors':'Túl lassú')+' volt ('+Math.round(s.mn)+'-'+Math.round(s.mx)+' km/h). Most nem lett tekercs.','#ffb347',300);}}}
+ if(!s.done&&c>s.x1){s.done=true;if(s.mn>=59.5&&s.mx<=80.5){s.res=1;TM.fuel=(TM.fuel|0)+1;book(20000,'income','Kaszkadőr gázsi (Filmváros)');SFX.cash();flash('Tökéletes jelenet! +20 000 Ft, +1 tekercs ('+TM.fuel+'/'+TM_NEED+')','#7cff9c',320);say('Apa filmsztár lett!','anna');}
+  else{s.res=2;flash('Vágás! '+(s.mx>80.5?'Túl gyors':'Túl lassú')+' volt ('+Math.round(s.mn)+'-'+Math.round(s.mx)+' km/h). Nincs tekercs.','#ffb347',300);}}}
 function drawStunt(g,e,sx,t){const sx1=e.x1-P.dist+PX;for(const x of [sx,sx1])for(const y of [ROADT+4,ROADB-2]){poly(g,'#ff7a1a',[[x-3,y],[x,y-8],[x+3,y]]);R(g,'#ffffff',x-1.8,y-4.5,3.6,1);}
  const cx=sx+60;line(g,'#3a3a40',cx,ROADT-2,cx,ROADT-46,2);line(g,'#3a3a40',cx,ROADT-46,cx+40,ROADT-60,1.6);frr(g,'#1a1c20',cx+36,ROADT-66,14,9,1.5);disc(g,'#5a6a7a',cx+50,ROADT-62,2.4);
  frr(g,'#1a1a1a',sx-30,ROADT-34,26,14,1);for(let k=0;k<4;k++)R(g,'#ffffff',sx-28+k*6,ROADT-34,3,3);text(g,'FELVÉTEL',sx-17,ROADT-27,'#ffffff',0.5,'center',null);line(g,'#6b4a2b',sx-17,ROADT-20,sx-17,ROADT-2,1.4);
@@ -175,7 +175,7 @@ function nanoBG(g,t){const d=P.dist;tmSky(g,'nano');
 function nanoLogic(t){if(TM.dynCD>0)TM.dynCD--;else if(P.dist>0.25*TM_PXK&&P.dist<ERA_PX-900&&TM.ents.filter(e=>e.k==='swarm').length<2){TM.ents.push({k:'swarm',x:P.dist+W+80,y:LANE[(Math.random()*3)|0],ty:LANE[(Math.random()*3)|0],t:0,cd:0});TM.dynCD=rnd(200,360)|0;}
  for(const e of TM.ents){if(e.k!=='swarm')continue;e.t++;e.x+=0.5;if(e.t%110===0)e.ty=LANE[(Math.random()*3)|0];e.y=lerp(e.y,e.ty,0.025);if(e.cd>0)e.cd--;
   if(Math.abs(e.y-P.y)<11&&e.x+20>P.dist&&e.x-20<P.dist+112&&e.cd<=0){e.cd=140;G.shake=Math.max(G.shake,6);vib(60);tone(300,0.3,'sawtooth',0.04,0,-150);
-   if(TM.fuel>0){TM.fuel--;flash('A nanorobot-felhő elnyelt egy nanomagot ('+TM.fuel+'/'+TM_NEED+')! Kerüld ki őket!','#ff8a5a',260);}else flash('Nanorobot-felhő! Kerüld ki (sávváltás)!','#ff8a5a',200);}}
+   if(TM.fuel>0){TM.fuel--;flash('A nanofelhő elnyelt egy magot ('+TM.fuel+'/'+TM_NEED+')! Kerüld ki!','#ff8a5a',260);}else flash('Nanorobot-felhő! Kerüld ki (sávváltás)!','#ff8a5a',200);}}
  TM.ents=TM.ents.filter(e=>e.k!=='swarm'||e.x>P.dist-240);}
 function drawSwarm(g,e,sx,t){g.fillStyle='rgba(60,70,90,0.85)';for(let k=0;k<30;k++){const a=k*2.4+t*0.05*(k%2?1:-1),r=6+hsh(k*7)*16;g.fillRect(sx+Math.cos(a)*r,e.y-18+Math.sin(a*1.3)*r*0.6,1.6,1.6);}
  g.fillStyle='rgba(90,220,255,0.9)';for(let k=0;k<8;k++){const a=k*0.8-t*0.07,r=5+hsh(k)*12;g.fillRect(sx+Math.cos(a)*r,e.y-18+Math.sin(a)*r*0.6,1.4,1.4);}}
@@ -453,7 +453,7 @@ function npcLogic(t){walkerLogic(t);vehLogic(t);factLogic(t);const T=G.trip;TM.c
 function npcUI(g,t){TM.cbtnR=null;for(const e of TM.ents){if((e.k!=='npc'&&e.k!=='walker')||!e.say)continue;const sx=e.x-P.dist+PX,txt=e.say.toUpperCase(),w=Math.min(W-20,textW(txt)+10),bx=clamp(sx-w/2,6,W-6-w),by=e.y-98;
   frr(g,'#ffffff',bx,by,w,14,5);poly(g,'#ffffff',[[clamp(sx-4,bx+4,bx+w-12),by+13],[clamp(sx+4,bx+12,bx+w-4),by+13],[clamp(sx,bx+8,bx+w-8),by+19]]);g.strokeStyle='#1a1a1a';g.lineWidth=0.6;rrect(g,bx,by,w,14,5);g.stroke();text(g,txt,bx+w/2,by+4,'#1a1a1a',1,'center',null);}
  const e=TM.cbtn;if(!e)return;const sx=e.x-P.dist+PX,lbl=e.c.btn+' (ENTER)',w=textW(lbl)+26,bx=clamp(sx-w/2,6,W-6-w),by=e.y-80,p=0.5+0.5*Math.sin(t*0.15);
- frr(g,'rgba(8,11,18,0.85)',bx,by,w,17,7);g.strokeStyle='rgba(124,255,156,'+(0.5+p*0.5)+')';g.lineWidth=1;rrect(g,bx,by,w,17,7);g.stroke();hsIcon(g,bx+10,by+8.5,0.55);text(g,lbl,bx+18,by+5,'#bff5cf',1,'left',null);TM.cbtnR=[bx-4,by-4,w+8,25];}
+ frr(g,UI_BG,bx,by,w,17,7);g.strokeStyle='rgba(124,255,156,'+(0.5+p*0.5)+')';g.lineWidth=1;rrect(g,bx,by,w,17,7);g.stroke();hsIcon(g,bx+10,by+8.5,0.55);text(g,lbl,bx+18,by+5,'#bff5cf',1,'left',null);TM.cbtnR=[bx-4,by-4,w+8,25];}
 ERA_ENT.npc=drawNpc;ERA_ENT.walker=drawWalker;ERA_ENT.veh=drawVeh;ERA_ENT.chaser=drawChaser;ERA_ENT.meteor=drawMeteor;
 
 /* =========================================================
@@ -488,7 +488,7 @@ function drawChaser(g,e,sx,t){if(e.kind==='tiger'){sabreCat(g,sx,e.y,e.ph,e.hit)
   poly(g,'#7a2a2a',[[sx+ox-0.2,e.y+oy-44.6],[sx+ox+3.6,e.y+oy-44.4],[sx+ox+3.4,e.y+oy-42],[sx+ox+1,e.y+oy-41.4]]);}}
 /* meteorzápor 2126-ban: a sávban felvillanó jel mutatja, hová csapódik */
 function meteorLogic(t){const fr=P.dist+112;if(TM.mtCD>0)TM.mtCD--;else if(P.dist>0.3*ERA_PX&&P.dist<ERA_PX-1200){const ln=(Math.random()*3)|0,lead=Math.max(60,P.kmh*KPX*100);
-  TM.ents.push({k:'meteor',x:P.dist+56+lead+rnd(-40,60),lane:ln,y:LANE[ln]+0.05,t:100,boom:0});TM.mtCD=rnd(150,260)|0;if(!TM.flags.mt){TM.flags.mt=1;flash('Meteorzápor! A piros jel mutatja, hová csapódik: válts sávot!','#ff8a5a',320);say('Hullócsillagok? Nem, ezek felénk jönnek!','anna');}}
+  TM.ents.push({k:'meteor',x:P.dist+56+lead+rnd(-40,60),lane:ln,y:LANE[ln]+0.05,t:100,boom:0});TM.mtCD=rnd(150,260)|0;if(!TM.flags.mt){TM.flags.mt=1;flash('Meteorzápor! Piros jel = becsapódás: válts sávot!','#ff8a5a',320);say('Hullócsillagok? Nem, ezek felénk jönnek!','anna');}}
  for(const e of TM.ents){if(e.k!=='meteor')continue;if(e.t>0){e.t--;if(e.t===0){e.boom=40;G.shake=Math.max(G.shake,5);noise(0.4,0.3,0,900);
     if(Math.abs(P.y-e.y)<10&&e.x>P.dist-6&&e.x<fr+6)tmBump(6,TM.flags.mh?'Meteortalálat!':'Eltalált egy kis meteor! Figyeld a piros jelet, és válts sávot!','f'),TM.flags.mh=1;}}else if(e.boom>0)e.boom--;}
  TM.ents=TM.ents.filter(e=>e.k!=='meteor'||e.t>0||e.boom>0);}
@@ -512,4 +512,4 @@ function factLogic(t){const F=ERA_FACTS[TM.view];if(!F)return;if(TM.fcCD>0)TM.fc
  if(!still||TM.fcCD>0||TM.cbtn)return;
  let best=null,bd=1e9;for(const e of TM.ents){if(e.k!=='walker'||!e.d.fig||e.y>ROADT+4||e.say)continue;const d=Math.abs(e.x-(P.dist+150));if(d<150&&d<bd){bd=d;best=e;}}
  if(!best)return;TM.fi=((TM.fi|0)+1)%F.length;const f=F[(TM.fi+((TM.fs|0)))%F.length];best.vx0=best.vx;best.vx=(best.vx>0?1:-1)*0.0001;best.say=f;best.sayT=330;TM.fcCD=420;
- tone(640,0.06,'triangle',0.04);if(!TM.flags.fact){TM.flags.fact=1;flash('Érdekesség: ha megállsz egy járókelő mellett, mesél a koráról.','#9fe8ff',260);}stat&&stat('facts');}
+ tone(640,0.06,'triangle',0.04);if(!TM.flags.fact){TM.flags.fact=1;flash('Tipp: állj meg egy járókelő mellett, mesél!','#9fe8ff',260);}stat&&stat('facts');}
