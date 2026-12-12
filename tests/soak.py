@@ -18,7 +18,7 @@ SOAK=r"""
  for(let leg=0;leg<LEGS.length;leg++){const L=LEGS[leg],ow=L.weather,ot=L.time;const v=[[ow,ot],['snow','night'],['rain','dusk'],['fog','day']][leg%4];L.weather=v[0];L.time=v[1];
   try{G.trip=newTrip();G.trip.vig={HU:1,AT:1,CZ:1};if(leg%2)G.trip.money=-30000,G.trip.log[0].a=-30000,G.trip.log[0].b=-30000;startLeg(leg);P.boarding=-1;P.walk=[];P.hide={};P.door=0;G.banner=0;G.introSeen=true;}catch(e){rec('start',e);continue;}
   // minden megállótípus meglátogatása autopilótával
-  for(const tp of ['fuel','kis','hiper','trafik','ujsag','burger','rest','garage','wash']){const p=LEG.pois.find(q=>q.type===tp&&stopTarget(q)>P.dist+400);if(!p)continue;
+  for(const tp of ['fuel','kis','hiper','trafik','ujsag','burger','rest','garage','wash','jatszo']){const p=LEG.pois.find(q=>q.type===tp&&stopTarget(q)>P.dist+400);if(!p)continue;
    if(tp==='garage'){G.trip.hp=35;G.trip.airbag=1;}P.dist=stopTarget(p)-900;P.kmh=40;P.lane=1;P.y=LANE[1];ents=[];try{startAuto(p);}catch(e){rec('startAuto',e);}
    let ent=null;step(1400,()=>{K.gas=false;K.brake=false;if(!ent&&P.sub!=='drive')ent=P.sub;});if(P.sub!=='drive'){handleSub();}else if(ent){st.visits[ent+'(magától véget ért)']=(st.visits[ent+'(magától véget ért)']||0)+1;}else st.visits['miss_'+tp]=(st.visits['miss_'+tp]||0)+1;}
   // véletlen vezetés eseményekkel, defekttel, ütközéssel, fáradással

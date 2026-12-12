@@ -238,10 +238,25 @@ function updRest(){const r=P.rest;r.t++;P.door=r.t<40?Math.min(1,P.door+0.06):Ma
  if((r.t>150&&(K.enterP||TAPD))||r.t>=(r.road?360:480)){if(r.road)P.haz=!!r.haz;const T=G.trip;const was=P.cranky;cheerUp(3);T.mood=Math.min(5,T.mood+1);
   if(P.ev&&['baby','sick','pee'].includes(P.ev.type))evDone();
   const vs=r.vista;if(vs){T.mood=Math.min(5,T.mood+1);T.photos++;}P.hide={};P.door=0;P.sub='drive';P.rest=null;P.stopCD=P.dist;T.photos++;T.driveS=0;if(vs)flash((vs==='sea'?'Strand és tengeri panoráma':'Panoráma a kilátóból')+': +2 kedv, +2 fotó','#7cff7c',240);else flash(was?'Kipihentük magunkat! Kedv: '+T.mood+'/5':'Jólesett a pihenő! (+1 kedv)','#7cff7c',220);SFX.clunk();}}
-function drawRest(g,t){const r=P.rest,sx=r.x-P.dist+PX,b=ROADT-6,k=Math.min(1,r.t/60);
- const fam=[['apa',sx+118,'wave'],['anya',sx+130,'wave'],['anna',sx+96,(t>>4)&1?'walk':'wave'],['petra',sx+108,'walk']];
- for(const [w,x,m] of fam)person(g,lerp(PX+60,x,k),b+(w==='anna'&&r.t>90?-Math.abs(Math.sin(t*0.08))*6:0),w,t,m);
-}
+/* pihenő: a család kiszáll, aztán mindenki a maga módján lazít. Apa nyújtózik, hajlong, guggol, a derekát nyomkodja;
+   Anya a padon ül és kávézik (út szélén: csípőre tett kézzel nyújtózik); a gyerekek fogócskáznak, csúszdáznak, ugrálnak.
+   A mozdulatok sorban váltják egymást, mindegyik a nyugalmi tartásból indul és oda tér vissza (~114 képkocka). */
+const REST_APA=['stretch','bend','squat','backrub','stretch','hips'];
+function drawRest(g,t){const r=P.rest,sx=r.x-P.dist+PX,b=ROADT-6,k=Math.min(1,r.t/60),T=r.t,play=!r.road&&!r.vista,out=x=>lerp(PX+60,x,k),A=114;
+ // Apa
+ {const x=out(play?sx+134:PX+140),a=Math.max(0,T-60),m=k<1?'walk':REST_APA[Math.floor(a/A)%REST_APA.length];person(g,x,b,'apa',k<1?t:a%A,m,{dir:k<1?1:-1});}
+ // Anya: a padhoz sétál és leül; az út szélén áll és lazít
+ if(play){const bx=sx+40,kk=Math.min(1,Math.max(0,(T-20)/70)),x=lerp(PX+60,bx,kk),a=Math.max(0,T-90);
+  person(g,x,b,'anya',kk<1?t:a,kk<1?'walk':Math.floor(a/170)%2?'sit':'drink',{seat:b-11});}
+ else{const a=Math.max(0,T-60),m=k<1?'walk':['hips','stretch','stand','backrub'][Math.floor(a/A)%4];person(g,out(PX+118),b,'anya',k<1?t:a%A,m,{dir:-1});}
+ // gyerekek: fogócska (Petra Anna nyomában), csúszda, ugrálás
+ for(const [w,lag] of [['anna',0],['petra',26]]){if(!crewHas(w))continue;const a=Math.max(0,T-60-lag),cyc=a%330,base=play?sx+64:PX+150;
+  if(k<1||T<60+lag){person(g,out(base-10),b,w,t,'walk');continue;}
+  if(play&&cyc>=150&&cyc<270){const c=cyc-150;/* csúszda: mászás, ülés a tetején, lecsúszás */
+   if(c<40)person(g,sx+82,b-c/40*28,w,t,'walk');else if(c<60)person(g,sx+86,b,w,t,'slide',{seat:b-30});
+   else{const u2=Math.min(1,(c-60)/30);person(g,sx+92+u2*20,b,w,t,u2<1?'slide':'jump',{seat:b-29+u2*25});}continue;}
+  if(cyc>=270){person(g,base+(lag?14:-6),b,w,cyc,'jump');continue;}
+  const x=base+Math.sin(a*0.03)*36,dx=Math.cos(a*0.03);person(g,x,b,w,t,'run',{dir:dx>=0?1:-1});}}
 
 /* ---- panoráma: a megállóban egy széles kép lassan végigpásztáz (egyszer rajzolódik, utána csak másolódik) ---- */
 let PANO={};const PANO_W=960,PANO_H=86;
@@ -469,7 +484,7 @@ function consumption(v,type,gas){if(v<3)return 0;let c=2.9+0.00033*v*v;if(type==
 /* ---------- frissítés ---------- */
 const MONEY_R=[W-90,2,88,14];
 /* boltra, kútra, autómosóra, étteremre... koppintva (vagy a haladási sávon az ikonjára) az autó odahúzódik és megáll */
-const POI_W={fuel:120,hiper:150,kis:80,trafik:50,ujsag:52,burger:115,rest:130,garage:120,wash:125};
+const POI_W={fuel:120,hiper:150,kis:80,trafik:50,ujsag:52,burger:115,rest:130,garage:120,wash:125,jatszo:140};
 /* ---- „Ki lát előbb…?” játék: egy utas kérdez, a keresett dolog felbukkan az út mellett (vagy az égen), rákoppintva +1 szív ---- */
 const SPOT={cow:{acc:'tehenet',nom:'tehén',w:39,h:29},horse:{acc:'lovat',nom:'ló',w:42,h:36},mill:{acc:'szélkereket',nom:'szélkerék',w:20,h:98},
  stork:{acc:'gólyát',nom:'gólya',w:29,h:81},balloon:{acc:'hőlégballont',nom:'hőlégballon',w:32,h:0},redcar:{acc:'piros autót',nom:'piros autó',w:98,h:40}};
@@ -515,7 +530,7 @@ function tryStopAt(p){const rem=stopTarget(p)-P.dist,v=Math.max(0,P.kmh)*KPX,nee
  startAuto(p);}
 function stopTarget(p){return p.type==='fuel'?p.x+38.4:p.x+(p.type==='hiper'?66:30)-60;}
 /* ---- szervizsáv: a benzinkút, az autómosó és a boltok előtt lehajtó, saját sáv az út szélén, a végén felhajtó (falun belül nincs: ott az út szélén áll meg) ---- */
-const SVC_DY=18,SVC_T=110,SVC_P={fuel:1,wash:1,kis:1,hiper:1,burger:1,trafik:1,ujsag:1};
+const SVC_DY=18,SVC_T=110,SVC_P={fuel:1,wash:1,kis:1,hiper:1,burger:1,trafik:1,ujsag:1,jatszo:1};
 function svcZones(){if(LEG.svc)return LEG.svc;const zs=[];for(const p of LEG.pois){if(!SVC_P[p.type]||segAtIn(LEG.segs,p.x).type==='village')continue;
   const sp=stopTarget(p),a=sp-(p.type==='fuel'?110:150),b=sp+(p.type==='fuel'?190:150),o=zs[zs.length-1];
   if(o&&a-SVC_T<o.e+40){o.b=Math.max(o.b,b);o.e=o.b+SVC_T;o.ps.push(p);}else zs.push({s0:a-SVC_T,a:a,b:b,e:b+SVC_T,ps:[p]});}
@@ -955,6 +970,7 @@ function upIcon(g,k,x,y,st){// 9x9-es ikonok
  else if(k==='burger'){box('#0e7c7b');disc(g,'#f2b155',x+4.5,y+3.6,2.6);R(g,'#5b2b14',x+1.8,y+4.6,5.4,1.1);R(g,'#7cc04a',x+1.8,y+5.6,5.4,0.6);frr(g,'#e8a03e',x+1.9,y+6.2,5.2,1.8,0.8);}
  else if(k==='garage'){box('#c62828');g.save();g.translate(x+4.5,y+4.5);g.rotate(-0.7);R(g,'#ffffff',-0.7,-1,1.4,5);g.strokeStyle='#ffffff';g.lineWidth=1.1;g.beginPath();g.arc(0,-2,1.6,0.5,5.8);g.stroke();g.restore();}
  else if(k==='wash'){box('#1e88e5');disc(g,'#ffffff',x+3,y+3.4,1.6);disc(g,'#ffffff',x+6,y+5.6,1.3);disc(g,'#bfe6ff',x+5.6,y+2.4,1);}
+ else if(k==='jatszo'){box('#7b2fbf');ell(g,'#f6f6f2',x+4.5,y+5.6,2,2.8);disc(g,'#f6f6f2',x+4.5,y+2.4,1.3);R(g,'#d32f2f',x+3.2,y+3.6,2.6,0.6);}
  else if(k==='rest'){box('#1f5fbf');text(g,'P',x+4.6,y+2,'#ffffff',1,'center',null);}
  else if(k==='flag'){line(g,'#e6ebf2',x+2,y+0.5,x+2,y+9,0.8);for(let i=0;i<3;i++)for(let j=0;j<2;j++)R(g,(i+j)%2?'#1a1a1a':'#ffffff',x+2.4+i*1.9,y+1+j*1.8,1.9,1.8);}
  else{g.fillStyle='#ffb02e';g.beginPath();g.moveTo(x+4.5,y+0.6);g.lineTo(x+8.8,y+8.4);g.lineTo(x+0.2,y+8.4);g.closePath();g.fill();R(g,'#1a1a1a',x+4,y+3,1,3);R(g,'#1a1a1a',x+4,y+6.6,1,1);}}

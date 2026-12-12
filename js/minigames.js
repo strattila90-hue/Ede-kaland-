@@ -148,3 +148,97 @@ const MINI={
    else if(K.num===2||inRect(TAP,[250,150,120,26])){G.trip.noVig=G.trip.noVig||{};G.trip.noVig[o.cc]=true;endMini();}},
   draw(g,m){const o=m.opt;panel(g,90,70,300,124,'Autópálya-matrica','#7fd1ff');text(g,o.label,W/2,96,'#ffffff',1,'center');text(g,'Ár: '+fmt(o.price)+' Ft (kb.)',W/2,110,'#ffd84a',1.2,'center');
    text(g,'Matrica nélkül pótdíjat kaphatsz!',W/2,130,'#ff8a8a',1,'center');mbtn(g,[110,150,120,26],'1: Megveszem','#2e8b57');mbtn(g,[250,150,120,26],'2: Nem kérem','#555c66');}}};
+
+/* =========================================================
+   JÁTSZÓHÁZ – bowling (3 keret, keretenként 2 gurítás), labdafürdő, trambulin.
+   Jutalom nem pénz, hanem kedv: jó eredménynél +1 szív. A boltlapról indul (SHOPS.jatszo, it.play).
+   ========================================================= */
+function playGo(){return !!(TAP||K.enterP||K.num===1);}
+function playEnd(m,good,res,sub){m.phase='end';m.rt=0;m.res=res;m.sub=sub||'';m.good=good;const T=G.trip;if(good){T.mood=Math.min(5,T.mood+1);if(typeof cheerUp==='function')cheerUp(3);}
+ SFX.win();if(typeof say==='function')say(good?pick(['Még egyszer, még egyszer!','Ez szuper volt!','Juhú, ügyes voltam!']):pick(['Legközelebb jobban megy!','Azért jó volt!']),pick(['anna','petra']));}
+function playEndUpd(m){m.rt++;if(m.rt>30&&(K.enterP||TAP))endMini();}
+function playEndDraw(g,m){frr(g,UI_BG,110,92,260,62,10);text(g,m.res,W/2,102,m.good?'#7cff7c':'#ffd84a',1.2,'center');if(m.sub)text(g,m.sub,W/2,118,'#ffffff',1,'center');if(m.rt>30)text(g,isTouch?'Tovább: érintés':'Tovább: Enter',W/2,136,'#9fb0c2',1,'center');}
+
+/* ---- bowling felülnézetben: irány, aztán erő (két koppintás); a golyó a pálya közepe felé fordul (horog), a bábuk egymást is lökik ---- */
+const BW={y:142,h:26,x0:64,x1:418};
+function bowlRack(m){m.pins=[];for(let r=0;r<4;r++)for(let i=0;i<=r;i++)m.pins.push({x:352+r*11,y:BW.y+(i-r/2)*11,vx:0,vy:0,down:false,gone:false,a:0});}
+function bowlBall(m){m.st='aim';m.ball={x:BW.x0+8,y:BW.y,vx:0,vy:0,gut:false};m.aimT=0;m.powT=0;m.pow=0;m.rollT=0;}
+MINI.bowl={init(m){m.frame=1;m.roll=1;m.fs=[];m.total=0;m.ban='';m.banT=0;bowlRack(m);bowlBall(m);},
+ upd(m){if(m.phase!=='play'){playEndUpd(m);return;}const b=m.ball;if(m.banT>0)m.banT--;
+  if(m.st==='aim'){m.aimT++;b.y=BW.y+Math.sin(m.aimT*0.05)*(BW.h-7);if(playGo()){m.st='power';SFX.click();}}
+  else if(m.st==='power'){m.powT++;m.pow=0.5-0.5*Math.cos(m.powT*0.08);if(playGo()){m.st='roll';b.vx=2+3.4*m.pow;m.hook=-(b.y-BW.y)*0.00012;SFX.clunk();vib(20);}}
+  else if(m.st==='roll'){m.rollT++;for(let s=0;s<3;s++){
+    if(!b.gut){b.vy+=m.hook;b.x+=b.vx/3;b.y+=b.vy/3;if(Math.abs(b.y-BW.y)>BW.h-3){b.gut=true;b.y=BW.y+Math.sign(b.y-BW.y)*(BW.h+3);b.vy=0;tone(120,0.3,'sine',0.05);}}else b.x+=b.vx/3;
+    for(const p of m.pins){if(p.gone)continue;p.x+=p.vx/3;p.y+=p.vy/3;p.vx*=0.985;p.vy*=0.985;if(p.down&&Math.hypot(p.vx,p.vy)>0.05)p.a+=0.2;
+     if(p.x>BW.x1+4||Math.abs(p.y-BW.y)>BW.h){p.gone=true;continue;}
+     if(!b.gut){const dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy);if(d<8.2&&d>0){const nx=dx/d,ny=dy/d,rv=(b.vx-p.vx)*nx+(b.vy-p.vy)*ny;if(rv>0){p.vx+=nx*rv*1.5;p.vy+=ny*rv*1.5;b.vx-=nx*rv*0.3;b.vy-=ny*rv*0.3;if(!p.down){p.down=true;noise(0.06,0.12,0,1400);}}p.x=b.x+nx*8.2;p.y=b.y+ny*8.2;}}}
+    for(let i=0;i<m.pins.length;i++)for(let j=i+1;j<m.pins.length;j++){const p=m.pins[i],q=m.pins[j];if(p.gone||q.gone)continue;const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d<6.4&&d>0){const nx=dx/d,ny=dy/d,rv=(p.vx-q.vx)*nx+(p.vy-q.vy)*ny;
+     if(rv>0){q.vx+=nx*rv*0.9;q.vy+=ny*rv*0.9;p.vx-=nx*rv*0.6;p.vy-=ny*rv*0.6;if(rv>0.25){if(!q.down)noise(0.05,0.08,0,1600);q.down=true;p.down=true;}}const o=(6.4-d)/2;p.x-=nx*o;p.y-=ny*o;q.x+=nx*o;q.y+=ny*o;}}}
+   const still=m.pins.every(p=>p.gone||Math.hypot(p.vx,p.vy)<0.06);
+   if(b.x>BW.x1+12&&still||m.rollT>420){const kn=m.pins.filter(p=>(p.down||p.gone)&&!p.cnt);kn.forEach(p=>p.cnt=true);const n=kn.length,all=m.pins.every(p=>p.down||p.gone);
+    if(m.roll===1){m.fp=n;if(all){m.fs.push({p:10,k:'X'});m.total+=20;m.ban='STRIKE!';m.banT=80;SFX.win();vib([40,30,80]);bowlNext(m);}else{m.roll=2;m.ban=n?n+' bábu':'Csatorna...';m.banT=60;m.pins.forEach(p=>{if(p.down)p.gone=true;});bowlBall(m);}}
+    else{const tot=m.fp+n;m.fs.push({p:tot,k:all?'/':''});m.total+=tot+(all?5:0);m.ban=all?'SPARE!':tot+' bábu ebben a keretben';m.banT=70;if(all)SFX.win();bowlNext(m);}}}},
+ draw(g,m){panel(g,40,22,400,240,'Bowling','#ffb347');frr(g,'#1b1f2a',50,40,380,200,7);const b=m.ball;
+  text(g,'Keret '+Math.min(3,m.frame)+'/3   Gurítás '+m.roll+'   Pont: '+m.total,W/2,46,'#ffffff',1,'center');
+  m.fs.forEach((f,i)=>{frr(g,'#2a3140',60+i*34,58,30,16,5);text(g,f.k||String(f.p),75+i*34,62,f.k?'#ffd84a':'#ffffff',1,'center');});
+  // pálya: csatornák, fapadló, nyilak, a bábuk helye
+  R(g,'#2b2f36',BW.x0-4,BW.y-BW.h-7,BW.x1-BW.x0+10,7);R(g,'#2b2f36',BW.x0-4,BW.y+BW.h,BW.x1-BW.x0+10,7);
+  R(g,lg(g,0,BW.y-BW.h,0,BW.y+BW.h,[[0,'#e0b276'],[0.5,'#eac58e'],[1,'#d6a466']]),BW.x0,BW.y-BW.h,BW.x1-BW.x0,BW.h*2);
+  for(let y=BW.y-BW.h+4;y<BW.y+BW.h;y+=4)R(g,'rgba(120,80,40,0.18)',BW.x0,y,BW.x1-BW.x0,0.5);
+  g.fillStyle='rgba(120,60,30,0.55)';for(let k=-2;k<=2;k++){const x=150+Math.abs(k)*8,y=BW.y+k*9;g.beginPath();g.moveTo(x+5,y);g.lineTo(x,y-2);g.lineTo(x,y+2);g.closePath();g.fill();}
+  R(g,'rgba(60,40,20,0.35)',338,BW.y-BW.h,BW.x1-338,BW.h*2);R(g,'#b03030',BW.x0,BW.y-BW.h,1.6,BW.h*2);R(g,'#11141b',BW.x1,BW.y-BW.h-7,12,BW.h*2+14);
+  for(const p of m.pins){if(p.gone&&!p.down)continue;if(p.gone&&(p.x>BW.x1+2||Math.abs(p.y-BW.y)>BW.h+6))continue;
+   if(p.down){g.save();g.translate(p.x,p.y);g.rotate(p.a);ell(g,'#f4f4f0',0,0,5,2.2);R(g,'#d32f2f',-1.6,-2,1,4);g.restore();}else{disc(g,'rgba(0,0,0,0.25)',p.x+0.8,p.y+0.8,3.3);disc(g,'#f6f6f2',p.x,p.y,3.2);g.strokeStyle='#d32f2f';g.lineWidth=0.8;g.beginPath();g.arc(p.x,p.y,2,0,TAU);g.stroke();}}
+  if(m.st==='aim'||m.st==='power'){g.strokeStyle='rgba(255,255,255,0.35)';g.setLineDash([3,4]);g.lineWidth=0.8;g.beginPath();g.moveTo(b.x+8,b.y);g.lineTo(330,b.y+(b.y>BW.y?-1:1)*Math.min(18,Math.abs(b.y-BW.y)*0.8));g.stroke();g.setLineDash([]);}
+  disc(g,'rgba(0,0,0,0.3)',b.x+1,b.y+1,5.2);disc(g,'#3a6fd8',b.x,b.y,5);for(const [dx,dy] of [[1.4,-1.6],[2.6,0],[1.4,1.6]])disc(g,'#1b2a4a',b.x+dx,b.y+dy,0.8);disc(g,'rgba(255,255,255,0.45)',b.x-1.8,b.y-1.8,1.4);
+  // erőmérő
+  frr(g,'#2a3140',140,196,200,10,5);if(m.st!=='aim')frr(g,m.pow>0.75?'#ff8a5a':m.pow>0.4?'#ffd84a':'#7cff7c',140,196,200*Math.max(0.03,m.pow),10,5);text(g,'ERŐ',130,197.5,'#9fb0c2',1,'right');
+  person(g,70,236,'anna',m.t,m.banT>0&&m.ban.indexOf('!')>0?'jump':'stand');person(g,88,236,'petra',m.t+20,m.banT>0&&m.ban.indexOf('!')>0?'jump':'stand');
+  if(m.banT>0)text(g,m.ban,W/2,170,m.ban.indexOf('!')>0?'#ffd84a':'#ffffff',1.6,'center');
+  if(m.phase==='play')text(g,m.st==='aim'?(isTouch?'Koppints: irány':'Enter: irány'):m.st==='power'?(isTouch?'Koppints: erő':'Enter: erő'):'Gurul...',W/2,218,'#9fb0c2',1,'center');else playEndDraw(g,m);}};
+function bowlNext(m){m.frame++;m.roll=1;if(m.frame>3){const good=m.total>=15;playEnd(m,good,'Bowling: '+m.total+' pont',good?'Szép dobások! +1 kedv':'Gyakorolunk még!');return;}bowlRack(m);bowlBall(m);}
+
+/* ---- labdafürdő: a kért színű labdákat kell kiszedni (koppintás; billentyűzeten 1-5 a szín) ---- */
+const PIT_C=[['PIROS','#e53935'],['SÁRGA','#fdd835'],['KÉK','#1e88e5'],['ZÖLD','#43a047'],['LILA','#8e24aa']];
+MINI.pit={init(m){m.time=60*25;m.balls=[];for(let i=0;i<64;i++)m.balls.push({x:rnd(66,414),y:rnd(132,226),c:(Math.random()*5)|0,ph:rnd(0,6),vy:0,ty:0});m.balls.sort((a,b)=>a.y-b.y);m.tg=(Math.random()*5)|0;m.got=0;m.bad=0;m.n=0;m.fl=0;m.pops=[];},
+ upd(m){if(m.phase!=='play'){playEndUpd(m);return;}m.time--;if(m.fl>0)m.fl--;
+  let hit=null;if(TAP){let bd=11;for(const b of m.balls){const d=Math.hypot(TAP.x-b.x,TAP.y-b.y);if(d<bd){bd=d;hit=b;}}}
+  if(K.num>=1&&K.num<=5){const c=K.num-1,cs=m.balls.filter(b=>b.c===c&&!b.vy);if(cs.length)hit=pick(cs);}
+  if(hit){if(hit.c===m.tg){m.got++;m.n++;m.pops.push({x:hit.x,y:hit.y,c:hit.c,t:0});SFX.pick();hit.ty=hit.y;hit.y=96;hit.vy=0.5;hit.c=(Math.random()*5)|0;
+    if(m.n>=4){m.n=0;let c;do{c=(Math.random()*5)|0;}while(c===m.tg);m.tg=c;if(typeof say==='function')say('Most '+PIT_C[c][0].toLowerCase()+' labdát kérek!','petra');}}
+   else{m.bad++;m.fl=12;tone(160,0.2,'square',0.06);vib(60);}}
+  for(const b of m.balls){if(b.vy){b.y+=b.vy;b.vy+=0.25;if(b.y>=b.ty){b.y=b.ty;b.vy=0;}}}
+  for(const p of m.pops)p.t++;m.pops=m.pops.filter(p=>p.t<24);
+  if(m.time<=0){const good=m.got>=12;playEnd(m,good,'Kigyűjtve: '+m.got+' labda',good?'Petra boldog! +1 kedv':'Hibás fogás: '+m.bad);}},
+ draw(g,m){panel(g,40,22,400,240,'Labdafürdő','#7fd1ff');frr(g,'#1b2433',50,40,380,200,7);
+  text(g,'Idő: '+Math.max(0,Math.ceil(m.time/60))+' mp   Kigyűjtve: '+m.got,W/2,46,'#ffffff',1,'center');
+  frr(g,UI_PILL,W/2-96,60,192,14,5);text(g,'Petra a '+PIT_C[m.tg][0]+' labdákat kéri!',W/2,63,PIT_C[m.tg][1],1,'center');
+  // medence: puha szegély, háló a két szélen
+  frr(g,'#2a7fc0',56,116,368,118,10);frr(g,'#4fb0e8',60,120,360,110,8);for(const x of [56,420])line(g,'#ffcf33',x,82,x,118,2);g.strokeStyle='rgba(255,255,255,0.25)';g.lineWidth=0.6;g.beginPath();for(let y=86;y<116;y+=6){g.moveTo(56,y);g.lineTo(60,y);g.moveTo(416,y);g.lineTo(420,y);}g.stroke();
+  headSide(g,340,128+Math.sin(m.t*0.05)*3,'petra',m.t,3.4);
+  for(const b of m.balls){const y=b.y+(b.vy?0:Math.sin(m.t*0.04+b.ph)*0.8);disc(g,PIT_C[b.c][1],b.x,y,6.2);disc(g,'rgba(255,255,255,0.45)',b.x-2,y-2,1.8);}
+  for(const p of m.pops){const k=p.t/24;g.strokeStyle='rgba(255,255,255,'+(1-k).toFixed(2)+')';g.lineWidth=1.2;g.beginPath();g.arc(p.x,p.y-k*14,6+k*8,0,TAU);g.stroke();}
+  if(m.fl)frr(g,'rgba(255,80,80,0.2)',56,116,368,118,10);
+  if(m.phase==='play'){if(!isTouch)PIT_C.forEach((c,i)=>{text(g,(i+1)+':'+c[0],76+i*72,242,c[1],0.8,'left');});else text(g,'Koppints a kért színű labdákra!',W/2,242,'#9fb0c2',1,'center');}else playEndDraw(g,m);}};
+
+/* ---- trambulin: koppints, mielőtt Anna leér, akkor egyre magasabbra ugrik; nagy ugrásnál szaltó ---- */
+MINI.tramp={init(m){m.time=60*25;m.h=0;m.v=3;m.best=0;m.flips=0;m.combo=0;m.rot=0;m.tapT=-99;m.sq=0;m.flip=false;m.ok=0;},
+ upd(m){if(m.phase!=='play'){playEndUpd(m);return;}m.time--;if(playGo())m.tapT=m.t;if(m.sq>0)m.sq--;
+  m.h+=m.v;m.v-=0.25;m.best=Math.max(m.best,m.h);m.ft=(m.ft||0)+1;if(m.flip)m.rot=TAU*clamp(m.ft/m.fT,0,1);
+  if(m.h<=0){const good=m.t-m.tapT<=12;if(m.flip){m.flips++;m.flip=false;m.rot=0;}
+   if(good){m.combo++;m.ok++;m.v=Math.min(9,Math.abs(m.v)*0.92+1.1);tone(520+m.combo*40,0.08,'sine',0.06);}else{m.combo=0;m.v=Math.max(3,Math.abs(m.v)*0.7);}
+   m.h=0;m.sq=8;m.tapT=-99;m.ft=0;m.fT=2*m.v/0.25;m.flip=m.v>7.2;SFX.clunk();}
+  if(m.time<=0){const cm=Math.round(m.best*1.4),good=cm>=180||m.flips>=2;playEnd(m,good,'Legmagasabb ugrás: '+cm+' cm',good?'Szaltók: '+m.flips+'. +1 kedv':'Szaltók: '+m.flips);}},
+ draw(g,m){panel(g,40,22,400,240,'Trambulin','#b388ff');frr(g,lg(g,0,40,0,240,[[0,'#2a3350'],[1,'#3a2f4a']]),50,40,380,200,7);
+  text(g,'Idő: '+Math.max(0,Math.ceil(m.time/60))+' mp   Szaltó: '+m.flips+'   Sorozat: '+m.combo,W/2,46,'#ffffff',1,'center');
+  const my=214,cx=W/2,sag=m.sq*0.8;
+  // háló oszlopokkal, rugók, ugrófelület
+  for(const x of [cx-80,cx+80])line(g,'#8fa0b8',x,my,x,64,2);g.strokeStyle='rgba(200,220,255,0.12)';g.lineWidth=0.6;g.beginPath();for(let x=cx-80;x<=cx+80;x+=8){g.moveTo(x,64);g.lineTo(x,my);}g.stroke();R(g,'#8fa0b8',cx-80,64,160,1.6);
+  for(let x=cx-72;x<=cx+72;x+=8)line(g,'#c0c8d4',x,my+2,x+(x<cx?-2:2),my+6,0.8);
+  g.strokeStyle='#1b1f26';g.lineWidth=3;g.beginPath();g.moveTo(cx-74,my);g.quadraticCurveTo(cx,my+sag*2,cx+74,my);g.stroke();
+  frr(g,'#3a6fd8',cx-82,my+5,164,5,2.5);for(const x of [cx-70,cx+70]){line(g,'#5a6270',x,my+8,x-4,my+22,2);line(g,'#5a6270',x,my+8,x+4,my+22,2);}
+  // ütemjelző gyűrű a landolás helyén: zöld, ha most kell koppintani
+  const tl=m.v<0?m.h/Math.max(0.1,-m.v):99,ring=m.v<0&&tl<12;g.strokeStyle=ring?'#7cff7c':'rgba(255,255,255,0.35)';g.lineWidth=1.4;g.beginPath();g.ellipse(cx,my,8+Math.min(40,m.h*0.25),3+Math.min(10,m.h*0.06),0,0,TAU);g.stroke();
+  g.save();g.translate(cx,my+sag*2-m.h);g.scale(2,2);g.translate(0,-13);g.rotate(m.rot);g.translate(0,13);person(g,-1.6,0,'anna',57,m.sq>0?'squat':m.v>0?'stretch':'stand');g.restore();
+  person(g,96,232,'apa',m.t,m.combo>=4?'wave':'stand');person(g,112,232,'anya',m.t,'stand',{noBaby:false});
+  if(m.phase==='play')text(g,isTouch?'Koppints, amikor Anna leér!':'Enter: ugrás, amikor Anna leér',W/2,244,'#9fb0c2',1,'center');else playEndDraw(g,m);}};

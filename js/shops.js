@@ -81,6 +81,10 @@ function itemIcon(g,k,x,y){g.save();g.translate(x,y);const s=(c,a,b,w,h,r)=>frr(
  case 'washer':s('#29b6f6',-5,-7,10,15,2);s('#0277bd',-2,-10,4,3,1);for(const [dx,dy] of [[-1,0],[2,3]])disc(g,'rgba(255,255,255,0.8)',dx,dy,1.4);break;
  case 'fresh':poly(g,'#2e7d32',[[0,-10],[6,-2],[3,-2],[8,5],[-8,5],[-3,-2],[-6,-2]]);R(g,'#6d4c41',-1,5,2,4);break;
  case 'gummy':for(const [dx,dy,c] of [[-5,2,'#e53935'],[0,-3,'#43a047'],[5,2,'#fdd835']]){disc(g,c,dx,dy,3);disc(g,c,dx-2,dy-3,1.5);disc(g,c,dx+2,dy-3,1.5);}break;
+ case 'bowl':disc(g,'#3a6fd8',-4,3,6);disc(g,'#1b2a4a',-5,1,0.9);disc(g,'#1b2a4a',-3,0,0.9);ell(g,'#f6f6f2',6,1,2.6,5.4);disc(g,'#f6f6f2',6,-6,1.8);R(g,'#d32f2f',4,-3.6,4,1);break;
+ case 'pit':frr(g,'#4fb0e8',-10,-2,20,10,3);for(const [dx,dy,c] of [[-6,0,'#e53935'],[-1,-2,'#fdd835'],[4,0,'#1e88e5'],[8,-3,'#43a047'],[-3,4,'#8e24aa'],[3,4,'#e53935']])disc(g,c,dx,dy,2.6);break;
+ case 'tramp':R(g,'#1b1f26',-10,4,20,1.6);frr(g,'#3a6fd8',-11,5,22,2.4,1);line(g,'#5a6270',-8,7,-10,10,1);line(g,'#5a6270',8,7,10,10,1);disc(g,'#f6d0ae',0,-7,2.2);line(g,'#9c6bff',0,-5,0,0,2);line(g,'#9c6bff',0,-4,-4,-8,1);line(g,'#9c6bff',0,-4,4,-8,1);break;
+ case 'popcorn':poly(g,'#e53935',[[-6,-2],[6,-2],[4,9],[-4,9]]);R(g,'#ffffff',-2,-2,1.6,11);R(g,'#ffffff',2,-2,1.4,11);for(const [dx,dy] of [[-4,-4],[0,-6],[4,-4],[-2,-7],[2,-8]])disc(g,'#fff3c4',dx,dy,2.2);break;
  default:disc(g,'#cfd6df',0,0,6);}
  g.restore();}
 const SHOPS={
@@ -105,6 +109,8 @@ const SHOPS={
   {k:'dburger',nm:'Duplaburger',p:3490,food:40},{k:'wrap',nm:'Csirkewrap',p:2490,food:28},{k:'hotdog',nm:'Hot dog',p:1290,food:15},{k:'salad',nm:'Saláta',p:1990,food:15},
   {k:'orings',nm:'Hagymagyűrű',p:1190,food:10},{k:'lemonade',nm:'Limonádé',p:890,food:5},{k:'pancake',nm:'Palacsinta',p:1290,food:12,mood:1},{k:'muffin',nm:'Muffin',p:790,food:8}]},
  garage:{title:'Autószerviz',col:'#c62828',items:[]},
+ jatszo:{title:'Játszóház - bowling',col:'#7b2fbf',items:[{k:'bowl',nm:'Bowling',sp:'Egy bowlingpálya',p:3490,play:'bowl'},{k:'pit',nm:'Labdafürdő',p:1490,play:'pit'},{k:'tramp',nm:'Trambulin',p:1490,play:'tramp'},
+  {k:'drink',nm:'Üdítő',p:690,food:3},{k:'ice',nm:'Fagyi',p:790,mood:1},{k:'popcorn',nm:'Popcorn',p:990,food:6},{k:'coffee',nm:'Kávé Apának',p:790,msg:'Apa felfrissült.'}]},
  fuel:{title:'Benzinkút - bolt',col:'#2e8b57',items:[{k:'food',nm:'Szendvics',p:4790,food:35},{k:'coffee',nm:'Kávé Apának',p:890,msg:'Apa felfrissült.'},{k:'water',nm:'Ásványvíz',p:690,food:5},{k:'baby',nm:'Bébiétel',p:1990,baby:30},
   {k:'ice',nm:'Fagyi',p:2190,mood:1},{k:'tyre',nm:'Pótkerék',p:28000,tyre:true},{k:'scratch',nm:'Kaparós 1x',p:600,mult:1},{k:'work',nm:'Munka',p:0,work:true},
   {k:'hotdog',nm:'Hot dog',p:1590,food:15},{k:'kifli',nm:'Croissant',p:990,food:10},{k:'energy',nm:'Energiaital',p:790,wake:600,msg:'Apa felpörgött, mehet tovább.'},{k:'chips',nm:'Chips',p:990,food:6},
@@ -136,6 +142,7 @@ if(it.p){book(-it.p,ITEMCAT[it.k]||'other',SHOPS[ps.type].title+': '+it.nm);SFX.
   if(it.repair){T.hp=100;T.airbag=0;T.dz={f:0,s:0,r:0};T.lostW=null;}if(it.k==='coffee'){T.driveS=Math.max(0,(T.driveS||0)-900);}if(it.wake){T.driveS=Math.max(0,(T.driveS||0)-it.wake);}if(it.food)T.food=Math.min(100,T.food+it.food);if(it.baby)T.baby=Math.min(100,T.baby+it.baby);if(it.mood){T.mood=Math.min(5,T.mood+it.mood);}
   if(it.tyre)T.spare=true;if(it.photo)T.photos++;ps.msg=it.msg||('Megvetted: '+it.nm);{const st=(it.sp||it.nm)+(it.p?', '+fmt(it.p)+' forint.':'.')+(it.msg?' '+it.msg:it.work?' Irány a zöldséges!':'');shopSay(st);
    if(it.mood){const sh=P.shop;setTimeout(()=>{if(P.shop===sh)say('Köszönjük, Apa!','anna');},400+st.length*80);}}
+  if(it.play){startMini(it.play,{onEnd:(r,m)=>{ps.msg=m.res||'';}});return;}
   if(it.mult){startMini('scratch',{mult:it.mult,onEnd:r=>{ps.msg=r?'Nyeremény: '+fmt(r)+' Ft!':'Most nem nyert.';}});return;}
   if(it.work){ps.worked=true;startMini('sort',{onEnd:r=>{ps.msg='A zöldséges fizetett: '+fmt(r)+' Ft';}});return;}}}
  if(K.enterKey||inRect(TAP,GO_BTN))leaveStop();}

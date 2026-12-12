@@ -74,37 +74,78 @@ function headFront(g,cx,cy,who,s){s=s||1;const f=FAM[who];const r=(who==='apa'||
    módok: walk, wave, stand, kneel (térdel, a kéz a hand pontra nyúl), carry (kerékkel), pump (emelőt pumpál), work (tankol) */
 const HCM={apa:177,anya:174,anna:110,petra:96};
 function limb(g,c,ax,ay,bx,by,cx,cy,w){g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.lineTo(cx,cy);g.stroke();}
+/* két szakaszból álló végtag (comb+lábszár, felkar+alkar) könyöke/térde: fw>0 előre (térd), fw<0 hátra (könyök) hajlik */
+function ik2(ax,ay,bx,by,l1,l2,fw){let dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy);const mx=l1+l2-0.01;if(d>mx){bx=ax+dx/d*mx;by=ay+dy/d*mx;dx=bx-ax;dy=by-ay;d=mx;}
+ const a=Math.atan2(dy,dx),c=clamp((l1*l1+d*d-l2*l2)/(2*l1*Math.max(d,0.01)),-1,1),q=Math.acos(c),p1=[ax+Math.cos(a+q)*l1,ay+Math.sin(a+q)*l1],p2=[ax+Math.cos(a-q)*l1,ay+Math.sin(a-q)*l1];
+ return [(fw>0?p1[0]>=p2[0]:p1[0]<=p2[0])?p1:p2,bx,by];}
+/* módok: walk, run, wave, stand, kneel (a kéz a hand pontra), carry, pump, work, valamint pihenőn: stretch (nyújtózás), bend (előrehajlás),
+   squat (guggolás), hips (csípőre tett kéz), backrub (hátát nyomkodja, hátradől), sit / drink (ül; o.seat az ülés magassága), slide (csúszdán), jump (ugrálás) */
 function person(g,x,gy,who,t,mode,o){o=o||{};const f=FAM[who],H=(HCM[who]||170)/100*(112/CAR.len),kid=who==='anna'||who==='petra';
  const hr=kid?H/(who==='petra'?10:11):H/15,cx=x+H*0.06,dir=o.dir||1;g.save();if(dir<0){g.translate(cx*2,0);g.scale(-1,1);}
- const walk=mode==='walk'||mode==='carry',kneel=mode==='kneel'||mode==='pump',ph=t*0.22,sw=walk?Math.sin(ph):0;
- const hop=mode==='wave'&&((t>>4)&1)?H*0.03:0;gy-=hop;
- ell(g,'rgba(0,0,0,0.25)',cx,gy+hop+0.6,H*0.13,H*0.025);
- const legW=H*0.07,armW=H*0.05,shoe='#2a2420',pants=f.pants,shirt=f.shirt,skin=f.skin;
+ const walk=mode==='walk'||mode==='carry',run=mode==='run',kneel=mode==='kneel'||mode==='pump',sit=mode==='sit'||mode==='drink'||mode==='slide',ph=t*(run?0.42:0.22),sw=walk||run?Math.sin(ph):0;
+ const u=0.5-0.5*Math.cos(t*0.055);/* lassú, ismétlődő mozdulatok fázisa */
+ let lift=mode==='wave'&&((t>>4)&1)?H*0.03:run?Math.abs(Math.cos(ph))*H*0.05:mode==='stretch'?u*H*0.025:0;
+ const jp=(t%44)/44;if(mode==='jump')lift=Math.max(0,Math.sin(jp*Math.PI*1.25))*H*0.3;
+ gy-=lift;ell(g,'rgba(0,0,0,0.25)',cx,gy+lift+0.6,H*0.13*(1-lift/H),H*0.025);
+ const legW=H*0.07,armW=H*0.05,shoe='#2a2420',pants=f.pants,shirt=f.shirt,skin=f.skin,TH=H*0.25,SH=H*0.245;
  let hipX=cx,hipY=gy-H*0.49,lean=0;
+ const leg=(c,fx,fy)=>{const [k]=ik2(hipX,hipY,fx,fy,TH,SH,1);limb(g,c,hipX,hipY,k[0],k[1],fx,fy,legW);frr(g,shoe,fx-H*0.03,fy-H*0.025,H*0.11,H*0.045,1);};
  if(kneel){hipY=gy-H*0.3;lean=0.28;
   // hátsó láb: térd a földön, lábfej hátra
   limb(g,shade(pants,0.85),hipX,hipY,hipX-H*0.02,gy-H*0.03,hipX-H*0.24,gy-H*0.02,legW);R(g,shoe,hipX-H*0.3,gy-H*0.05,H*0.07,H*0.05);
   // első láb: comb előre, lábszár le
   limb(g,pants,hipX,hipY,hipX+H*0.21,hipY-H*0.02,hipX+H*0.2,gy-H*0.02,legW);frr(g,shoe,hipX+H*0.17,gy-H*0.04,H*0.11,H*0.045,1);}
- else{const kb=walk?H*0.05:0;for(const [k,sg] of [[0,1],[1,-1]]){const a=sw*sg*0.42,ka=a+(walk?Math.max(0,-sw*sg)*0.5:0);
-   const kx=hipX+Math.sin(a)*H*0.25,ky=hipY+Math.cos(a)*H*0.25,fx=kx+Math.sin(ka-0.1)*H*0.24,fy=Math.min(gy-H*0.02,ky+Math.cos(ka)*H*0.24);
-   limb(g,k?pants:shade(pants,0.85),hipX,hipY,kx+kb*0,ky,fx,fy,legW);frr(g,shoe,fx-H*0.03,fy-H*0.025,H*0.11,H*0.045,1);}}
- // törzs (kissé dőlve térdelésnél)
- const tl=H*(kid?0.3:0.33),shX=hipX+Math.sin(lean)*tl,shY=hipY-Math.cos(lean)*tl;
- g.save();g.translate(hipX,hipY);g.rotate(lean);frr(g,lg(g,-H*0.08,0,H*0.08,0,[[0,shade(shirt,0.8)],[0.6,shirt],[1,shade(shirt,1.1)]]),-H*0.075,-tl-H*0.02,H*0.15,tl+H*0.05,H*0.05);g.restore();
- // fej
- const r0=who==='anna'?2.7:who==='petra'?2.4:3.2;headSide(g,shX+H*0.01,shY-hr*1.15,who,t,hr/r0);
- // karok
- const arm=H*0.37,ua=arm*0.5;let hx,hy,ex,ey;
+ else if(sit){hipY=o.seat!==undefined?o.seat:gy-H*0.27;lean=mode==='slide'?-0.2:-0.04;
+  for(const k of [0,1]){const c=k?pants:shade(pants,0.85),kx=hipX+TH*0.96,ky=hipY-H*0.01+(k?0:-H*0.01);
+   if(mode==='slide'){limb(g,c,hipX,hipY,kx,ky,kx+SH*0.95,ky+H*0.03,legW);frr(g,shoe,kx+SH*0.9,ky,H*0.05,H*0.09,1);}
+   else{const fy=Math.min(gy-H*0.02,ky+SH);limb(g,c,hipX,hipY,kx,ky,kx+H*0.02+(k?Math.sin(t*0.05)*H*0.03:0),fy,legW);frr(g,shoe,kx-H*0.01,fy-H*0.025,H*0.11,H*0.045,1);}}}
+ else if(mode==='squat'){hipY=gy-H*(0.49-0.21*u);lean=0.45*u;hipX=cx-H*0.05*u;leg(shade(pants,0.85),cx-H*0.02,gy-H*0.02);leg(pants,cx+H*0.03,gy-H*0.02);}
+ else if(mode==='bend'){lean=1.3*u;hipX=cx-H*0.07*u;hipY=gy-H*(0.49-0.02*u);leg(shade(pants,0.85),cx-H*0.03,gy-H*0.02);leg(pants,cx+H*0.03,gy-H*0.02);}
+ else if(mode==='jump'){const tuck=lift>0?0.5+0.5*Math.sin(jp*Math.PI*2.5):0;leg(shade(pants,0.85),hipX-H*0.03+tuck*H*0.04,gy-H*0.02-tuck*H*0.12);leg(pants,hipX+H*0.04+tuck*H*0.06,gy-H*0.02-tuck*H*0.1);}
+ else{if(mode==='backrub')lean=-0.12-u*0.12;else if(mode==='stretch')lean=-0.05*u;
+  const amp=run?0.72:0.42;for(const [k,sg] of [[0,1],[1,-1]]){const a=sw*sg*amp,ka=a+(walk||run?Math.max(0,-sw*sg)*(run?1.1:0.5):0);
+   const kx=hipX+Math.sin(a)*TH,ky=hipY+Math.cos(a)*TH,fx=kx+Math.sin(ka-0.1)*SH,fy=Math.min(gy-H*0.02,ky+Math.cos(ka)*SH);
+   limb(g,k?pants:shade(pants,0.85),hipX,hipY,kx,ky,fx,fy,legW);frr(g,shoe,fx-H*0.03,fy-H*(mode==='stretch'?0.045*u+0.025:0.025),H*0.11,H*0.045,1);}}
+ if(run)lean=0.22;
+ const tl=H*(kid?0.3:0.33),shX=hipX+Math.sin(lean)*tl,shY=hipY-Math.cos(lean)*tl,arm=H*0.37,ua=arm*0.5;
+ // karok célpontja (hx,hy elöl, bx,by hátul)
+ let hx,hy,ex,ey,bx=shX-H*0.02,by=shY+arm*0.96,cup=false;
+ const hang=(a)=>[shX+Math.sin(a)*arm*0.97,shY+Math.cos(a)*arm*0.97];
  if(mode==='wave'){ex=shX+ua*0.5;ey=shY-ua*0.6;hx=ex+ua*0.3+Math.sin(t*0.3)*H*0.04;hy=ey-ua*0.9;}
- else if(kneel&&o.hand){hx=o.hand[0]-(dir<0?0:0);hy=o.hand[1];if(mode==='pump')hy+=Math.sin(t*0.35)*H*0.07;ex=(shX+hx)/2-H*0.02;ey=(shY+hy)/2+H*0.06;}
+ else if(kneel&&o.hand){hx=o.hand[0];hy=o.hand[1];if(mode==='pump')hy+=Math.sin(t*0.35)*H*0.07;ex=(shX+hx)/2-H*0.02;ey=(shY+hy)/2+H*0.06;}
  else if(mode==='carry'){ex=shX+ua*0.6;ey=shY+ua*0.6;hx=ex+ua*0.8;hy=ey-ua*0.1;}
  else if(mode==='work'){ex=shX+ua*0.7;ey=shY+ua*0.55;hx=ex+ua*0.85;hy=ey+ua*0.15+Math.sin(t*0.4)*1;}
- else{const a=-sw*0.5;ex=shX+Math.sin(a)*ua;ey=shY+Math.cos(a)*ua;hx=ex+Math.sin(a+0.3)*ua;hy=ey+Math.cos(a+0.3)*ua;}
- const d=Math.hypot(hx-shX,hy-shY);if(d>arm){const k=arm/d;hx=shX+(hx-shX)*k;hy=shY+(hy-shY)*k;}
- limb(g,shirt,shX,shY+H*0.01,(shX+ex)/2,(shY+ey)/2,(shX+ex)/2,(shY+ey)/2,armW*1.25);limb(g,skin,(shX+ex)/2,(shY+ey)/2,ex,ey,hx,hy,armW);disc(g,skin,hx,hy,armW*0.6);
+ else if(run){const a=-sw*0.9;ex=shX+Math.sin(a)*ua;ey=shY+Math.cos(a)*ua;hx=ex+Math.sin(a+1.7)*ua*0.9;hy=ey+Math.cos(a+1.7)*ua*0.9;const b2=sw*0.9;bx=shX+Math.sin(b2)*ua+Math.sin(b2+1.7)*ua*0.9;by=shY+Math.cos(b2)*ua+Math.cos(b2+1.7)*ua*0.9;}
+ else if(mode==='stretch'){const up=[shX+H*0.04,shY-arm*0.97],fw=[shX+arm*0.95,shY-H*0.04];hx=lerp(fw[0],up[0],u);hy=lerp(fw[1],up[1],u);bx=hx-H*0.05;by=hy+H*0.01;}
+ else if(mode==='bend'){[hx,hy]=[shX+H*0.03,shY+arm*0.97];bx=hx-H*0.04;by=hy;}
+ else if(mode==='squat'){hx=shX+arm*0.95;hy=shY+H*0.03;bx=hx-H*0.03;by=hy+H*0.02;}
+ else if(mode==='hips'||mode==='backrub'){const bk=mode==='backrub';hx=hipX+(bk?-H*0.07:H*0.05);hy=hipY-H*0.03;bx=hipX-H*0.06;by=hipY-H*0.02;}
+ else if(mode==='jump'||mode==='slide'){hx=shX+H*0.08;hy=shY-arm*0.92;bx=shX-H*0.02;by=shY-arm*0.9;}
+ else if(mode==='drink'){const s2=((t%260)<90);hx=s2?shX+H*0.1:hipX+TH*0.8;hy=s2?shY-H*0.05:hipY-H*0.03;cup=true;bx=hipX+TH*0.7;by=hipY-H*0.02;}
+ else if(sit){hx=hipX+TH*0.85;hy=hipY-H*0.02;bx=hipX+TH*0.7;by=hipY-H*0.02;}
+ else{[hx,hy]=hang(-sw*0.5+0.06);[bx,by]=hang(sw*0.5-0.04);}
+ const armTo=(c,c2,tx,ty,ex0,ey0)=>{let e;if(ex0!==undefined)e=[ex0,ey0];else e=ik2(shX,shY,tx,ty,ua,ua,-1)[0];const d=Math.hypot(tx-e[0],ty-e[1]);if(d>ua*1.05){tx=e[0]+(tx-e[0])*ua/d;ty=e[1]+(ty-e[1])*ua/d;}
+  limb(g,c,shX,shY+H*0.01,(shX+e[0])/2,(shY+e[1])/2,(shX+e[0])/2,(shY+e[1])/2,armW*1.25);limb(g,c2,(shX+e[0])/2,(shY+e[1])/2,e[0],e[1],tx,ty,armW);disc(g,c2,tx,ty,armW*0.6);return [tx,ty];};
+ // hátsó kar a törzs mögött, sötétebben
+ armTo(shade(shirt,0.78),shade(skin,0.86),bx,by);
+ // szoknya / tunika a combok fölött
+ if(who==='anna'&&!kneel){g.fillStyle=shade(shirt,0.9);g.beginPath();g.moveTo(hipX-H*0.07,hipY-H*0.04);g.lineTo(hipX+H*0.07,hipY-H*0.04);g.lineTo(hipX+H*(sit?0.2:0.11),hipY+H*0.13);g.lineTo(hipX-H*(sit?0.06:0.11),hipY+H*0.13);g.closePath();g.fill();}
+ // törzs (dőlve), vállban kerekebb, derékban keskenyebb; Apánál gallér és öv, Anyánál hosszabb tunika, Petránál csíkos póló
+ g.save();g.translate(hipX,hipY);g.rotate(lean);const tw=H*0.15,tb=who==='anya'?H*0.09:H*0.04;
+ g.fillStyle=lg(g,-tw/2,0,tw/2,0,[[0,shade(shirt,0.8)],[0.6,shirt],[1,shade(shirt,1.1)]]);g.beginPath();g.moveTo(-tw*0.46,tb);g.lineTo(-tw*0.5,-tl*0.75);g.quadraticCurveTo(-tw*0.5,-tl-H*0.02,0,-tl-H*0.02);g.quadraticCurveTo(tw*0.55,-tl-H*0.02,tw*0.52,-tl*0.7);g.lineTo(tw*(who==='anya'?0.62:0.46),tb);g.closePath();g.fill();
+ if(who==='apa'){R(g,'#3a2a1c',-tw*0.47,-H*0.005,tw*0.95,H*0.03);R(g,'#c9a24a',tw*0.15,-H*0.002,H*0.025,H*0.022);g.fillStyle=shade(shirt,1.2);g.beginPath();g.moveTo(tw*0.05,-tl-H*0.02);g.lineTo(tw*0.38,-tl+H*0.04);g.lineTo(tw*0.42,-tl-H*0.01);g.closePath();g.fill();}
+ if(who==='anya'){R(g,shade(shirt,0.75),-tw*0.48,-tl*0.3,tw*1.0,H*0.02);}
+ if(who==='petra'){for(const k of [0.35,0.6])R(g,'#ffffff',-tw*0.48,-tl*k,tw*0.98,H*0.018);}
+ g.restore();
+ // fej a törzs irányában
+ const r0=who==='anna'?2.7:who==='petra'?2.4:3.2,hdx=shX+H*0.01+Math.sin(lean)*hr*1.15,hdy=shY-Math.cos(lean)*hr*1.15;headSide(g,hdx,hdy,who,t,hr/r0);
+ // első kar
+ let hnd;if(ex!==undefined){const d=Math.hypot(hx-shX,hy-shY);if(d>arm){const k=arm/d;hx=shX+(hx-shX)*k;hy=shY+(hy-shY)*k;}
+  limb(g,shirt,shX,shY+H*0.01,(shX+ex)/2,(shY+ey)/2,(shX+ex)/2,(shY+ey)/2,armW*1.25);limb(g,skin,(shX+ex)/2,(shY+ey)/2,ex,ey,hx,hy,armW);disc(g,skin,hx,hy,armW*0.6);hnd=[hx,hy];}
+ else hnd=armTo(shirt,skin,hx,hy);
+ if(cup){frr(g,'#f4efe6',hnd[0]-H*0.02,hnd[1]-H*0.05,H*0.045,H*0.06,0.6);R(g,'#8a5a2b',hnd[0]-H*0.02,hnd[1]-H*0.05,H*0.045,H*0.012);}
  if(who==='anya'&&mode!=='work'&&!kneel&&!o.noBaby&&crewHas('atti')){frr(g,'#fff1a8',shX+H*0.02,shY+H*0.05,H*0.11,H*0.1,2);headSide(g,shX+H*0.08,shY+H*0.05,'atti',t,0.9);}
- g.restore();return {hx:hx,hy:hy};}
+ g.restore();return {hx:hnd[0],hy:hnd[1]};}
 function wheel(g,cx,cy,ang,flat,r,bent,dirt){r=r||WR;dirt=dirt||0;g.save();g.translate(cx,cy);
  if(bent>0.02){g.rotate(bent*0.2);g.scale(1-bent*0.32,1);}// elgörbült futómű: a kerék megdől (kerékdőlés), oldalról keskenyebbnek látszik
  if(flat){g.translate(0,r*0.34);// a felni lejjebb ül, a gumi alul szétnyomódik

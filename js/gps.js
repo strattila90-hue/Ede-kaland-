@@ -9,7 +9,7 @@ const GPS_CC={HU:'Magyarország',AT:'Ausztria',SI:'Szlovénia',HR:'Horvátorszá
 const GPS_LAND=[['Magyarország',47.1,19.4],['Ausztria',47.5,14.3],['Szlovénia',46.1,14.8],['Horvátország',45.5,16.2],['Olaszország',42.9,12.5],['Franciaország',46.6,2.4],['Spanyolország',40.2,-3.6],['Portugália',39.7,-8.1],
  ['Belgium',50.6,4.6],['Hollandia',52.3,5.7],['Németország',51.0,10.3],['Dánia',56.0,9.2],['Lengyelország',52.1,19.3],['Csehország',49.8,15.4],['Szlovákia',48.7,19.6],['Svájc',46.8,8.2],['Románia',45.9,24.9],['Szerbia',44.0,20.8],
  ['Bosznia-Hercegovina',44.2,17.8],['Egyesült Királyság',53.0,-1.6],['Írország',53.2,-8.0],['Svédország',57.6,14.8],['Norvégia',60.2,8.8],['Ukrajna',49.2,30.0],['Fehéroroszország',53.5,27.8],['Litvánia',55.3,23.9],['Görögország',39.6,21.9],['Bulgária',42.7,25.3]];
-const GPS_ICON={fuel:'⛽',rest:'🅿️',burger:'🍔',garage:'🔧',wash:'🧽',hiper:'🛒',kis:'🏪',trafik:'🗞️',ujsag:'🗞️',town:'🏘️',flag:'🏁'};
+const GPS_ICON={fuel:'⛽',rest:'🅿️',burger:'🍔',garage:'🔧',wash:'🧽',hiper:'🛒',kis:'🏪',trafik:'🗞️',ujsag:'🗞️',jatszo:'🎳',town:'🏘️',flag:'🏁'};
 const MY=lat=>Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))*180/Math.PI;
 const IMY=y=>(2*Math.atan(Math.exp(y*Math.PI/180))-Math.PI/2)*180/Math.PI;
 const gpsX=lon=>GV.w/2+(lon-GV.cx)*GV.z,gpsY=my=>GV.h/2-(my-GV.cy)*GV.z;
