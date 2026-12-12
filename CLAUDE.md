@@ -90,6 +90,7 @@ Egy új JS fájlt **három helyre** kell felvenni: `index.html` betöltőlista, 
 - **Háttér:** panel, gomb, sáv: `UI_BG` (`rgba(8,11,18,0.88)`); egysoros felirat (üzenet, címke): `UI_PILL` (`rgba(8,11,18,0.78)`). Mindkettő a `core.js` elején. Kivétel csak a jelenet fölötti halvány hátterek (0.55–0.6: SEGÍTEK gomb fénye, kedv-szívek).
 - **Sarokkerekítés** (`frr`, és a keret `rrect`-je ugyanannyi): nagy panel (40 px magas fölött) 10, közepes doboz (17–38 px) 7, egysoros felirat (11–13 px) 5.
 - **Szöveg:** `text(...)` 1-es méret a normál, 0.6–0.8 csak apró jelölésre (km-címke). Színek: fehér `#ffffff` fő adat, szürke `#9fb0c2` címke, sárga `#ffd84a` kiemelés/cél, zöld `#7cff7c` / `#5bd06a` jó hír, narancs `#ffb347` figyelmeztetés, piros `#ff8a8a` / `#ff8a5a` baj, kék `#9fd8ff` / `#9fe8ff` tájékoztatás.
+- **Ikonok:** emojit ne használj (se a menüben, se feliratban). A saját rajzolású ikonkészlet a `core.js` elején van: `ICO` (24×24, 2 px vonal), DOM-ban `ico('név')`, menüpontban `ic:'név'`, statikus HTML-ben `<i data-ico="név"></i>`, vásznon `icoDraw(g,'név',x,y,méret,szín)`. Új ikon kell? Rajzold meg ugyanebben a stílusban, és vedd fel az `ICO`-ba.
 - **Üzenetek (`flash`, `tmSay`):** legfeljebb ~55 karakter (ennyi fér el egy sorban), egy rövid mondat, a gomb vagy billentyű zárójelben a végén. A `wrapTxt` két sorba töri, ami mégis hosszabb, de ez csak biztonsági háló. Ha egy ikon, szín vagy a meglévő kijelzés (haladási sáv, megállás-gomb) már elmondja, ne írd ki szövegben is.
 
 ## Fontos szabályok és buktatók
