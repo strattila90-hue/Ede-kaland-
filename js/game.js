@@ -26,16 +26,16 @@ function saveProf(){try{localStorage.setItem(profKey(),JSON.stringify(PROF));}ca
 /* ---- útinapló (statisztika) és kitüntetések, mentési helyenként ---- */
 function stat(k,v){PROF.stats[k]=(PROF.stats[k]||0)+(v===undefined?1:v);}
 const AWARDS=[
- ['leg1','🚩','Elindultunk!','Az első szakasz teljesítve',s=>s.legs>=1],['half','⛰️','Félúton','11 szakasz teljesítve',s=>s.legs>=11],['europe','🏆','Európa-bajnok','Az egész körút, vissza haza',s=>s.wins>=1],
- ['km1000','🛣️','Ezer kilométer','1 000 km az úton',s=>s.km>=1000],['km5000','🌍','Ötezer kilométer','5 000 km az úton',s=>s.km>=5000],
- ['clean','😇','Példás sofőr','Egy szakasz bírság nélkül',s=>s.cleanLegs>=1],['clean5','👮','Szabálytisztelő','5 szakasz bírság nélkül',s=>s.cleanLegs>=5],
- ['wash3','🫧','Csillogó autó','3 autómosás',s=>s.washes>=3],['rest5','🧺','Piknikbajnok','5 pihenő',s=>s.rests>=5],['shop10','🛒','Nagybevásárlás','10 boltlátogatás',s=>s.shops>=10],
- ['fix1','🔧','Kerékcserélő','Egy defekt megjavítva',s=>s.fixes>=1],['fast','💨','Száguldó család','130 km/h-val az autópályán',s=>s.vmax>=130],
- ['album10','🖼️','Képeslapgyűjtő','10 képeslap az albumban',(s,p)=>Object.keys(p.album).length>=10],['album22','📚','Teljes album','Mind a 22 képeslap',(s,p)=>Object.keys(p.album).length>=22],
- ['hour','⏱️','Egy óra az úton','Egy óra játék',s=>s.playS>=3600],
- ['tmPast','🦖','Dínók között','Időutazás a krétakorba',s=>s.tmPast>=1],['tmFut','🛸','A jövő utasa','Időutazás 2126-ba',s=>s.tmFut>=1],['amber','🟠','Borostyánvadász','10 borostyán a krétakorból',s=>s.amber>=10],['tmAll','⌛','Időutazó család','Mind a 8 idősík egy úton, haza 2026-ba',s=>s.tmAll>=1]];
+ ['leg1','flag','Elindultunk!','Az első szakasz teljesítve',s=>s.legs>=1],['half','mountain','Félúton','11 szakasz teljesítve',s=>s.legs>=11],['europe','medal','Európa-bajnok','Az egész körút, vissza haza',s=>s.wins>=1],
+ ['km1000','road','Ezer kilométer','1 000 km az úton',s=>s.km>=1000],['km5000','globe','Ötezer kilométer','5 000 km az úton',s=>s.km>=5000],
+ ['clean','halo','Példás sofőr','Egy szakasz bírság nélkül',s=>s.cleanLegs>=1],['clean5','police','Szabálytisztelő','5 szakasz bírság nélkül',s=>s.cleanLegs>=5],
+ ['wash3','bubbles','Csillogó autó','3 autómosás',s=>s.washes>=3],['rest5','basket','Piknikbajnok','5 pihenő',s=>s.rests>=5],['shop10','cart','Nagybevásárlás','10 boltlátogatás',s=>s.shops>=10],
+ ['fix1','wrench','Kerékcserélő','Egy defekt megjavítva',s=>s.fixes>=1],['fast','wind','Száguldó család','130 km/h-val az autópályán',s=>s.vmax>=130],
+ ['album10','image','Képeslapgyűjtő','10 képeslap az albumban',(s,p)=>Object.keys(p.album).length>=10],['album22','books','Teljes album','Mind a 22 képeslap',(s,p)=>Object.keys(p.album).length>=22],
+ ['hour','timer','Egy óra az úton','Egy óra játék',s=>s.playS>=3600],
+ ['tmPast','dino','Dínók között','Időutazás a krétakorba',s=>s.tmPast>=1],['tmFut','ufo','A jövő utasa','Időutazás 2126-ba',s=>s.tmFut>=1],['amber','amber','Borostyánvadász','10 borostyán a krétakorból',s=>s.amber>=10],['tmAll','hourglass','Időutazó család','Mind a 8 idősík egy úton, haza 2026-ba',s=>s.tmAll>=1]];
 function checkAwards(){let got=0;for(const a of AWARDS)if(!PROF.awards[a[0]]&&a[4](PROF.stats,PROF)){PROF.awards[a[0]]=Date.now();got++;
-  setTimeout(()=>{flash('🏅 Új kitüntetés: '+a[2]+'!','#ffd84a',260);try{SFX.win();}catch(e){}},got*1600);elog('info','Kitüntetés: '+a[2]);}
+  setTimeout(()=>{flash('Új kitüntetés: '+a[2]+'!','#ffd84a',260);try{SFX.win();}catch(e){}},got*1600);elog('info','Kitüntetés: '+a[2]);}
  if(got)saveProf();}
 /* akkukímélő mód: legfeljebb kb. 30 kép/mp és kisebb felbontás */
 let BATT=false;try{BATT=localStorage.getItem('cv-batt')==='1';}catch(e){}

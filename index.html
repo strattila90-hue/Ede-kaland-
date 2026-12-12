@@ -84,6 +84,7 @@ html,body{margin:0;height:100%;height:100dvh;width:100%;position:fixed;inset:0;b
 .ver{color:#7d8a9a;font:600 12px var(--ff);padding:2px 6px}
 #toast{background:rgba(14,18,27,.92)!important;position:fixed;left:50%;bottom:calc(24px + var(--sb));transform:translateX(-50%);z-index:60;background:var(--glass);border:1px solid var(--line);color:#fff;
  padding:11px 18px;border-radius:14px;font:600 14px var(--ff);opacity:0;transition:opacity .25s;pointer-events:none;max-width:86vw;text-align:center}
+svg.i{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none;overflow:visible}i[data-ico]{display:inline-flex;font-style:normal;margin-right:.4em;vertical-align:middle}button.x i[data-ico],#gpsClose i[data-ico],#instArrow i[data-ico],#rot b i[data-ico]{margin:0}
 #rot{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(11,15,23,.94);font:700 17px var(--ff);text-align:center;pointer-events:none}
 #rot b{font-size:44px;animation:rot 1.6s ease-in-out infinite}@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 /* kezelőszervek */
@@ -412,36 +413,36 @@ body.tab #ctlrow{left:calc(30px + var(--sl) + var(--u)*2.24)!important}
 <div id="cruiseBar"><button data-v="50">50</button><button data-v="70">70</button><button data-v="90">90</button><button data-v="110">110</button><button data-v="130">130</button><button data-v="0">KI</button></div>
 <div id="gpsv"><canvas id="gpsc"></canvas>
 <div class="gi" id="gpsInfo"></div>
-<div class="gx"><button class="gb" id="gpsClose" aria-label="Bezárás">✕</button></div>
+<div class="gx"><button class="gb" id="gpsClose" aria-label="Bezárás"><i data-ico="close"></i></button></div>
 <div class="gz"><button class="gb" id="gpsIn" aria-label="Nagyítás">+</button><button class="gb" id="gpsOut" aria-label="Kicsinyítés">−</button></div>
 <div class="gm"><button class="gb wide on" id="gpsFollow">⌖ Követés</button><button class="gb wide" id="gpsLeg">Szakasz</button><button class="gb wide" id="gpsAll">Teljes út</button></div>
 </div>
 <div id="menu"></div>
-<div id="ledger"><div class="sheet"><header><h3>Költségnapló</h3><button class="x" aria-label="Bezárás">✕</button></header><div class="body"></div></div></div>
+<div id="ledger"><div class="sheet"><header><h3>Költségnapló</h3><button class="x" aria-label="Bezárás"><i data-ico="close"></i></button></header><div class="body"></div></div></div>
 <div id="inst"><div class="box"><div class="top"><img src="icons/icon-192.png" alt=""><div><h3>Telepítsd a Családi Vakációt!</h3><p id="instSub">Egy érintés, és úgy fut, mint egy igazi alkalmazás.</p></div></div>
-<ul><li>📱 Ikon a kezdőképernyőn</li><li>✈️ Internet nélkül is fut</li><li>🖥️ Teljes képernyő</li><li>⟳ Magától frissül</li></ul>
+<ul><li><i data-ico="phone"></i>Ikon a kezdőképernyőn</li><li><i data-ico="plane"></i>Internet nélkül is fut</li><li><i data-ico="screen"></i>Teljes képernyő</li><li><i data-ico="restart"></i>Magától frissül</li></ul>
 <div class="steps" id="instSteps"></div><button class="help" id="instHelp">Telepítés után nem nyílik meg az ikon?</button><div class="tip" id="instTip">Ha az ikonra koppintva semmi nem történik: 1) A legbiztosabb út minden telefonon: töröld az ikont, nyisd meg a linket a Chrome-ban, ⋮ menü → „Hozzáadás a kezdőképernyőhöz” → válaszd a „Parancsikon létrehozása” lehetőséget (nem a „Telepítés”-t). Ez az ikon a Chrome-ban nyitja meg a játékot, és így is offline működik. 2) Ha a telefon beállításaiban a Chrome-nál találsz „Parancsikonok a kezdőképernyőn” vagy „Felugró ablakok háttérben” engedélyt (Xiaomi, Redmi, POCO: Alkalmazások → Chrome → Engedélyek / Egyéb engedélyek), kapcsold be, és telepítsd újra.</div>
-<div class="btns"><button class="later" id="instLater">Most nem</button><button class="go" id="instGo">⬇ Telepítés most</button></div></div><div class="arrow" id="instArrow">⬇</div></div>
+<div class="btns"><button class="later" id="instLater">Most nem</button><button class="go" id="instGo"><i data-ico="download"></i>Telepítés most</button></div></div><div class="arrow" id="instArrow"><i data-ico="download"></i></div></div>
 <div id="bye"><div><b>⏻</b><h3>Kiléptél a játékból</h3><p>Az utad el van mentve. Most már bezárhatod az alkalmazást (kezdőképernyő gomb vagy az alkalmazásváltó).</p><button id="byeBack">Vissza a játékba</button></div></div>
-<div id="elog"><div class="sheet"><header><h3>🩺 Hibanapló</h3><button class="x" id="elogClose" aria-label="Bezárás">✕</button></header><p class="sum"></p><div class="list"></div><div class="btns"><button id="elogShare">Küldés</button><button id="elogCopy">Másolás</button><button id="elogClear">Törlés</button></div></div></div>
-<div id="keys"><div class="sheet"><header><h3>⌨ Billentyűzet</h3><button class="x" id="keysClose" aria-label="Bezárás">✕</button></header><div class="lay"><span>Kiosztás:</span><button data-m="a">Klasszikus<small>→ gáz, ← fék, ↑↓ sáv</small></button><button data-m="b">Autós<small>↑ gáz, ↓ fék, ←→ sáv</small></button></div><div class="rows"></div></div></div>
-<div id="saves"><div class="sheet"><header><h3>💾 Mentések</h3><button class="x" id="savesClose" aria-label="Bezárás">✕</button></header><p class="hint">Három külön utazás (például gyerekenként). A mentést fájlba lehet tenni vagy elküldeni, és másik telefonon vagy tableten a „Betöltés fájlból” gombbal folytatható.</p><div class="list"></div></div><input type="file" id="saveFile" accept=".json,application/json" hidden></div>
-<div id="album" class="sheetwrap"><div class="sheet"><header><h3>🖼 Album és rekordok</h3><button class="x" id="albumClose" aria-label="Bezárás">✕</button></header><div class="body">
+<div id="elog"><div class="sheet"><header><h3><i data-ico="pulse"></i>Hibanapló</h3><button class="x" id="elogClose" aria-label="Bezárás"><i data-ico="close"></i></button></header><p class="sum"></p><div class="list"></div><div class="btns"><button id="elogShare">Küldés</button><button id="elogCopy">Másolás</button><button id="elogClear">Törlés</button></div></div></div>
+<div id="keys"><div class="sheet"><header><h3><i data-ico="keyboard"></i>Billentyűzet</h3><button class="x" id="keysClose" aria-label="Bezárás"><i data-ico="close"></i></button></header><div class="lay"><span>Kiosztás:</span><button data-m="a">Klasszikus<small>→ gáz, ← fék, ↑↓ sáv</small></button><button data-m="b">Autós<small>↑ gáz, ↓ fék, ←→ sáv</small></button></div><div class="rows"></div></div></div>
+<div id="saves"><div class="sheet"><header><h3><i data-ico="save"></i>Mentések</h3><button class="x" id="savesClose" aria-label="Bezárás"><i data-ico="close"></i></button></header><p class="hint">Három külön utazás (például gyerekenként). A mentést fájlba lehet tenni vagy elküldeni, és másik telefonon vagy tableten a „Betöltés fájlból” gombbal folytatható.</p><div class="list"></div></div><input type="file" id="saveFile" accept=".json,application/json" hidden></div>
+<div id="album" class="sheetwrap"><div class="sheet"><header><h3><i data-ico="image"></i>Album és rekordok</h3><button class="x" id="albumClose" aria-label="Bezárás"><i data-ico="close"></i></button></header><div class="body">
 <h4>Képeslapok <span class="ct"></span></h4><div class="cards"></div>
 <h4>Kitüntetések <span class="act"></span></h4><div class="aw"></div>
 <h4>Útinapló</h4><div class="st"></div></div></div></div>
-<div id="settings" class="sheetwrap"><div class="sheet"><header><h3>⚙ Beállítások</h3><button class="x" id="setClose" aria-label="Bezárás">✕</button></header><div class="body">
+<div id="settings" class="sheetwrap"><div class="sheet"><header><h3><i data-ico="gear"></i>Beállítások</h3><button class="x" id="setClose" aria-label="Bezárás"><i data-ico="close"></i></button></header><div class="body">
 <label class="tg"><input type="checkbox" id="setEasy"><span><b>Könnyű mód</b> <em class="who"></em><small>Kisebbeknek: nincs sérülés, bírság és fáradás, a család mindig jókedvű. Mentési helyenként külön állítható.</small></span></label>
 <h4>Hangerő</h4>
-<div class="vol"><span>🎵 Zene</span><input type="range" min="0" max="100" data-k="music"><b></b></div>
-<div class="vol"><span>🚗 Motor</span><input type="range" min="0" max="100" data-k="eng"><b></b></div>
-<div class="vol"><span>📻 Rádió</span><input type="range" min="0" max="100" data-k="radio"><b></b></div>
-<div class="vol"><span>📯 Hanghatások, duda</span><input type="range" min="0" max="100" data-k="sfx"><b></b></div>
-<div class="vol"><span>🗣 Felolvasás (0 = ki)</span><input type="range" min="0" max="100" data-k="voice"><b></b></div>
+<div class="vol"><span><i data-ico="music"></i>Zene</span><input type="range" min="0" max="100" data-k="music"><b></b></div>
+<div class="vol"><span><i data-ico="car"></i>Motor</span><input type="range" min="0" max="100" data-k="eng"><b></b></div>
+<div class="vol"><span><i data-ico="radio"></i>Rádió</span><input type="range" min="0" max="100" data-k="radio"><b></b></div>
+<div class="vol"><span><i data-ico="horn"></i>Hanghatások, duda</span><input type="range" min="0" max="100" data-k="sfx"><b></b></div>
+<div class="vol"><span><i data-ico="speech"></i>Felolvasás (0 = ki)</span><input type="range" min="0" max="100" data-k="voice"><b></b></div>
 <label class="tg"><input type="checkbox" id="setBatt"><span><b>Akkukímélő mód</b><small>Hosszú autóúton: kb. 30 kép/mp és kisebb felbontás, így kevésbé melegszik a telefon és tovább bírja az akku.</small></span></label>
 </div></div></div>
 <div id="toast"></div>
-<div id="rot"><b>📱</b>Fordítsd el a készüléket fekvő helyzetbe</div>
+<div id="rot"><b><i data-ico="phone"></i></b>Fordítsd el a készüléket fekvő helyzetbe</div>
 <div id="splash"><img src="icons/icon-192.png" alt=""><h1>Családi Vakáció</h1><div class="bar"><i id="splbar"></i></div><small id="spltxt">Betöltés... 0%</small></div>
 <script>
 /* betöltő: a játék fájljai sorban, valós százalékkal */

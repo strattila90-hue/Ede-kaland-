@@ -9,17 +9,17 @@
    Olvadás: az izzó foltok (WK.hot) hőmérséklete T; 1 fölött a fém megolvad, lyuk nő, izzó cseppek hullanak a padlóra (tócsa).
    Koordináták: autó-helyi (u,v): az autó 0..112 széles, a padló v=55.5; a képernyőn CTS*WK_Z nagyítással. */
 const WK_TOOLS=[
- {k:'hammer',n:'Kalapács',ic:'🔨',tip:'Koppints az autóra: horpadás, sokadik ütésre szakad. Az ablak betörik.'},
- {k:'ball',n:'Bontógolyó',ic:'⚫',tip:'Koppints oda, ahová a lengő bontógolyó csapódjon.'},
- {k:'cannon',n:'Ágyú',ic:'🎯',tip:'Koppints: az acélgolyó átlyukasztja a lemezt.'},
- {k:'flex',n:'Flex',ic:'⚙',tip:'Tartsd az ujjad az autón és húzd: a vágókorong szikrázva átvágja a fémet.'},
- {k:'torch',n:'Lángvágó',ic:'🔥',tip:'Tartsd egy helyen: a fém felizzik, megolvad, és lecsöpög.'},
- {k:'laser',n:'Lézer',ic:'🔴',tip:'Tartsd és húzd: a lézer izzó vágást hagy, és olvasztja a fémet.'},
- {k:'press',n:'Prés',ic:'🗜',tip:'Koppints: a hidraulikus prés lenyomja az autót. Újabb koppintás: felemeli.'},
- {k:'bomb',n:'Robbantás',ic:'🧨',tip:'Koppints az autóra: a töltet 1,5 másodperc múlva felrobban.'},
- {k:'pistol',n:'Pisztoly',ic:'🔫',tip:'Koppints: golyó üt lyukat a lemezen, az üveg megpókhálósodik, a gumi kidurran.'},
- {k:'shotgun',n:'Sörétes',ic:'💥',tip:'Koppints: a sörétek egy csomóban sok kis lyukat ütnek.'},
- {k:'mg',n:'Géppuska',ic:'⚡',tip:'Tartsd az ujjad az autón és húzd: sorozatlövés.'}];
+ {k:'hammer',n:'Kalapács',ic:'hammer',tip:'Koppints az autóra: horpadás, sokadik ütésre szakad. Az ablak betörik.'},
+ {k:'ball',n:'Bontógolyó',ic:'ball',tip:'Koppints oda, ahová a lengő bontógolyó csapódjon.'},
+ {k:'cannon',n:'Ágyú',ic:'target',tip:'Koppints: az acélgolyó átlyukasztja a lemezt.'},
+ {k:'flex',n:'Flex',ic:'gear',tip:'Tartsd az ujjad az autón és húzd: a vágókorong szikrázva átvágja a fémet.'},
+ {k:'torch',n:'Lángvágó',ic:'flame',tip:'Tartsd egy helyen: a fém felizzik, megolvad, és lecsöpög.'},
+ {k:'laser',n:'Lézer',ic:'laser',tip:'Tartsd és húzd: a lézer izzó vágást hagy, és olvasztja a fémet.'},
+ {k:'press',n:'Prés',ic:'press',tip:'Koppints: a hidraulikus prés lenyomja az autót. Újabb koppintás: felemeli.'},
+ {k:'bomb',n:'Robbantás',ic:'bomb',tip:'Koppints az autóra: a töltet 1,5 másodperc múlva felrobban.'},
+ {k:'pistol',n:'Pisztoly',ic:'pistol',tip:'Koppints: golyó üt lyukat a lemezen, az üveg megpókhálósodik, a gumi kidurran.'},
+ {k:'shotgun',n:'Sörétes',ic:'crash',tip:'Koppints: a sörétek egy csomóban sok kis lyukat ütnek.'},
+ {k:'mg',n:'Géppuska',ic:'bolt',tip:'Tartsd az ujjad az autón és húzd: sorozatlövés.'}];
 /* tartályok (autó-helyi u,v): sérüléskor szivárognak, a cseppekből tócsa lesz; a benzin meggyulladhat */
 const WK_RES=[['oil','a motorolaj',99.6,45.6,1],['cool','a hűtőfolyadék',108,40,1],['brake','a fékfolyadék',94,33,0.5],['wash','az ablakmosó-folyadék',105,33,0.7],['gear','a váltóolaj',92,45,0.7],['fuel','a benzin',42,45,1.6]];
 const WK_FLC={water:'rgba(150,200,240,0.45)',oil:'rgba(38,26,14,0.92)',cool:'rgba(60,200,90,0.8)',brake:'rgba(200,170,60,0.8)',wash:'rgba(70,140,240,0.75)',gear:'rgba(130,45,30,0.85)',fuel:'rgba(215,205,130,0.55)'};
@@ -40,7 +40,7 @@ function startWreck(home){if(!CT)startCrash();CT.dest=true;CT.wkHome=!!home;CT.c
  WK={tool:clamp(PROF.wkTool|0,0,WK_TOOLS.length-1),ops:[],parts:wkPartsNew(),wh:[{x:WHEELS[0],h:60,flat:false,gone:false,air:1,leak:0,susp:0},{x:WHEELS[1],h:60,flat:false,gone:false,air:1,leak:0,susp:0}],res:WK_RES.map(r=>({k:r[0],n:r[1],u:r[2],v:r[3],amt:r[4],leak:0})),fp:[],
   hot:[],pud:[],pcs:[],holes:[],ps:[],tr:[],gun:null,dt:Object.assign(dtState(),{run:PROF.wkEng!==false}),cham:false,ct:-40,ta:20,tc:20,ice:0,brit:0,heat2:{},paint:0,plast:0,frost:null,glow:null,dtp:null,dl:null,xray:false,eSmoke:0,shV:0,heat:0,hits:{},sq:0,press:null,act:null,cost:0,shake:0,flash:0,prev:null,t:0,sag:0,tilt:0,msg:null,dc:null,lost:0,sfx:0};
  engine(0,0);MENU_SIG='?';elog('info','Roncsoló műhely');}
-function wkMenu(){const it=WK_TOOLS.map((t,i)=>({a:'wk'+i,l:t.n,ic:t.ic,c:i===WK.tool?'primary':''}));it.push({a:'wkcham',l:'Klímakamra',ic:'🌡',c:WK.cham?'primary':''},{a:'wkeng',l:WK.dt.run?'Motor jár':'Motor áll',ic:'🔑',c:WK.dt.run?'primary':''},{a:'wkxray',l:'Röntgen',ic:'👁',c:WK.xray?'primary':''},{a:'wknew',l:'Új autó',ic:'🚗'},{a:'wkback',l:'Vissza',ic:'◀'});return {cls:'ctside',items:it};}
+function wkMenu(){const it=WK_TOOLS.map((t,i)=>({a:'wk'+i,l:t.n,ic:t.ic,c:i===WK.tool?'primary':''}));it.push({a:'wkcham',l:'Klímakamra',ic:'thermo',c:WK.cham?'primary':''},{a:'wkeng',l:WK.dt.run?'Motor jár':'Motor áll',ic:'key',c:WK.dt.run?'primary':''},{a:'wkxray',l:'Röntgen',ic:'eye',c:WK.xray?'primary':''},{a:'wknew',l:'Új autó',ic:'car'},{a:'wkback',l:'Vissza',ic:'back'});return {cls:'ctside',items:it};}
 function wkAction(a){if(a==='wkcham'){WK.cham=!WK.cham;toast(WK.cham?'Hő- és fagykamra: a jobb felső panelen állítsd a hőmérsékletet (-80 ... +800 °C). Fagyott autó ütésre reped, szilánkosan törik; melegítve elolvad a jég, nagy hőn megolvad a műanyag, majd az alumínium.':'Kamra kikapcsolva: az autó lassan visszamelegszik / lehűl szobahőmérsékletre.',4200);MENU_SIG='?';return;}
  if(a==='wkeng'){const d=WK.dt;if(!d.run&&WK.tc<-30){toast('Túl hideg van: lemerült az akku, nem indul a motor.');MENU_SIG='?';return;}if(!d.run){if(d.engOut||d.eng<=0)toast('A motor tönkrement, nem indul.');else if(d.bat<=0)toast('Az akkumulátor tönkrement, nem indul a motor.');else{d.run=true;tone(120,0.5,'sawtooth',0.05,0,60);}}else d.run=false;PROF.wkEng=d.run;saveProf();MENU_SIG='?';return;}
  if(a==='wkxray'){WK.xray=!WK.xray;toast(WK.xray?'Röntgen: átlátszó karosszéria, látszik a motor, a váltó, a hajtáslánc.':'Röntgen ki.');MENU_SIG='?';return;}

@@ -10,7 +10,7 @@ const CT_TESTS=[
 const CT_SPD=[30,40,50,64,80,100,130];
 const CTS=1.55,CTF=148,CTBX=272,CT_COL=['#2fb34a','#f2d22e','#f39a2b','#9a5a2b','#d93a2f'];
 const CT_MU=25.5,CT_L=300,CT_GR=[7.6,13,19,25.5,32,38.5],CT_TW=336,CT_STOP=8;
-const CT_SURF=[{n:'Száraz',ic:'☀',k:'száraz beton',b:9.2,a:4.3},{n:'Vizes',ic:'💧',k:'vizes beton',b:6.6,a:3.4},{n:'Jeges',ic:'❄',k:'jeges, havas út',b:2.9,a:1.9}];
+const CT_SURF=[{n:'Száraz',ic:'sun',k:'száraz beton',b:9.2,a:4.3},{n:'Vizes',ic:'drop',k:'vizes beton',b:6.6,a:3.4},{n:'Jeges',ic:'snow',k:'jeges, havas út',b:2.9,a:1.9}];
 const ctMass=()=>1450+(CT.load?180:0);   // csomaggal: tetőbox + rögzítetlen bőröndök a csomagtartóban
 let CT=null,CTBG=null;
 const ctRef=()=>CT_TESTS[CT.ti].z==='f'?CTBX:100;                 // az ütközés helye (fal / álló autó hátulja)
@@ -27,12 +27,12 @@ function ctPulse(){const T=CT_TESTS[CT.ti],front=T.z==='f',v=Math.max(0.5,(CT.vi
   D=Math.max(0.04,(front?(T.k==='full'?0.5:0.68):0.32)*Math.pow(v/(front?17.8:13.9),0.85)*(front?Math.sqrt(ctMass()/1450):1));return {D:D,T:2*D/dv,A:Math.PI*dv*dv/(4*D)};}
 const ctKey=()=>{const T=CT_TESTS[CT.ti];return T.k+(CT.own?Math.round((CT.vi||0)/5)*5:CT.v)+(CT.belt?'':'n');};
 function ctMenu(){if(CT.dest&&typeof wkMenu==='function'&&WK)return wkMenu();const T=CT_TESTS[CT.ti];if(CT.ph!=='ready'&&CT.ph!=='result')return null;
- if(CT.cfg){const it=[{a:'ctmode',l:CT.own?'Saját':'Automata',ic:CT.own?'🎮':'🤖'}];if(!CT.own)it.push({a:'ctspd',l:CT.v+' km/h',ic:'⏱'});
-  it.push({a:'ctbelt',l:CT.belt?'Öv be':'Öv ki',ic:CT.belt?'🔒':'⚠'},{a:'ctsurf',l:CT_SURF[CT.surf].n,ic:CT_SURF[CT.surf].ic},{a:'ctload',l:CT.load?'Csomag':'Üres',ic:CT.load?'🧳':'▫'},{a:'ctxray',l:CT.xray?'Röntgen be':'Röntgen ki',ic:'👁'},{a:'ctcfg',l:'Kész',ic:'✓',c:'primary'});
+ if(CT.cfg){const it=[{a:'ctmode',l:CT.own?'Saját':'Automata',ic:CT.own?'gamepad':'auto'}];if(!CT.own)it.push({a:'ctspd',l:CT.v+' km/h',ic:'timer'});
+  it.push({a:'ctbelt',l:CT.belt?'Öv be':'Öv ki',ic:CT.belt?'lock':'warning'},{a:'ctsurf',l:CT_SURF[CT.surf].n,ic:CT_SURF[CT.surf].ic},{a:'ctload',l:CT.load?'Csomag':'Üres',ic:CT.load?'bag':'box'},{a:'ctxray',l:CT.xray?'Röntgen be':'Röntgen ki',ic:'eye'},{a:'ctcfg',l:'Kész',ic:'check',c:'primary'});
   return {cls:'bottom ctm',items:it};}
- const it=[{a:'ctgo',l:CT.ph==='result'?'Újra':'Indítás',ic:'▶',c:'primary'}];
- if(CT.ph==='result'&&CT.res&&!CT.res.brake&&CT.i0)it.push({a:'ctrep',l:'Ismétlés',ic:'🎥'});
- it.push({a:'cttest',l:T.sh,ic:'🧪'},{a:'ctcfg',l:'Beállítás',ic:'⚙'},{a:'ctdest',l:'Roncsolás',ic:'🔨'},{a:'home',l:'Főmenü',ic:'⌂'});
+ const it=[{a:'ctgo',l:CT.ph==='result'?'Újra':'Indítás',ic:'play',c:'primary'}];
+ if(CT.ph==='result'&&CT.res&&!CT.res.brake&&CT.i0)it.push({a:'ctrep',l:'Ismétlés',ic:'camera'});
+ it.push({a:'cttest',l:T.sh,ic:'flask'},{a:'ctcfg',l:'Beállítás',ic:'gear'},{a:'ctdest',l:'Roncsolás',ic:'hammer'},{a:'home',l:'Főmenü',ic:'home'});
  return {cls:'bottom ctm',items:it};}
 function ctAction(a){if(!CT)return;if(/^wk/.test(a)&&typeof wkAction==='function'&&WK){wkAction(a);return;}if(a==='ctdest'){if(typeof startWreck==='function')startWreck(false);MENU_SIG='?';return;}const T=CT_TESTS[CT.ti];
  if(a==='ctgo'){CT.cfg=false;if(CT.ph==='result')ctReset();CT.ph='count';CT.t=0;initAudio();}

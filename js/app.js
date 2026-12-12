@@ -55,8 +55,8 @@ function openInstall(){if(isStandalone()||location.protocol==='file:')return;con
   go.textContent=ANDROID?'Megnyitás Chrome-ban':'Link másolása';instSteps(IOS?[['Koppints a jobb felső ⋯ menüre'],['Válaszd: „Megnyitás Safariban” / „Megnyitás böngészőben”'],['Ott koppints a telepítésre']]:[['Koppints a „Megnyitás Chrome-ban” gombra'],['A Chrome-ban jóváhagyod a telepítést']]);}
  else if(IOS){$('instSub').textContent='iPhone-on és iPaden az Apple nem engedi az automatikus telepítést, de három koppintás az egész:';go.style.display='none';
   instSteps([['Koppints a <b style="display:inline;background:none;width:auto">Megosztás</b> gombra'+(IPAD?' (fent)':' (lent középen; ha nem látod, előbb a ⋯ gombra)'),SHARE_SVG],['Görgess le: „Főképernyőhöz adás”',ADD_SVG],['Jobb fent: „Hozzáadás”. Kész, az ikon a kezdőképernyőn van!']]);
-  arrow.textContent=IPAD?'⬆':'⬇';arrow.style.cssText=IPAD?'top:6px;right:120px':'bottom:6px;left:calc(50% - 12px)';arrow.classList.add('on');}
- else{$('instSub').textContent='Egy érintés, és úgy fut, mint egy igazi alkalmazás.';go.textContent='⬇ Telepítés most';
+  arrow.innerHTML=ico('download');arrow.style.transform=IPAD?'rotate(180deg)':'';arrow.style.cssText=IPAD?'top:6px;right:120px':'bottom:6px;left:calc(50% - 12px)';arrow.classList.add('on');}
+ else{$('instSub').textContent='Egy érintés, és úgy fut, mint egy igazi alkalmazás.';go.innerHTML=ico('download')+' Telepítés most';
   if(!deferredPrompt&&!('install' in navigator))instSteps([['Ha nem jön fel az ablak: böngésző menü (⋮ vagy ⋯)'],['„Alkalmazás telepítése” vagy „Hozzáadás a kezdőképernyőhöz”']]);}
  $('instHelp').style.display=ANDROID&&!IOS?'':'none';$('instTip').classList.remove('on');
  $('inst').classList.add('open');}
@@ -161,33 +161,33 @@ setTimeout(checkUpdate,1500);
 function titleAct(a){const opts=titleOpts();const i=opts.findIndex(o=>o.a===a);if(i>=0){G.menu=i;K.enterP=true;}}
 function menuDef(){const s=G.state;if(G.ledger||G.gps||G.elogOpen||G.keysOpen||G.savesOpen||G.albumOpen||G.setOpen||G.crewOpen)return null;
  if(s==='crash')return typeof ctMenu==='function'?ctMenu():null;
- if(G.confirm==='new')return {cls:'center',title:'Teljesen új játék?',items:[{a:'newyes',l:'Igen, mindent elölről (a mentett út törlődik)',ic:'↺',c:'danger'},{a:'cancel',l:'Mégse',ic:'✕'}]};
- if(G.confirm==='exit')return {cls:'center',title:'Kilépsz a játékból?',items:[{a:'exityes',l:'Igen, mentés és kilépés',ic:'⏻',c:'danger'},{a:'cancel',l:'Mégse, játszom tovább',ic:'▶',c:'primary'}]};
- if(G.paused&&s==='play')return {cls:'center',title:'Szünet',items:[{a:'resume',l:'Folytatás',ic:'▶',c:'primary'},{a:'gps',l:'GPS térkép',ic:'🧭'},{a:'log',l:'Költségnapló: '+fmt(G.trip.money)+' Ft',ic:'📒'},{a:'radio',l:'Rádió: '+(radio.on?STATIONS[radio.idx].name:'ki'),ic:'📻'},...(typeof curDsg==='function'?[{a:'design',l:'Autó dizájn: '+curDsg().nm,ic:'🚘'}].concat(TM.era!=='now'||curDsg().tm?[{a:'krono',l:'Időgép: '+(TM.era!=='now'?'úton ('+TM_NAME[TM.era]+')':TM.armed?'élesítve (88 km/h, 5 mp)':'kikapcsolva'),ic:'⌛'}]:[]):[]),{a:'perf',l:'Teljesítménymérő: '+(PERF.on?'be':'ki'),ic:'📊'},{a:'settings',l:'Beállítások (könnyű mód, hangerő, akku)',ic:'⚙'},{a:'album',l:'Album és rekordok',ic:'🖼'},{a:'elog',l:'Hibanapló',ic:'🩺'},...(typeof FINE!=='undefined'&&FINE?[{a:'keys',l:'Billentyűzet és kiosztás',ic:'⌨'}]:[]),{a:'quit',l:'Mentés és vissza a főmenübe',ic:'⌂'},{a:'exit',l:'Kilépés a játékból',ic:'⏻',c:'danger'},{a:'update',l:updLabel,ic:'⟳',fill:1}]};
+ if(G.confirm==='new')return {cls:'center',title:'Teljesen új játék?',items:[{a:'newyes',l:'Igen, mindent elölről (a mentett út törlődik)',ic:'restart',c:'danger'},{a:'cancel',l:'Mégse',ic:'close'}]};
+ if(G.confirm==='exit')return {cls:'center',title:'Kilépsz a játékból?',items:[{a:'exityes',l:'Igen, mentés és kilépés',ic:'power',c:'danger'},{a:'cancel',l:'Mégse, játszom tovább',ic:'play',c:'primary'}]};
+ if(G.paused&&s==='play')return {cls:'center',title:'Szünet',items:[{a:'resume',l:'Folytatás',ic:'play',c:'primary'},{a:'gps',l:'GPS térkép',ic:'gps'},{a:'log',l:'Költségnapló: '+fmt(G.trip.money)+' Ft',ic:'log'},{a:'radio',l:'Rádió: '+(radio.on?STATIONS[radio.idx].name:'ki'),ic:'radio'},...(typeof curDsg==='function'?[{a:'design',l:'Autó dizájn: '+curDsg().nm,ic:'car'}].concat(TM.era!=='now'||curDsg().tm?[{a:'krono',l:'Időgép: '+(TM.era!=='now'?'úton ('+TM_NAME[TM.era]+')':TM.armed?'élesítve (88 km/h, 5 mp)':'kikapcsolva'),ic:'hourglass'}]:[]):[]),{a:'perf',l:'Teljesítménymérő: '+(PERF.on?'be':'ki'),ic:'chart'},{a:'settings',l:'Beállítások (könnyű mód, hangerő, akku)',ic:'gear'},{a:'album',l:'Album és rekordok',ic:'image'},{a:'elog',l:'Hibanapló',ic:'pulse'},...(typeof FINE!=='undefined'&&FINE?[{a:'keys',l:'Billentyűzet és kiosztás',ic:'keyboard'}]:[]),{a:'quit',l:'Mentés és vissza a főmenübe',ic:'home'},{a:'exit',l:'Kilépés a játékból',ic:'power',c:'danger'},{a:'update',l:updLabel,ic:'restart',fill:1}]};
  if(s==='title'){if(introT()<150)return null;
   if(G.apaOpen){const cn=crewCount();return {cls:'cine apa',title:'',head:'Apa garázsa',items:[
-   {a:'crash',l:'Törésteszt',sub:'Ütközés falnak, bábukkal, csillagos értékelés',ic:'💥',c:'hero apa'},
-   {a:'wreck',l:'Roncsoló műhely',sub:'Kalapács, golyó, lézer, prés, robbantás',ic:'🔨',tile:1},
-   {a:'specs',l:'Az autó adatai',sub:CAR.hp+' LE, '+CAR.seats+' ülés',ic:'ℹ',tile:1},{a:'color',l:'Autó színe',sub:carColor,ic:'🎨',tile:1},{a:'design',l:'Autó dizájn',sub:typeof curDsg==='function'?curDsg().nm:'Családi egyterű',ic:'🚘',tile:1},
-   {a:'ts',l:'Utazás',sub:(TS_OPTS.find(q=>q[0]===G.ts)||TS_OPTS[0])[1],ic:'⏱',tile:1},{a:'crew',l:'Ki utazik?',sub:cn+' ember (új játéknál)',ic:'👪',tile:1},
-   {a:'apaback',l:'Vissza a főmenübe',ic:'◀',c:'back'}],ver:false};}
+   {a:'crash',l:'Törésteszt',sub:'Ütközés falnak, bábukkal, csillagos értékelés',ic:'crash',c:'hero apa'},
+   {a:'wreck',l:'Roncsoló műhely',sub:'Kalapács, golyó, lézer, prés, robbantás',ic:'hammer',tile:1},
+   {a:'specs',l:'Az autó adatai',sub:CAR.hp+' LE, '+CAR.seats+' ülés',ic:'info',tile:1},{a:'color',l:'Autó színe',sub:carColor,ic:'palette',tile:1},{a:'design',l:'Autó dizájn',sub:typeof curDsg==='function'?curDsg().nm:'Családi egyterű',ic:'car',tile:1},
+   {a:'ts',l:'Utazás',sub:(TS_OPTS.find(q=>q[0]===G.ts)||TS_OPTS[0])[1],ic:'timer',tile:1},{a:'crew',l:'Ki utazik?',sub:cn+' ember (új játéknál)',ic:'people',tile:1},
+   {a:'apaback',l:'Vissza a főmenübe',ic:'back',c:'back'}],ver:false};}
   const it=[],has=!!(G.save&&(G.save.leg>0||G.save.dist>0));
-  if(has){const m=titleOpts().find(o=>o.a==='cont').l.match(/^(.*?) \((.*)\)$/);it.push({a:'cont',l:m?m[1]:'Folytatás',sub:m?m[2]:'',ic:'▶',c:'hero',grp:'hrow'});}
-  it.push({a:'new',l:has?'Új játék':'Új utazás',sub:has?'mindent elölről':homeLabel(PROF.home||'Komárom'),ic:'🚐',c:has?'hero2':'hero',grp:'hrow'});
-  it.push({a:'apa',l:'Apa garázsa',sub:'Törésteszt, autó, utasok',ic:'🔧',c:'apa'});
-  it.push({a:'album',l:'Album',sub:Object.keys(PROF.album||{}).length+'/'+LEGS.length+' rekord',ic:'🖼',tile:1},{a:'saves',l:'Mentések',sub:typeof PROF!=='undefined'?PROF.name:'',ic:'💾',tile:1},{a:'settings',l:'Beállítások',sub:PROF.easy?'könnyű mód':'hang, akku',ic:'⚙',tile:1});
-  it.push({a:'music',l:'Zene',sub:musicOn?'be':'ki',ic:'♪',tile:1},{a:'share',l:'Megosztás',ic:'↗',tile:1},{a:'shareapk',l:'APK küldése',sub:'telepítőfájl',ic:'📲',tile:1},{a:'update',l:'Frissítés',sub:updLabel.replace(/^Frissítés:? ?/,''),ic:'⟳',fill:1,tile:1,c:newVer?'new':''});
-  if(!isStandalone())it.push({a:'install',l:'Telepítés',ic:'⬇',tile:1,c:deferredPrompt?'new':''});
-  if(typeof FINE!=='undefined'&&FINE)it.push({a:'keys',l:'Billentyűzet',sub:KEYMAP==='b'?'Autós':'Klasszikus',ic:'⌨',tile:1});
-  it.push({a:'elog',l:'Hibanapló',sub:String(ELOG.list.filter(e=>e.k!=='info').length||'nincs hiba'),ic:'🩺',tile:1});
-  it.push({a:'star',l:'⭐ Csillag a GitHubon',sub:'ha tetszik a játék',ic:'',tile:1});
-  it.push({a:'exit',l:'Kilépés',sub:'mentés és bezárás',ic:'⏻',c:'danger',tile:1});
+  if(has){const m=titleOpts().find(o=>o.a==='cont').l.match(/^(.*?) \((.*)\)$/);it.push({a:'cont',l:m?m[1]:'Folytatás',sub:m?m[2]:'',ic:'play',c:'hero',grp:'hrow'});}
+  it.push({a:'new',l:has?'Új játék':'Új utazás',sub:has?'mindent elölről':homeLabel(PROF.home||'Komárom'),ic:'van',c:has?'hero2':'hero',grp:'hrow'});
+  it.push({a:'apa',l:'Apa garázsa',sub:'Törésteszt, autó, utasok',ic:'wrench',c:'apa'});
+  it.push({a:'album',l:'Album',sub:Object.keys(PROF.album||{}).length+'/'+LEGS.length+' rekord',ic:'image',tile:1},{a:'saves',l:'Mentések',sub:typeof PROF!=='undefined'?PROF.name:'',ic:'save',tile:1},{a:'settings',l:'Beállítások',sub:PROF.easy?'könnyű mód':'hang, akku',ic:'gear',tile:1});
+  it.push({a:'music',l:'Zene',sub:musicOn?'be':'ki',ic:'music',tile:1},{a:'share',l:'Megosztás',ic:'share',tile:1},{a:'shareapk',l:'APK küldése',sub:'telepítőfájl',ic:'apk',tile:1},{a:'update',l:'Frissítés',sub:updLabel.replace(/^Frissítés:? ?/,''),ic:'restart',fill:1,tile:1,c:newVer?'new':''});
+  if(!isStandalone())it.push({a:'install',l:'Telepítés',ic:'download',tile:1,c:deferredPrompt?'new':''});
+  if(typeof FINE!=='undefined'&&FINE)it.push({a:'keys',l:'Billentyűzet',sub:KEYMAP==='b'?'Autós':'Klasszikus',ic:'keyboard',tile:1});
+  it.push({a:'elog',l:'Hibanapló',sub:String(ELOG.list.filter(e=>e.k!=='info').length||'nincs hiba'),ic:'pulse',tile:1});
+  it.push({a:'star',l:'Csillag',sub:'GitHubon, ha tetszik',ic:'star',tile:1});
+  it.push({a:'exit',l:'Kilépés',sub:'mentés és bezárás',ic:'power',c:'danger',tile:1});
   return {cls:'cine',title:'',items:it,ver:true};}
- if(s==='map')return {cls:'bottom',items:[{a:'go',l:'Indulás',ic:'▶',c:'primary'},{a:'gps',l:'GPS',ic:'🧭'},{a:'log',l:'Napló',ic:'📒'},{a:'home',l:'Főmenü',ic:'⌂'}]};
- if(s==='specs')return {cls:'bottom',items:[{a:'go',l:'Vissza',ic:'◀'}]};
- if(s==='postcard')return {cls:'bottom',items:[{a:'go',l:'Tovább',ic:'▶',c:'primary'}]};
- if(s==='over')return {cls:'bottom',items:[{a:'go',l:'Újrakezdés',ic:'⟳',c:'primary'},{a:'log',l:'Napló',ic:'📒'}]};
- if(s==='win')return {cls:'bottom',items:[{a:'go',l:'Főmenü',ic:'⌂',c:'primary'},{a:'log',l:'Napló',ic:'📒'}]};
+ if(s==='map')return {cls:'bottom',items:[{a:'go',l:'Indulás',ic:'play',c:'primary'},{a:'gps',l:'GPS',ic:'gps'},{a:'log',l:'Napló',ic:'log'},{a:'home',l:'Főmenü',ic:'home'}]};
+ if(s==='specs')return {cls:'bottom',items:[{a:'go',l:'Vissza',ic:'back'}]};
+ if(s==='postcard')return {cls:'bottom',items:[{a:'go',l:'Tovább',ic:'play',c:'primary'}]};
+ if(s==='over')return {cls:'bottom',items:[{a:'go',l:'Újrakezdés',ic:'restart',c:'primary'},{a:'log',l:'Napló',ic:'log'}]};
+ if(s==='win')return {cls:'bottom',items:[{a:'go',l:'Főmenü',ic:'home',c:'primary'},{a:'log',l:'Napló',ic:'log'}]};
  return null;}
 
 /* ---- ki utazik? (utasválasztó az első / új játék előtt) ---- */
@@ -228,7 +228,7 @@ function renderLedger(){const T=G.trip,log=T.log||[],tot=ledgerTotals(T);let out
  let h='<div><div class="card"><div class="row"><span>Egyenleg</span></div><div class="bal '+(T.money<0?'neg':'')+'">'+fmt(T.money)+' Ft</div>'+
   '<div class="row"><span>Kezdő keret</span><b>'+fmt(start)+' Ft</b></div><div class="row"><span>Kiadások ('+nOut+' tétel)</span><b class="neg">−'+fmt(out)+' Ft</b></div>'+
   '<div class="row"><span>Bevételek, nyeremények</span><b class="pos">+'+fmt(inc)+' Ft</b></div><div class="row tot"><span>Egyenleg</span><b>'+fmt(start-out+inc)+' Ft</b></div>'+
-  '<span class="ok '+(ok?'':'bad')+'">'+(ok?'✓ Forintra pontosan egyezik':'Eltérés: '+fmt(T.money-(start-out+inc))+' Ft')+'</span></div>';
+  '<span class="ok '+(ok?'':'bad')+'">'+(ok?'Forintra pontosan egyezik':'Eltérés: '+fmt(T.money-(start-out+inc))+' Ft')+'</span></div>';
  const cats=Object.entries(tot.cats).filter(([c,v])=>v<0).sort((a,b)=>a[1]-b[1]);
  h+='<div class="card" style="margin-top:12px"><div class="row"><span>Mire ment el a pénz?</span></div>';
  if(!cats.length)h+='<div class="empty">Még nem költöttünk semmit.</div>';
@@ -251,9 +251,9 @@ let MENU_SIG='?',MENU_KIND='';
 function renderMenu(){const d=menuDef(),m=$('menu');const sig=d?JSON.stringify(d):'none';if(sig===MENU_SIG)return;MENU_SIG=sig;
  if(!d){m.style.display='none';MENU_KIND='';return;}const kind=G.state+'|'+(d.cls||'')+'|'+(d.title||'');m.className=(d.cls||'')+(kind!==MENU_KIND?' anim':'');MENU_KIND=kind;m.innerHTML='';m.style.display='flex';let grid=null,grp=null,idx=0;if(d.head){const h=document.createElement('div');h.className='mhead';h.textContent=d.head;m.appendChild(h);}if(d.title){const h=document.createElement('h2');h.textContent=d.title;m.appendChild(h);}
  for(const it of d.items){const b=document.createElement('button');b.className='mb '+(it.c||'');b.dataset.a=it.a;b.innerHTML=(it.fill?'<span class="fill" style="width:'+updPct+'%"></span>':'')+'<span class="ic"></span><span class="lbl"></span>';
-  b.querySelector('.ic').textContent=it.ic||'';b.querySelector('.lbl').textContent=it.l;if(it.sub){const sb=document.createElement('span');sb.className='sub';sb.textContent=it.sub;b.querySelector('.lbl').appendChild(sb);}b.style.setProperty('--i',idx++);if(it.tile)b.classList.add('tile');if(it.grp){if(!grp||grp.className!==it.grp){grp=document.createElement('div');grp.className=it.grp;m.appendChild(grp);}grp.appendChild(b);b.addEventListener('click',e=>{e.stopPropagation();haptic(12);initAudio();SFX.click();menuAction(it.a);});continue;}
+  b.querySelector('.ic').innerHTML=ICO[it.ic]?ico(it.ic):esc(it.ic||'');b.querySelector('.lbl').textContent=it.l;if(it.sub){const sb=document.createElement('span');sb.className='sub';sb.textContent=it.sub;b.querySelector('.lbl').appendChild(sb);}b.style.setProperty('--i',idx++);if(it.tile)b.classList.add('tile');if(it.grp){if(!grp||grp.className!==it.grp){grp=document.createElement('div');grp.className=it.grp;m.appendChild(grp);}grp.appendChild(b);b.addEventListener('click',e=>{e.stopPropagation();haptic(12);initAudio();SFX.click();menuAction(it.a);});continue;}
   b.addEventListener('click',e=>{e.stopPropagation();haptic(12);initAudio();SFX.click();menuAction(it.a);});if(it.tile){if(!grid){grid=document.createElement('div');grid.className='grid';m.appendChild(grid);}grid.appendChild(b);}else m.appendChild(b);}
- if(d.ver){const v=document.createElement('div');v.className='ver';let ready=false;try{ready=localStorage.getItem('cv-offline')===APP_VERSION;}catch(e){}v.textContent='Verzió: v'+APP_VERSION+(ready?'  •  ✓ teljes játék letöltve, offline is megy':(navigator.onLine?'  •  letöltés a háttérben…':'  •  offline'));m.appendChild(v);}}
+ if(d.ver){const v=document.createElement('div');v.className='ver';let ready=false;try{ready=localStorage.getItem('cv-offline')===APP_VERSION;}catch(e){}v.textContent='Verzió: v'+APP_VERSION+(ready?'  ·  teljes játék letöltve, offline is megy':(navigator.onLine?'  •  letöltés a háttérben…':'  •  offline'));m.appendChild(v);}}
 function menuAction(a){
  if(a==='apa'){G.apaOpen=true;MENU_SIG='?';return;}
  if(a==='apaback'){G.apaOpen=false;MENU_SIG='?';return;}
@@ -364,8 +364,8 @@ function slotInfo(n){const sv=readSave(n);if(!sv)return 'Üres hely: új utazás
 function renderSaves(){const el=$('saves'),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
  el.querySelector('.list').innerHTML=[1,2,3].map(n=>{const pr=loadProf(n),on=n===SLOT,alb=Object.keys(pr.album||{}).length;
   return '<div class="slot'+(on?' on':'')+'"><div class="top"><input data-n="'+n+'" class="nm" maxlength="24" value="'+esc(pr.name)+'" aria-label="Név">'+(on?'<span class="badge">ezt játsszátok</span>':'<button data-a="use" data-n="'+n+'" class="use">Ezt játsszuk</button>')+'</div>'
-  +'<div class="inf">'+esc(slotInfo(n))+(alb?' · 🖼 '+alb+' képeslap':'')+(pr.easy?' · könnyű mód':'')+'</div>'
-  +'<div class="bt"><button data-a="dl" data-n="'+n+'">💾 Mentés fájlba</button><button data-a="sh" data-n="'+n+'">↗ Küldés</button><button data-a="im" data-n="'+n+'">📂 Betöltés fájlból</button><button data-a="del" data-n="'+n+'" class="del">Törlés</button></div></div>';}).join('');
+  +'<div class="inf">'+esc(slotInfo(n))+(alb?' · '+alb+' képeslap':'')+(pr.easy?' · könnyű mód':'')+'</div>'
+  +'<div class="bt"><button data-a="dl" data-n="'+n+'">'+ico('save')+' Mentés fájlba</button><button data-a="sh" data-n="'+n+'">'+ico('share')+' Küldés</button><button data-a="im" data-n="'+n+'">'+ico('folder')+' Betöltés fájlból</button><button data-a="del" data-n="'+n+'" class="del">Törlés</button></div></div>';}).join('');
  el.querySelectorAll('button[data-a]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const n=+b.dataset.n,a=b.dataset.a;haptic(10);
   if(a==='use'){setSlot(n);elog('info','Mentési hely: '+n);renderSaves();MENU_SIG='?';}else if(a==='dl')downloadSave(n);else if(a==='sh')shareSave(n);else if(a==='im')importSave(n);
   else if(a==='del'){if(!confirm('Biztosan törlöd: '+loadProf(n).name+'? Az utazás, a képeslapok és a rekordok is törlődnek.'))return;try{localStorage.removeItem(saveKey(n));localStorage.removeItem(profKey(n));}catch(_){}if(n===SLOT){PROF=loadProf();G.save=loadSave();}renderSaves();MENU_SIG='?';}}));
@@ -382,10 +382,10 @@ function cardCanvas(i,got){const dpr=Math.min(2,window.devicePixelRatio||1),w=78
  return c;}
 function fmtT(sec){sec=Math.round(sec||0);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h?h+' ó '+m+' p':m+' perc';}
 function openAlbum(){G.albumOpen=true;G.albumWasPaused=!!G.paused;if(G.state==='play')G.paused=true;const el=$('album'),st=PROF.stats||{},aw=PROF.awards||{},alb=PROF.album||{};
- el.querySelector('h3').textContent='🖼 '+PROF.name+': album és rekordok';
+ el.querySelector('h3').textContent=PROF.name+': album és rekordok';
  const grid=el.querySelector('.cards');grid.innerHTML='';LEGS.forEach((L,i)=>{const got=!!alb[i],d=document.createElement('div');d.className='card'+(got?'':' no');d.appendChild(cardCanvas(i,got));const t=document.createElement('span');t.textContent=L.to.split(' (')[0];d.appendChild(t);grid.appendChild(d);});
  el.querySelector('.ct').textContent=Object.keys(alb).length+' / '+LEGS.length;
- el.querySelector('.aw').innerHTML=AWARDS.map(a=>'<div class="a'+(aw[a[0]]?' on':'')+'"><b>'+a[1]+'</b><div><i>'+a[2]+'</i><small>'+a[3]+'</small></div></div>').join('');
+ el.querySelector('.aw').innerHTML=AWARDS.map(a=>'<div class="a'+(aw[a[0]]?' on':'')+'"><b>'+ico(a[1])+'</b><div><i>'+a[2]+'</i><small>'+a[3]+'</small></div></div>').join('');
  el.querySelector('.act').textContent=Object.keys(aw).length+' / '+AWARDS.length;
  const rows=[['Megtett út',fmt(Math.round(st.km||0))+' km'],['Teljesített szakaszok',(st.legs||0)+' (bírság nélkül: '+(st.cleanLegs||0)+')'],['Körutak haza',st.wins||0],['Játékidő',fmtT(st.playS)],['Legnagyobb sebesség',(st.vmax||0)+' km/h'],
   ['Elköltött pénz',fmt(Math.round(st.spent||0))+' Ft'],['Tankolások',st.refuels||0],['Boltlátogatások',st.shops||0],['Pihenők',st.rests||0],['Autómosások',st.washes||0],['Bírságok',st.fines||0],['Kerékcserék',st.fixes||0],['Totálkárok',st.totals||0]];
@@ -409,4 +409,5 @@ document.querySelectorAll('#settings input[type=range]').forEach(r=>r.addEventLi
  try{if(G.state==='play'&&P&&!G.paused&&!MG&&P.sub==='drive'){const r=cv.getBoundingClientRect(),q={x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};
   on=(G.chips||[]).some(c=>inRect(q,c.r))||inRect(q,MONEY_R)||(G.helpBtn&&inRect(q,G.helpBtn))||!!tapPOI(typeof tiltOn==='function'&&tiltOn()?{x:q.x,y:q.y-scrDy(q.x)}:q);}}catch(err){}
  const c=on?'pointer':'';if(cv.style.cursor!==c)cv.style.cursor=c;});}
+document.querySelectorAll('[data-ico]').forEach(e=>{if(!e.firstChild)e.innerHTML=ico(e.dataset.ico);});
 window.APP_OK=true;

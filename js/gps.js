@@ -9,7 +9,7 @@ const GPS_CC={HU:'Magyarország',AT:'Ausztria',SI:'Szlovénia',HR:'Horvátorszá
 const GPS_LAND=[['Magyarország',47.1,19.4],['Ausztria',47.5,14.3],['Szlovénia',46.1,14.8],['Horvátország',45.5,16.2],['Olaszország',42.9,12.5],['Franciaország',46.6,2.4],['Spanyolország',40.2,-3.6],['Portugália',39.7,-8.1],
  ['Belgium',50.6,4.6],['Hollandia',52.3,5.7],['Németország',51.0,10.3],['Dánia',56.0,9.2],['Lengyelország',52.1,19.3],['Csehország',49.8,15.4],['Szlovákia',48.7,19.6],['Svájc',46.8,8.2],['Románia',45.9,24.9],['Szerbia',44.0,20.8],
  ['Bosznia-Hercegovina',44.2,17.8],['Egyesült Királyság',53.0,-1.6],['Írország',53.2,-8.0],['Svédország',57.6,14.8],['Norvégia',60.2,8.8],['Ukrajna',49.2,30.0],['Fehéroroszország',53.5,27.8],['Litvánia',55.3,23.9],['Görögország',39.6,21.9],['Bulgária',42.7,25.3]];
-const GPS_ICON={fuel:'⛽',rest:'🅿️',burger:'🍔',garage:'🔧',wash:'🧽',hiper:'🛒',kis:'🏪',trafik:'🗞️',ujsag:'🗞️',jatszo:'🎳',town:'🏘️',flag:'🏁'};
+const GPS_ICON={fuel:'fuel',rest:'parking',burger:'burger',garage:'wrench',wash:'drop',hiper:'cart',kis:'shop',trafik:'news',ujsag:'news',jatszo:'bowling',town:'town',flag:'flag'};
 const MY=lat=>Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))*180/Math.PI;
 const IMY=y=>(2*Math.atan(Math.exp(y*Math.PI/180))-Math.PI/2)*180/Math.PI;
 const gpsX=lon=>GV.w/2+(lon-GV.cx)*GV.z,gpsY=my=>GV.h/2-(my-GV.cy)*GV.z;
@@ -82,7 +82,7 @@ function gpsDraw(now){const cv2=$('gpsc'),g=cv2.getContext('2d'),w=GV.w,h=GV.h,d
  if(z>=200&&gpsLive()){const seen={},sel=P.auto&&P.auto.p;g.textAlign='center';g.textBaseline='middle';g.font='13px '+GV.ff;const ps=sel?[sel].concat(LEG.pois.filter(p=>p!==sel)):LEG.pois;for(const p of ps){if(p.type==='veda'||!GPS_ICON[p.type])continue;const pk=pxToKm(LEG,p.x);if(pk<km-0.3)continue;
   const q=gpsPos(G.leg,pk),x=gpsX(q[1]),y=gpsY(MY(q[0]));if(x<-20||x>w+20||y<-20||y>h+20)continue;const key=Math.round(x/22)+'|'+Math.round(y/22);if(seen[key])continue;seen[key]=1;
   if(p===sel){g.fillStyle='rgba(46,170,90,0.35)';g.beginPath();g.arc(x,y,16,0,TAU);g.fill();}
-  g.fillStyle='rgba(0,0,0,0.25)';g.beginPath();g.arc(x,y+1.5,10,0,TAU);g.fill();g.fillStyle='#ffffff';g.beginPath();g.arc(x,y,10,0,TAU);g.fill();g.strokeStyle=p===sel?'#2eaa5a':C.rt;g.lineWidth=p===sel?2.6:1.6;g.stroke();g.fillStyle='#000';g.fillText(GPS_ICON[p.type],x,y+0.5);occ.push([x-10,y-10,20,20]);GV.hits.push({x:x,y:y,p:p});}}
+  g.fillStyle='rgba(0,0,0,0.25)';g.beginPath();g.arc(x,y+1.5,10,0,TAU);g.fill();g.fillStyle='#ffffff';g.beginPath();g.arc(x,y,10,0,TAU);g.fill();g.strokeStyle=p===sel?'#2eaa5a':C.rt;g.lineWidth=p===sel?2.6:1.6;g.stroke();icoDraw(g,GPS_ICON[p.type],x,y,13,'#26303f');occ.push([x-10,y-10,20,20]);GV.hits.push({x:x,y:y,p:p});}}
  // városok
  const ends=new Set(LEGS.flatMap(L2=>[L2.from.split(',')[0],L2.to.split(' (')[0]])),onRoute=new Set(LEGS.flatMap(L2=>L2.path));
  const list=[];for(const nm in GEOC){const rk=ends.has(nm)?0:onRoute.has(nm)?1:2;if(rk===1&&z<45||rk===2&&z<150)continue;const c=GEOC[nm],x=gpsX(c[1]),y=gpsY(MY(c[0]));if(x<-60||x>w+60||y<-20||y>h+20)continue;list.push([rk,nm,x,y]);}
@@ -124,7 +124,7 @@ function gpsInfo(){const L=LEGS[G.leg],km=gpsKm(),rem=Math.max(0,L.km-km),tot=LE
   +'<div class="row"><span>'+(gpsLive()?Math.round(Math.abs(P.kmh||0))+' km/h':'Indulásra kész')+'</span><span>Érkezés: <b>'+gpsEta(rem)+'</b></span></div>'
   +'<div class="row mut" style="margin-top:4px;white-space:nowrap"><span>'+(G.leg+1)+'/'+LEGS.length+'. szakasz</span><span>Össz: '+fmt(done)+' / '+fmt(tot)+' km</span></div>'
   +'<div class="bar" style="height:4px"><i style="width:'+(done/tot*100).toFixed(1)+'%;background:#e8a317"></i></div>'
-  +'<div class="tg">Következő megállók ▾</div><ul>'+li.map((x,n)=>'<li data-k="'+x.k.toFixed(3)+'"><span>'+x.i+' '+esc(x.n)+'</span><b>'+fd(x.d)+'</b></li>').join('')+'</ul>';
+  +'<div class="tg">Következő megállók ▾</div><ul>'+li.map((x,n)=>'<li data-k="'+x.k.toFixed(3)+'"><span>'+ico(x.i)+' '+esc(x.n)+'</span><b>'+fd(x.d)+'</b></li>').join('')+'</ul>';
  $('gpsInfo').querySelectorAll('li').forEach(el=>el.addEventListener('click',()=>{const q=gpsPos(G.leg,+el.dataset.k);gpsFree();gpsSet(q[1],MY(q[0]),Math.max(GV.z,420),true);haptic(10);}));
  const tg=$('gpsInfo').querySelector('.tg');tg.addEventListener('click',()=>{$('gpsInfo').classList.toggle('full');tg.textContent='Következő megállók '+($('gpsInfo').classList.contains('full')?'▴':'▾');});}
 
