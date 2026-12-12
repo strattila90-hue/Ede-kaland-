@@ -44,7 +44,13 @@ async def main():
         # 3) végig az idősíkokon: mindegyikben kép, feladat-ellenőrzés, aztán megvan az üzemanyag -> tovább
         async def go(to,tmo=25000):
             await pg.evaluate("TM.fuel=3;P.kmh=92;P.cruise=90;G.trip.hp=100;")
-            await pg.wait_for_function("TM.era===%r&&!TM.fx"%to,timeout=tmo)
+            # a lassú korabeli járművet (postakocsi, veterán autó, teherautó) meg kell előzni, különben nincs meg a 88 km/h
+            for _ in range(tmo//250):
+                if await pg.evaluate("TM.era===%r&&!TM.fx"%to):break
+                await pg.evaluate("""(()=>{if(TM.fx||P.sub!=='drive')return;const busy=l=>TM.ents.some(e=>e.k==='veh'&&e.lane===l&&e.x-P.dist>-60&&e.x-P.dist<260);
+                  if(busy(P.lane)){const l=[1,2,0].find(l=>l!==P.lane&&!busy(l));if(l!==undefined){P.lane=l;P.y=LANE[l];P.vy=0;}}})()""")
+                await pg.wait_for_timeout(250)
+            await pg.wait_for_function("TM.era===%r&&!TM.fx"%to,timeout=2000)
             await pg.wait_for_timeout(1600);await pg.screenshot(path=OUT+'time_'+to+'.png')
         for to in ['stone','west','ww2','s70','s90','future','nano']:
             await go(to)
