@@ -1,18 +1,18 @@
 {
- "version": "2.56.1",
+ "version": "2.57.0",
  "apk": 3,
  "files": {
-  "index.html": 62257,
+  "index.html": 62985,
   "manifest.webmanifest": 863,
   "sw.js": 1503,
   "js/core.js": 35313,
   "js/geo.js": 22119,
   "js/radio.js": 10650,
-  "js/map.js": 10735,
+  "js/map.js": 10729,
   "js/gps.js": 22824,
   "js/geohd.js": 121325,
   "js/car.js": 108190,
-  "js/world.js": 111252,
+  "js/world.js": 123208,
   "js/towns.js": 54865,
   "js/minigames.js": 32338,
   "js/shops.js": 33038,
@@ -20,10 +20,10 @@
   "js/wreck.js": 55861,
   "js/time.js": 49188,
   "js/eras.js": 78486,
-  "js/game.js": 190791,
-  "js/app.js": 60699,
-  "icons/icon-192.png": 20976,
-  "icons/icon-512.png": 61943,
-  "icons/icon-maskable-512.png": 88289
+  "js/game.js": 191016,
+  "js/app.js": 61358,
+  "icons/icon-192.png": 64616,
+  "icons/icon-512.png": 357052,
+  "icons/icon-maskable-512.png": 261938
  }
 }

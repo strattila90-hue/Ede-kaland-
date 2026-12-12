@@ -28,7 +28,7 @@ function drawMiniMap(g,r,leg,frac,t){const v=MAPVIEW;g.save();rrect(g,r[0],r[1],
  g.restore();g.strokeStyle='rgba(255,255,255,0.35)';g.lineWidth=0.8;rrect(g,r[0],r[1],r[2],r[3],7);g.stroke();}
 function drawBigMap(g,leg,frac,t,anim){const r=[8,22,W-16,H-82],v=MAPVIEW;frr(g,'#0b0f17',0,0,W,H,0);g.save();rrect(g,r[0],r[1],r[2],r[3],8);g.clip();g.drawImage(landImage(r,v,'big'),r[0],r[1],r[2],r[3]);
  const pr=mapProj(v,r);drawRoute(g,pr,leg,frac,1.6);
- const names=['Komárom'].concat(LEGS.map(L=>L.to.split(' (')[0]));
+ const names=[HOME].concat(LEGS.map(L=>L.to.split(' (')[0]));
  for(let i=0;i<=LEGS.length;i++){const c=LIVE_XY[i],q=pr(c[0],c[1]);disc(g,i<=leg?'#ff4d4d':'#ffffff',q[0],q[1],2);}
  // feliratok: előbb az aktuális szakasz két vége, a többi csak ha nem takar
  const occ=[],ord=[leg,leg+1];for(let i=0;i<LEGS.length;i++)if(i!==leg&&i!==leg+1)ord.push(i);

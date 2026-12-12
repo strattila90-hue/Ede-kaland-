@@ -173,7 +173,7 @@ function menuDef(){const s=G.state;if(G.ledger||G.gps||G.elogOpen||G.keysOpen||G
    {a:'apaback',l:'Vissza a főmenübe',ic:'◀',c:'back'}],ver:false};}
   const it=[],has=!!(G.save&&(G.save.leg>0||G.save.dist>0));
   if(has){const m=titleOpts().find(o=>o.a==='cont').l.match(/^(.*?) \((.*)\)$/);it.push({a:'cont',l:m?m[1]:'Folytatás',sub:m?m[2]:'',ic:'▶',c:'hero',grp:'hrow'});}
-  it.push({a:'new',l:has?'Új játék':'Új utazás',sub:has?'mindent elölről':'Komárom, Táncsics Mihály utca',ic:'🚐',c:has?'hero2':'hero',grp:'hrow'});
+  it.push({a:'new',l:has?'Új játék':'Új utazás',sub:has?'mindent elölről':homeLabel(PROF.home||'Komárom'),ic:'🚐',c:has?'hero2':'hero',grp:'hrow'});
   it.push({a:'apa',l:'Apa garázsa',sub:'Törésteszt, autó, utasok',ic:'🔧',c:'apa'});
   it.push({a:'album',l:'Album',sub:Object.keys(PROF.album||{}).length+'/'+LEGS.length+' rekord',ic:'🖼',tile:1},{a:'saves',l:'Mentések',sub:typeof PROF!=='undefined'?PROF.name:'',ic:'💾',tile:1},{a:'settings',l:'Beállítások',sub:PROF.easy?'könnyű mód':'hang, akku',ic:'⚙',tile:1});
   it.push({a:'music',l:'Zene',sub:musicOn?'be':'ki',ic:'♪',tile:1},{a:'share',l:'Megosztás',ic:'↗',tile:1},{a:'shareapk',l:'APK küldése',sub:'telepítőfájl',ic:'📲',tile:1},{a:'update',l:'Frissítés',sub:updLabel.replace(/^Frissítés:? ?/,''),ic:'⟳',fill:1,tile:1,c:newVer?'new':''});
@@ -204,17 +204,18 @@ function crewRender(){const el=document.getElementById('crew');if(!el)return;con
  const n=crewCount(c);el.querySelector('.cnt').textContent=n+' ember utazik'+(n===1?' (Apa egyedül)':n===5?' (az egész család)':'');}
 function openCrew(isNew){CREW_NEW=!!isNew;CREW_SEL=crewDef();G.crewOpen=true;MENU_SIG='?';let el=document.getElementById('crew');
  if(!el){el=document.createElement('div');el.id='crew';el.innerHTML='<div class="box"><div class="hd"><h3>Ki utazik?</h3><p>Válaszd ki, hányan induljatok neki a nagy útnak. Koppints a családtagokra! Apa vezet, ő mindig jön.</p></div><div class="cards">'+
-  CREW_INFO.map(([w,n,s])=>'<button class="cc" data-w="'+w+'"><canvas></canvas><b>'+n+'</b><small>'+s+'</small><i class="chk">'+(w==='apa'?'🔒':'✓')+'</i></button>').join('')+
-  '</div><div class="cnt"></div><div class="act"><button class="cbk">Mégse</button><button class="cgo">Indulás 🚐</button></div></div>';document.body.appendChild(el);
+  CREW_INFO.map(([w,n,s])=>'<button class="cc" data-w="'+w+'"><canvas></canvas><b>'+n+'</b><small>'+s+'</small><i class="chk">'+(w==='apa'?'<svg viewBox="0 0 12 12" width="11" height="11"><rect x="2" y="5.5" width="8" height="5.5" rx="1.2" fill="currentColor"/><path d="M3.8 5.5V4a2.2 2.2 0 0 1 4.4 0v1.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>':'<svg viewBox="0 0 12 12" width="11" height="11"><path d="M2.5 6.3l2.4 2.4 4.6-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>')+'</i></button>').join('')+
+  '</div><label class="home"><span>Honnan indultok?</span><select id="homeSel">'+HOME_LIST.map(n=>'<option value="'+n+'">'+n+'</option>').join('')+'</select></label>'+
+  '<div class="cnt"></div><div class="act"><button class="cbk">Mégse</button><button class="cgo">Indulás</button></div></div>';document.body.appendChild(el);
   ['pointerdown','touchstart'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
   el.addEventListener('click',e=>{e.stopPropagation();if(e.target===el){closeCrew();SFX.click();}});
   el.querySelectorAll('.cc').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();initAudio();const w=b.dataset.w;
    if(w==='apa'){haptic(30);SFX.alarm();b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');toast('Apa vezet, nélküle nem megy az autó!');return;}
    CREW_SEL[w]=CREW_SEL[w]?0:1;haptic(10);SFX.click();b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');crewRender();}));
   el.querySelector('.cbk').addEventListener('click',e=>{e.stopPropagation();SFX.click();closeCrew();});
-  el.querySelector('.cgo').addEventListener('click',e=>{e.stopPropagation();haptic(15);initAudio();SFX.pick();PROF.crew=Object.assign({},CREW_SEL);saveProf();G.crewPick=Object.assign({},CREW_SEL);const nw=CREW_NEW;closeCrew();
-   if(nw){G.crewOk=true;menuAction('new');G.crewOk=false;}else toast('Elmentve: '+crewCount(CREW_SEL)+' ember utazik az új játékban.');});}
- el.querySelector('.cgo').textContent=CREW_NEW?'Indulás 🚐':'Kész ✓';
+  el.querySelector('.cgo').addEventListener('click',e=>{e.stopPropagation();haptic(15);initAudio();SFX.pick();PROF.crew=Object.assign({},CREW_SEL);PROF.home=el.querySelector('#homeSel').value;G.homePick=PROF.home;saveProf();G.crewPick=Object.assign({},CREW_SEL);const nw=CREW_NEW;closeCrew();
+   if(nw){G.crewOk=true;menuAction('new');G.crewOk=false;}else toast('Elmentve: '+crewCount(CREW_SEL)+' ember, indulás: '+PROF.home+'.');});}
+ el.querySelector('.cgo').textContent=CREW_NEW?'Indulás':'Kész';el.querySelector('#homeSel').value=PROF.home in HOMES?PROF.home:'Komárom';
  el.querySelectorAll('.cc').forEach(b=>crewPortrait(b.querySelector('canvas'),b.dataset.w));crewRender();el.classList.add('open');}
 function closeCrew(){G.crewOpen=false;const el=document.getElementById('crew');if(el)el.classList.remove('open');MENU_SIG='?';}
 /* ---- költségnapló ---- */
@@ -358,7 +359,7 @@ $('saveFile').addEventListener('change',async()=>{const f=$('saveFile').files[0]
   if(d.prof)localStorage.setItem(profKey(n),JSON.stringify(d.prof));
   if(n===SLOT){PROF=loadProf();G.save=loadSave();}elog('info','Mentés betöltve fájlból ('+n+'. hely, v'+(d.ver||'?')+')');toast('Betöltve: '+loadProf(n).name,3000);renderSaves();MENU_SIG='?';}
  catch(e){toast('Ez a fájl nem tölthető be ('+(e&&e.message||'hiba')+').',4000);}});
-function slotInfo(n){const sv=readSave(n);if(!sv)return 'Üres hely: új utazás Komáromból';const L=LEGS[Math.min(sv.leg,LEGS.length-1)],t=sv.trip||{},d=sv.trip&&sv.trip.savedAt?new Date(sv.trip.savedAt):null,pad=x=>String(x).padStart(2,'0');
+function slotInfo(n){const sv=readSave(n);if(!sv)return 'Üres hely: új utazás';const L=LEGS[Math.min(sv.leg,LEGS.length-1)],t=sv.trip||{},d=sv.trip&&sv.trip.savedAt?new Date(sv.trip.savedAt):null,pad=x=>String(x).padStart(2,'0');
  return (sv.leg+1)+'/'+LEGS.length+'. szakasz: '+L.from.split(',')[0]+' > '+L.to.split(' (')[0]+' · '+fmt(Math.round(t.km||0))+' km · '+fmt(Math.round(t.money||0))+' Ft'+(d?' · '+pad(d.getMonth()+1)+'.'+pad(d.getDate())+'. '+pad(d.getHours())+':'+pad(d.getMinutes()):'');}
 function renderSaves(){const el=$('saves'),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
  el.querySelector('.list').innerHTML=[1,2,3].map(n=>{const pr=loadProf(n),on=n===SLOT,alb=Object.keys(pr.album||{}).length;
@@ -376,7 +377,7 @@ $('savesClose').addEventListener('click',e=>{e.stopPropagation();closeSaves();})
 /* ---- album, útinapló, kitüntetések ---- */
 function cardCanvas(i,got){const dpr=Math.min(2,window.devicePixelRatio||1),w=78,h=94,c=document.createElement('canvas');c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.width=w+'px';c.style.height=h+'px';
  const g=c.getContext('2d');const L=LEGS[i];
- if(got){g.setTransform(dpr*w/156,0,0,dpr*h/188,0,0);try{drawLandmark(g,LMK[L.to]!==undefined?LMK[L.to]:0,0,0,156,188);}catch(e){g.fillStyle='#3a4152';g.fillRect(0,0,156,188);}}
+ if(got){g.setTransform(dpr*w/156,0,0,dpr*h/188,0,0);try{drawLandmark(g,lmkOf(L.to),0,0,156,188);}catch(e){g.fillStyle='#3a4152';g.fillRect(0,0,156,188);}}
  else{g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#232937';g.fillRect(0,0,w,h);g.fillStyle='#3a4254';g.font='800 34px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('?',w/2,h/2-4);}
  return c;}
 function fmtT(sec){sec=Math.round(sec||0);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h?h+' ó '+m+' p':m+' perc';}

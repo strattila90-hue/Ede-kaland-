@@ -1,6 +1,6 @@
 # Telepítési útmutató – Családi Vakáció
 
-Családi Vakáció: oldalnézetes autós kalandjáték. Egy ötfős család Komáromból indul, és egy egyterű autóval bejárja Európát: 22 szakasz, kb. 9700 km, 14 ország. A távolság, a tankolás és a költségek (forintban) valósághűek. Van benne törésteszt, roncsoló műhely és időgép is.
+Családi Vakáció: oldalnézetes autós kalandjáték. Egy ötfős család egy választható magyar városból (alapból Komáromból) indul, és egy egyterű autóval bejárja Európát: 22 szakasz, kb. 9700 km, 14 ország. A távolság, a tankolás és a költségek (forintban) valósághűek. Van benne törésteszt, roncsoló műhely és időgép is.
 
 - **Android-alkalmazás (APK):** https://github.com/strattila90-hue/Ede-kaland-/releases/download/apk/csaladi-vakacio.apk
 - **Webes változat (iPhone, iPad, számítógép):** https://strattila90-hue.github.io/Ede-kaland-/

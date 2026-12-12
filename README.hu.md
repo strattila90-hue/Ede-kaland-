@@ -1,16 +1,16 @@
-[🇬🇧 English](README.md) · 🇭🇺 Magyar
+[English](README.md) · Magyar
 
 ![Családi Vakáció – játékmenet](docs/demo.gif)
 
-### [▶ Játék indítása](https://strattila90-hue.github.io/Ede-kaland-/) · [📱 APK letöltése](https://github.com/strattila90-hue/Ede-kaland-/releases/download/apk/csaladi-vakacio.apk)
+### [▶ Játék indítása](https://strattila90-hue.github.io/Ede-kaland-/) · [APK letöltése](https://github.com/strattila90-hue/Ede-kaland-/releases/download/apk/csaladi-vakacio.apk)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Last commit](https://img.shields.io/github/last-commit/strattila90-hue/Ede-kaland-)](https://github.com/strattila90-hue/Ede-kaland-/commits) [![Repo size](https://img.shields.io/github/repo-size/strattila90-hue/Ede-kaland-)](https://github.com/strattila90-hue/Ede-kaland-) ![PWA](https://img.shields.io/badge/PWA-installable-5a0fc8) ![No build step](https://img.shields.io/badge/build-none-blue) ![Vanilla JS](https://img.shields.io/badge/vanilla-JS%20%2B%20canvas-f7df1e)
 
-> ⭐ Ha tetszik a játék, adj neki egy csillagot a GitHubon, sokat segít!
+> Ha tetszik a játék, adj neki egy csillagot a GitHubon, sokat segít!
 
 ---
 
-# 🚐 Családi Vakáció – v2.56.1
+# Családi Vakáció – v2.57.0
 
 <img src="icons/icon-192.png" width="96" alt="Ikon">
 
@@ -20,13 +20,17 @@
 |---|---|---|---|
 | ![Főmenü](docs/bemutato/1-fomenu.jpg) | ![Országút](docs/bemutato/2-orszagut.jpg) | ![Falu](docs/bemutato/3-falu.jpg) | ![Apa garázsa](docs/bemutato/4-apa-garazsa.jpg) |
 
-📖 **Telepítési útmutató:** [TELEPITES.md](TELEPITES.md)
+**Telepítési útmutató:** [TELEPITES.md](TELEPITES.md)
 
-Családi autós kalandjáték. A család **Komáromból, a Táncsics Mihály utcából** indul, és bejárja Európát, valós távolságokon és valós fogyasztással, **forintban** számolva.
+Családi autós kalandjáték. A család alapból **Komáromból, a Táncsics Mihály utcából** indul (de 19 magyar város közül bármelyik választható), és bejárja Európát, valós távolságokon és valós fogyasztással, **forintban** számolva.
 
 A játék telepíthető alkalmazás (PWA): telefonon a kezdőképernyőre tehető és internet nélkül is fut.
 
-## 👨‍👩‍👧‍👧 A család és az autó
+## Honnan indultok? (v2.57)
+
+Az új utazás előtt, a „Ki utazik?” ablakban kiválasztható a kiinduló város: Békéscsaba, Budapest, Debrecen, Eger, Győr, Kaposvár, Kecskemét, Komárom, Miskolc, Nyíregyháza, Pécs, Sopron, Szeged, Székesfehérvár, Szolnok, Szombathely, Tatabánya, Veszprém vagy Zalaegerszeg. Az első szakasz innen vezet a Balatonhoz (Siófokra), az utolsó Bécsből ide hoz haza, valós utakon és kilométerekkel (pl. Szegedről az M5-ön, Kecskeméten és Dunaföldváron át 234 km, hazafelé Bécsből 423 km). A választás az utazással együtt mentődik.
+
+## A család és az autó
 
 **Felolvasás, nemek szerint:** amit a családtagok mondanak (a szövegbuborékok), azt a telefon saját magyar hangja fel is olvassa. Ha a készüléken van férfi és női magyar hang is, **Apa és kis Atti a férfi**, **Anya, Anna és Petra a női** hangot kapja. Ha csak egy magyar hang van (sok Androidon így van), a hangmagasság választja szét őket: Apa mély, Anya közepes, Anna és Petra magasabb, kis Atti a legmagasabb, a gyerekek kicsit hadarnak is. A számokat és mértékegységeket kiolvassa (130 kilométer per óra, 500 forint). Beszéd közben a rádió lehalkul. Szünetben, menüben és háttérben elhallgat. Offline is megy, ha a telefonon le van töltve a magyar hang (Beállítások > Szövegfelolvasás).
 
@@ -47,13 +51,13 @@ A játék telepíthető alkalmazás (PWA): telefonon a kezdőképernyőre tehet�
 
 A fogyasztás a sebességtől, a gyorsítástól, az út típusától, a hótól és a hegyektől függ. A műszerfal mutatja a pillanatnyi és az átlagfogyasztást.
 
-## ⏱️ Valós távolság és idő
+## Valós távolság és idő
 
 A játékbeli kilométer **kétszer olyan gyorsan telik** (v2.43), mint a valóságban: 90 km/h-val 1 km 20 másodperc, így Komáromtól Bábolnáig kb. 8 perc, Komáromtól Siófokig kb. egy óra. A teljes út kb. 9 700 km, így sokkal messzebbre el lehet jutni.
 
 A játék 10 másodpercenként (és háttérbe kerüléskor) automatikusan menti az állást, így az út több napon át is folytatható. Ha a telefon tárhelyén a hibanapló vagy egy utazás-profil megsérül, a játék akkor is elindul (v2.46.1), a sérült részt üresen kezdi. A főmenüben választható **Gyorsított (5x)** utazás is (ennél gyorsabb nincs), de alapból valós idővel megy. A megtett utat a mentés kilométerben tárolja, így egy elkezdett utazásban a km és a méter sosem vész el és nem ugrik, akkor sem, ha közben átállítod a gyorsítást. A kijelzett megtett út méterre pontos: 90 km/h-val 50 métert teszel meg másodpercenként (1 km = 20 mp), és a kijelző a métereket is mutatja (pl. 10,305 / 167 km). Gyorsított és turbó módban a táv rövidebbre van sűrítve, ezért ilyenkor a kijelző mellett ott a szorzó (5x, 20x).
 
-## 🤝 Találkozások az idősíkokban (v2.46)
+## Találkozások az idősíkokban (v2.46)
 
 Az idősíkok **4 km hosszúak** lettek, és sokkal élőbbek:
 
@@ -69,7 +73,7 @@ Az idősíkok **4 km hosszúak** lettek, és sokkal élőbbek:
 - **Járókelők és állatok** a járdán, korhűen: kis dínók, ősemberek fáklyával, szarvasok, cowboyok és lovak, kabátos járókelők, macska, galambok, afrós táncosok, turisták, kutyák, lebegődeszkás emberek, robotok, robotkutyák, hologramok. Dudára az állatok elszaladnak.
 - **Korabeli járművek a sávokban**, amelyeket meg kell előzni: postakocsi lovakkal (1888), katonai teherautó (1944), veterán autók (1975), stúdiótúra-kisvonat (Filmváros), lebegő autók (2126).
 
-## ⌛ Időutazás 8 idősíkon (v2.45)
+## Időutazás 8 idősíkon (v2.45)
 
 Az időgép most egymás után **8 idősíkon** viszi át a családot, mindegyik 4 km hosszú (v2.46 óta):
 
@@ -79,20 +83,20 @@ Minden idősíkban **3 időüzemanyagot** kell összegyűjteni a sávokban, csak
 
 | Idősík | Időüzemanyag | Feladat |
 |---|---|---|
-| 🦖 Krétakor | borostyán (+8 000 Ft) | menekülés a T-rex elől, láva a végén |
-| 🦣 Kőkorszak | tűzkő | mamutcsorda kel át az úton: meg kell állni és kivárni (különben ütközés) |
-| 🌵 Vadnyugat, 1888 | aranyrög | guruló ördögszekerek: sávváltással kikerülni; gőzmozdony, szalon, seriff |
-| 🔦 1944 | benzinkanna | elsötétítés: ha égő lámpával ér a fénycsóva, elveszel egy kannát, kapcsold le a lámpát (L) |
-| 🪩 1975 | benzinjegy | olajválság („NINCS BENZIN”), lassú veterán autók: előzd meg őket |
-| 🎬 Filmváros, 1995 | filmtekercs | kaszkadőrjelenet: a bóják között 60–80 km/h → +1 tekercs és 20 000 Ft gázsi (kitalált filmcímek) |
-| 🛸 2126 | energiacella | ingyenes nano-szerviz kapu, lebegés, repülő autók |
-| 🔷 Nanokor, 2500 | nanomag | nanorobot-felhők: ha elérnek, elnyelnek egy nanomagot |
+| Krétakor | borostyán (+8 000 Ft) | menekülés a T-rex elől, láva a végén |
+| Kőkorszak | tűzkő | mamutcsorda kel át az úton: meg kell állni és kivárni (különben ütközés) |
+| Vadnyugat, 1888 | aranyrög | guruló ördögszekerek: sávváltással kikerülni; gőzmozdony, szalon, seriff |
+| 1944 | benzinkanna | elsötétítés: ha égő lámpával ér a fénycsóva, elveszel egy kannát, kapcsold le a lámpát (L) |
+| 1975 | benzinjegy | olajválság („NINCS BENZIN”), lassú veterán autók: előzd meg őket |
+| Filmváros, 1995 | filmtekercs | kaszkadőrjelenet: a bóják között 60–80 km/h → +1 tekercs és 20 000 Ft gázsi (kitalált filmcímek) |
+| 2126 | energiacella | ingyenes nano-szerviz kapu, lebegés, repülő autók |
+| Nanokor, 2500 | nanomag | nanorobot-felhők: ha elérnek, elnyelnek egy nanomagot |
 
 Új kitüntetés: **Időutazó család** (mind a 8 idősík egy úton, haza 2026-ba).
 
-## ⌛ Időgép: dínók és 2126 (v2.44)
+## Időgép: dínók és 2126 (v2.44)
 
-Apa garázsában (vagy a Szünet menüben) az **🚘 Autó dizájn** gombbal lehet autót váltani. A **Kronosz időgép** dizájn ezüst karosszériás, a tetőn rézszínű tekercsekkel felszerelt Kronomodul, kábelek, kerékjárati krómívek és kék LED-csík.
+Apa garázsában (vagy a Szünet menüben) az **Autó dizájn** gombbal lehet autót váltani. A **Kronosz időgép** dizájn ezüst karosszériás, a tetőn rézszínű tekercsekkel felszerelt Kronomodul, kábelek, kerékjárati krómívek és kék LED-csík.
 
 - **Indulás:** gyorsíts **88 km/h-ra, és tartsd ott 5 másodpercig** (a tempomat 90-en is jó). Közben a bal oldali **KRONO** panel számol vissza, a kékes sáv egyre gyorsabban fut végig az autón, a kerékjárati ívek felvillannak, elektromos ívek pattognak, és a kerekek mögött **fényes lángcsóva** jelenik meg. Az 5. másodpercnél fehér villanás: az autó eltűnik, az úton két **égő nyom** marad, majd az **időalagútban** pörög az évszámláló.
 - **Krétakor (66 millió éve, 2 km):** földút, füstölgő vulkán, repülő pteroszauruszok, hosszú nyakú dínók, legelésző triceratopszok, tojásos fészek. A sávokban **borostyán** (8 000 Ft darabja). 0,8 km-nél egy **T-rex** ered a nyomodba: ha lassú vagy, beleharap a csomagtartóba (sérülés, -1 kedv), a duda egy pillanatra megijeszti. Ha a bal szélen nem látszik, egy jelző mutatja, milyen messze van.
@@ -102,7 +106,7 @@ Apa garázsában (vagy a Szünet menüben) az **🚘 Autó dizájn** gombbal leh
 - **Új dizájnok:** a krétakor után nyílik a **Kréta-szafari** (homokszín tigriscsíkokkal, tetőlámpasorral, gallytörővel, légbeömlő csővel), 2126 után a **Lebegő 2126** (gyöngyházfehér, neoncsíkos, mindig lebeg, és időutazásra is képes).
 - Kitüntetések: **Dínók között**, **A jövő utasa**, **Borostyánvadász** (10 borostyán).
 
-## 🆕 Újdonságok (v2.43)
+## Újdonságok (v2.43)
 
 - **Rendőri traffipax az út szélén:** a rendőr a padkán / járdán áll (nem a sávban), mellette **háromlábú traffipax** és láthatósági mellényes rendőr. Kb. **600 méterrel előre jelez** a játék (hangjelzés, felirat, a család is szól), a kijelzőn végig látszik a távolság és a sebességhatár; ha 200 méterrel előtte még gyorsan mész, újra figyelmeztet. Gyorshajtásnál villan a traffipax.
 - **Élethűbb balesetek:** két összetört autó (gyűrött orr / oldal, felnyílt motorháztető, pókhálósra tört szélvédő, vészvillogó), az egyik **ég** és sűrű fekete füstöt ereget; a **tűzoltóautóból** (létra, redőnyös szertár, kék villogó) tűzoltó tömlővel **olt**, a láng lassan kialszik, a füstből fehér gőz lesz. A mentőnél **sérültek**: hordágyon fekvő, takaróval, és egy fóliatakaróba bugyolált, akit mentős lát el. Törmelék (üvegszilánk, lökhárító-darabok, olajfolt) az úton, a forgalmat rendőr irányítja, előtte **dugó**: a nyitott sávokban araszolnak az autók. Ha nekimész egy autónak, az is összetörik, megáll vészvillogóval, füstölhet, és törmelék marad utána.
@@ -110,13 +114,13 @@ Apa garázsában (vagy a Szünet menüben) az **🚘 Autó dizájn** gombbal leh
 - **Minden település más:** az épületek országonként a helyi stílusban épülnek (magyar, osztrák, cseh, lengyel, német favázas, dán színes, holland lépcsős oromzatú, francia manzárdtetős, olasz, spanyol, portugál csempés...), a színek és a magasságok a település nevéből számolódnak, így **nincs két egyforma falu**. Minden városnak saját **nevezetessége** van (pl. Komárom: Monostori erőd és az Erzsébet híd, Siófok: víztorony, Keszthely: Festetics-kastély, Velence: Szent Márk-harangtorony és Rialto, Róma: Colosseum, Párizs: Eiffel-torony és Diadalív, Brüsszel: Atomium, Berlin: Brandenburgi kapu és tévétorony, Prága: Týn-templom és Károly híd, Bécs: Stephansdom és óriáskerék, Barcelona: Sagrada Família, Lisszabon: Belém-torony és a 28-as villamos...). A falvaknak saját templomuk van (országonként más toronnyal) és egy egyedi látnivalójuk (víztorony a falu nevével, szobor, szökőkút, szélmalom, kereszt, emlékmű, májusfa, buszmegálló), az ismert falvakban a valódi nevezetesség (Bábolna: ménes, Balatonboglár: gömbkilátó, Kranjska Gora: síugrósánc, Vršič: orosz kápolna, Mikulov: vár, Medinaceli: római diadalív...).
 - **Segítség kézfogással:** a bajba jutott autós mellett nincs többé minijáték: elég megállni **mögötte vagy előtte** a szélső sávban, és megnyomni a **SEGÍTEK** gombot (vagy Entert). Apa kiszáll, kezet fog vele, kapsz egy kis jutalmat és +1 kedvet.
 
-## 🌍 Európa körút (22 szakasz, kb. 9 700 km, 14 ország)
+## Európa körút (22 szakasz, kb. 9 700 km, 14 ország)
 
 Komárom → Siófok → Keszthely → Zágráb → Ljubljana → (a Vršič-hágón át, 1611 m) → Velence → Firenze → Róma → Nizza (a Ligur-tenger partján) → Barcelona → Madrid → Lisszabon → Bordeaux → Párizs → Amszterdam → Hamburg → Koppenhága (a dán hidakon át) → Berlin → Varsó → Krakkó → Prága → Bécs → haza, Komárom.
 
 Országok: Magyarország, Horvátország, Szlovénia, Olaszország, Franciaország, Spanyolország, Portugália, Belgium, Hollandia, Németország, Dánia, Lengyelország, Csehország, Ausztria. Az útdíjak és matricák országonként valósághűek (pl. szlovén e-matrica, horvát, olasz, francia, spanyol, portugál és lengyel autópályadíj). Minden nagyvárosnak saját képeslapja van (Zágráb tornyai, Colosseum, Duomo, madridi palota, lisszaboni híd és villamos, bordeaux-i kastély, hamburgi daruk, Nyhavn, varsói Kultúrpalota, Wawel).
 
-## ⛰️ Domborzat, hegymenet, szerpentin (v2.40)
+## Domborzat, hegymenet, szerpentin (v2.40)
 
 **Emelkedők és lejtők:** minden szakasznak valódi magasságprofilja van: a városok tengerszint feletti magasságai között fut (pl. Komárom 110 m, Madrid 650 m, Medinaceli 1200 m, Vršič-hágó 1611 m), rajta szelíd dombokkal. Valós meredekség-korlátok: autópályán legfeljebb 5%, országúton 7% (az Alpokban 9%), lakott területen 4%, szerpentinen 12%. A dombok tájegységenként mások: az Alföldön és Hollandiában szinte sík, Toszkánában és Provence-ban hullámos.
 - **Látvány akadás nélkül:** egy képernyőn kb. 33 m út látszik, ezen belül a lejtő egyenes. A talaj (közeli táj, út, forgalom, autó) külön képre rajzolódik, és 8 képpontos függőleges csíkokban, egész képpontnyi eltolással kerül a képernyőre. Ez csak egyszerű képmásolás (nincs ferdítés, újramintavételezés), ezért gyenge telefonon is gyors. Az épületek, fák, oszlopok függőlegesek maradnak, az égbolt és a látóhatár vízszintes. A kép 1% alatt nem dől, takarékos minőségben pedig kikapcsol (a menetfizika marad).
@@ -129,7 +133,7 @@ Országok: Magyarország, Horvátország, Szlovénia, Olaszország, Franciaorsz�
 - A háttérben, a hegyoldalon látszik a **cikcakkos szerpentin**, rajta egy pont mutatja, hol tart a család (felfelé a hágó tetején álló menedékházig, utána lefelé). A hágó környékén alpesi táj van, a tájváltás lágyan átúszik.
 - A **GPS-en** a szerpentin valódi cikcakkos vonal, és a család helye is ezen halad.
 
-## 🛂 Külföldi táblák, határok, sebességhatárok (v2.40)
+## Külföldi táblák, határok, sebességhatárok (v2.40)
 
 - **Helyi nevek a helységnévtáblán:** a táblán a helyi nyelvű név áll, a GPS-en és a feliratokon a magyar is: WIEN (Bécs), PRAHA (Prága), WARSZAWA (Varsó), KRAKÓW, ŁÓDŹ, ZAGREB, VENEZIA, TRIESTE, ROMA, NICE, PARIS, BRUXELLES / BRUSSEL, LISBOA, KØBENHAVN, DONOSTIA / SAN SEBASTIÁN stb. A betűkészlet megkapta a szükséges ékezeteket (ř, č, š, ž, ł, ń, ż, ø, å, ñ, ã, ç, ê, ë…).
 - **Országonkénti táblastílus:** német sárga, holland kék, lengyel zöld, francia piros keretes, a többi fehér fekete kerettel. A városvégi tábla ugyanilyen, piros áthúzással.
@@ -138,7 +142,7 @@ Országok: Magyarország, Horvátország, Szlovénia, Olaszország, Franciaorsz�
 
 A régi (12 szakaszos) mentések automatikusan átállnak: a játék a legközelebbi új szakasztól folytatja.
 
-## 🧭 GPS
+## GPS
 
 Külön térképképernyő nincs: a térkép a **GPS** gomb mögött van. Út közben telefonon a jobb oldali oszlopban, a tempomat fölött egy nagy kék **GPS** gomb (tableten a lenti sávban a tempomat fölött, gépen a felső sávban), indulás előtt az Indulás gomb mellett található (gépen a **G** billentyű, vagy a Szünet menü). Az indulás előtti képen a szakasz tája, a családi autó, a cél képeslapja és az út adatai látszanak. A GPS teljes képernyős, interaktív térképet nyit:
 
@@ -160,7 +164,7 @@ Amíg a GPS nyitva van, a játék áll, de ez nem számít pihenőnek. A térké
 
 **Sávváltási útmutató:** ha egy lassabb jármű vagy útépítés van előtted a sávodban, halvány, kék, „digitális” szaggatott vonal ível az autó orrától abba a szomszédos sávba, ahol most nincs ütközésveszély (előtted és mögötted sincs ott közeli vagy gyorsabban érkező autó). Először a belső, előzősávot ajánlja. Ha egyik szomszéd sáv sem szabad, piros szaggatott vonal mutatja, hol kell lassítani a jármű mögött.
 
-## 🖼 Album, útinapló, kitüntetések
+## Album, útinapló, kitüntetések
 
 A főmenüben az **Album és rekordok** gomb (a Szünet menüből is elérhető) mentési helyenként mutatja:
 
@@ -168,28 +172,28 @@ A főmenüben az **Album és rekordok** gomb (a Szünet menüből is elérhető)
 - **Kitüntetések (15):** például Elindultunk!, Félúton, Európa-bajnok, Ezer és Ötezer kilométer, Példás sofőr (szakasz bírság nélkül), Szabálytisztelő, Csillogó autó, Piknikbajnok, Nagybevásárlás, Kerékcserélő, Száguldó család, Képeslapgyűjtő, Teljes album, Egy óra az úton. Ha összejön egy, a játék menet közben szól.
 - **Útinapló:** megtett km, teljesített szakaszok (és ebből hány bírság nélkül), hazaérkezések, játékidő, legnagyobb sebesség, elköltött pénz, tankolások, boltlátogatások, pihenők, autómosások, bírságok, kerékcserék, totálkárok.
 
-## ⚙ Beállítások
+## Beállítások
 
 - **Könnyű mód** (mentési helyenként): kisebbeknek. Nincs sérülés, bírság és fáradás, a család mindig jókedvű.
 - **Hangerő** külön: zene, motor, rádió, hanghatások és duda, valamint az **utasok hangja** (0 = felolvasás kikapcsolva). A csúszka húzásakor Anya és Apa bemutatkozik, így hallod, hogy szól-e.
 - **Akkukímélő mód:** hosszú autóúton kb. 30 kép/mp és kisebb felbontás, kevésbé melegszik a telefon és tovább bírja az akku.
 
-## 🎬 Főmenü: filmplakát
+## Főmenü: filmplakát
 
 **v2.34:** a **Folytatás** és az **Új játék** gomb **egymás mellett** van, nagy hellyel köztük (nem lehet véletlenül a rosszat megnyomni; az új játék úgyis rákérdez). Alattuk a **narancssárga Apa garázsa gomb**: benne a **Törésteszt**, az autó adatai, az autó színe, az utazás tempója és a „Ki utazik?” választó. A többi gomb rendezett, négyoszlopos csempékben, a Kilépés a jobb alsó sarokban.
 
-**v2.33.0:** új „📲 APK megosztása” gomb a főmenüben: az alkalmazásban magát az APK-fájlt küldi el (internet nélkül is), böngészőben a letöltési linket.
+**v2.33.0:** új „APK megosztása” gomb a főmenüben: az alkalmazásban magát az APK-fájlt küldi el (internet nélkül is), böngészőben a letöltési linket.
 
 **v2.32.2:** a címben az ékezetek nem lógnak bele a felső sorba (a sorköz számol az ékezettel).
 
 **v2.32:** üveghatású menü forgó, fénylő kerettel, ikoncsipekkel, rugós belépő animációval, lüktető fő gombbal.
 
-**Mentések (💾 a főmenüben):** három külön utazás (például gyerekenként), mindegyik saját névvel, utazással, képeslap-albummal és rekordokkal. Bármelyik **fájlba menthető** vagy **elküldhető** (pl. Messengeren), és másik telefonon vagy tableten a **Betöltés fájlból** gombbal ott folytatható, ahol abbahagytátok. Így az sem baj, ha a telefon takarítója vagy egy böngészőtörlés kitörli a játék adatait.
+**Mentések (a főmenüben):** három külön utazás (például gyerekenként), mindegyik saját névvel, utazással, képeslap-albummal és rekordokkal. Bármelyik **fájlba menthető** vagy **elküldhető** (pl. Messengeren), és másik telefonon vagy tableten a **Betöltés fájlból** gombbal ott folytatható, ahol abbahagytátok. Így az sem baj, ha a telefon takarítója vagy egy böngészőtörlés kitörli a játék adatait.
 
 
 **Eltűnő feliratok és autó javítva:** egyes Android-tableteken a Chrome memóriahiánykor elveszi a játék előre megrajzolt képeit (betűk, autó-karosszéria, táj), majd üresen adja vissza. Ilyenkor eltűnt minden szám és felirat, az autóból csak az ablakok és a kerekek látszottak. A játék most ezt észreveszi (azonnal, és biztonságból másodpercenként ellenőrzi), és mindent újrarajzol; a hibanaplóba „Képtárak újrarajzolva” kerül. A memóriahasználat is kisebb: az áttűnő feliratok nem kérnek külön betűképet minden átlátszósági fokhoz, és 4 GB vagy kevesebb memóriájú készüléken a felbontás menet közben nem emelkedik.
 
-**Hibanapló (🩺 a főmenüben és a Szünet menüben):** a játék rögzíti a hibákat (melyik fájl, melyik sor, milyen állapotban: szakasz, sebesség, felbontás), a fontos eseményeket (indulás, szakasz, totálkár, frissítés, háttérbe kerülés, vissza-gesztus), és ha a játék váratlanul leállt (pl. a telefon kevés memória miatt bezárta), a következő indításkor beírja, mikor, mennyi játék után és milyen állapotban történt. A naplót a **Küldés** gombbal el lehet küldeni (pl. Messengeren), vagy **Másolás**sal kimásolni. Menet közbeni hiba sem állítja le a játékot: a hibát naplózza, és fut tovább.
+**Hibanapló (a főmenüben és a Szünet menüben):** a játék rögzíti a hibákat (melyik fájl, melyik sor, milyen állapotban: szakasz, sebesség, felbontás), a fontos eseményeket (indulás, szakasz, totálkár, frissítés, háttérbe kerülés, vissza-gesztus), és ha a játék váratlanul leállt (pl. a telefon kevés memória miatt bezárta), a következő indításkor beírja, mikor, mennyi játék után és milyen állapotban történt. A naplót a **Küldés** gombbal el lehet küldeni (pl. Messengeren), vagy **Másolás**sal kimásolni. Menet közbeni hiba sem állítja le a játékot: a hibát naplózza, és fut tovább.
 
 
 **Új játék / kilépés:** ha van mentett út, a főmenüben a **Folytatás** mellett az **Új játék (teljes újrakezdés)** mindent elölről kezd (pénz, km, költségnapló), előtte rákérdez. A piros **Kilépés** gomb (főmenüben és a Szünet menüben) rákérdez, elment, és bezárja a játékot (ha a rendszer nem engedi az ablak bezárását, egy „Kiléptél” képernyő jelenik meg, onnan a kezdőképernyő gombbal lehet kimenni). Véletlen kilépés ellen: a vissza gomb és az oldalról behúzott vissza-gesztus nem zárja be a játékot, csak megállítja, és szól, hogy a piros gombbal lehet kilépni; a lefelé húzás nem tölti újra az oldalt. (A telefon saját kezdőképernyő-gesztusát egy weboldal nem tilthatja le, de ilyenkor a játék szünetel és ment.)
@@ -200,13 +204,13 @@ A plakáton a játékbeli családi autó, benne az egész család, aranyórában
 
 A főmenü egyetlen álló kép, családi road movie plakát: naplemente csíkos nappal, hegyek, a horizontba futó út, rajta hátulról a családi autó csomagokkal a tetőn, nagy „Családi Vakáció” cím, alcím („Öt ember. Egy autó. 9 600 kilométer.”) és alul a szereplők. A kép egyszer rajzolódik meg, utána a főmenüben a játék nem rajzol képkockákat, így a belépés gyors és sima.
 
-## 📐 Minden kijelzőmérethez
+## Minden kijelzőmérethez
 
 - **Felbontás:** a kijelző valódi pixelszámához igazodik (telefonon 2,5×, gépen 3× renderfelbontásról indul), és csak valódi akadásnál vesz vissza; visszavétel után 15 mp-ig nem emel, hogy ne ugráljon.
 - **Széles telefonok (19,5:9):** a kezelőgombok az oldalsó sávokba kerülnek.
 - **Tabletek (4:3, 16:10) és összehajtható telefonok:** a kép felül van, minden gomb (pedálok, tempomat, duda, kapcsolók) a lenti sávban, nem takarja a játékot.
 
-## 🛣️ Út közben
+## Út közben
 
 Út közben folyamatosan váltakozik a város, a falu, az országút és az autópálya, a táblákon valós településnevekkel (Ács, Bábolna, Sümeg, Mondsee, Beaune…). A sebességkorlátozás is szakaszonként változik: 50, 90/100 vagy 130 km/h. A korlátot nagy, jól olvasható tábla mutatja az út mellett és a műszerfalon is; ha túllépted, a műszerfali tábla sárgán villog.
 
@@ -226,7 +230,7 @@ A főmenü egyetlen álló kép, családi road movie plakát: naplemente csíkos
 
 **Élő időjárás:** a célállomás aktuális időjárása (eső, hó, köd, vihar, napsütés) és napszaka az internetről érkezik, az [Open-Meteo](https://open-meteo.com) szolgáltatásból. Internet nélkül a beépített időjárással fut a játék.
 
-## 🏪 Megállók az úton
+## Megállók az úton
 
 **Koppints oda, ahol meg akarsz állni:** egy boltra, hipermarketre, trafikra, újságosra, benzinkútra, gyorsétteremre, pihenőre, szervizre vagy autómosóra koppintva (gépen kattintva), vagy a felső haladási sávon az ikonjára, az autó kijelzi a megállást, behúzódik a szélső sávba, odamegy és megáll. Újabb koppintás a megállást törli. Ha a hely már elmaradt, vagy olyan közel van, hogy a sebesség miatt nem lehet biztonságosan megállni, a játék szól.
 
@@ -259,7 +263,7 @@ A boltokban 8 termék látszik egyszerre; a fejléc **◀ 2/3 ▶** gombjaival (
 
 **Sebességmérő kapu (VÉDA):** előtte „Sebességmérés” tábla áll. Ha túl gyorsan haladsz át alatta, villan, és jön a bírság (15 000 – 100 000 Ft).
 
-## ❤️ A család kedve (5 szív)
+## A család kedve (5 szív)
 
 A HUD közepén lévő szívek a család kedvét mutatják. Ütközés, piros lámpa, éhség, vagy ha nem állsz meg időben, amikor Atti sír, Petrának rossz vagy Annának pisilnie kell, egy szívet elvisz. Fagyi, játék, gyerekújság, gyerekmenü vagy egy pihenő visszaad.
 
@@ -271,7 +275,7 @@ A HUD közepén lévő szívek a család kedvét mutatják. Ütközés, piros l�
 
 **Félreállás bárhol:** ha a család nyűgös, Apa fáradt (25 perc vezetés felett) vagy kevés a kedv, elég a szélső sávban megállni bárhol (kb. 1,5 mp). A játék pihenőnek veszi: bekapcsol a vészvillogó, a család kiszáll nyújtózni, utána helyreáll a kedv és nullázódik a fáradtság. Közlekedési lámpánál várakozva nem indul.
 
-## 💥 Sérülés, totálkár, tréler, szerviz
+## Sérülés, totálkár, tréler, szerviz
 
 Az autónak állapota van (100%), a HUD jobb panelján az **Autó** sáv mutatja. Ütközéskor a különbségi sebességtől függően sérül (egy 60 km/h-s ráfutás kb. 40%), vadbaleset és bója is visz le belőle. Ahogy romlik, látszik is:
 - karcok és horpadások a sárvédőn;
@@ -297,13 +301,13 @@ Erős ütközésnél kinyílik a **légzsák**, és leeresztve ott lóg a javít
 
 **Mínuszba is lehet menni:** ha elfogy a pénz, bankkártya-hitelre folytatódik a vásárlás és a javítás, az egyenleg pirosan mutatja a tartozást.
 
-## ⏸️ Szünet
+## Szünet
 
 Szünet alatt és amikor a játék a háttérben van (másik alkalmazás, lezárt képernyő), semmi nem számol tovább: nem fogy a kaja, nem nő a fáradtság, nem jönnek események. A háttérbe kerüléskor a játék magától szünetel és ment. A szünet valós ideje pihenésnek számít: Apa fáradtságából annyi perc lejön, amennyi a szünet volt; 10 perc felett az egész család kipiheni magát. Ez akkor is így van, ha kilépsz és később folytatod.
 
 **Családi gondok gyakorisága:** egy óra vezetés alatt átlagosan kb. 4 (sírás, rosszullét, pisilés), és két ilyen között legalább kb. 5 perc telik el.
 
-## 😴 Fáradás
+## Fáradás
 
 Apa fárad: valós 30 perc folyamatos vezetés után elálmosodik (a szívek alatt látszik a vezetési idő). 25 percnél figyelmeztetés jön, 30 percnél felszólítás, hogy állj meg pihenni. Utána kissé homályosabb a kép, és ritkán (legfeljebb 20 másodpercenként) lecsukódik a szeme (mikroalvás): a kép széle elsötétül, középen piros felirat jelzi, hogy „Apa elbóbiskolt!”, és az autó kisodródik a sávból. 45 percnél a legerősebb.
 
@@ -312,7 +316,7 @@ Apa fárad: valós 30 perc folyamatos vezetés után elálmosodik (a szívek ala
 - **Bármelyik megálló** (bolt, kút, étterem): 5 percet.
 - **Szállás** a szakasz végén: teljes pihenés.
 
-## 🫧 Forgókefés autómosó
+## Forgókefés autómosó
 
 Az autó menet közben piszkolódik: porréteg és sárfoltok jelennek meg rajta, esőben, hóban és rossz úton gyorsabban, pocsolyán áthajtva egy adag sár is rákerül. Városokban és a kutak mellett **forgókefés automata autómosó** van (P gomb, „MOSÓ” útburkolati jel, közeledő ikon). A család bent marad, a mosókapu többször végigmegy az autón:
 
@@ -327,11 +331,11 @@ Az autó menet közben piszkolódik: porréteg és sárfoltok jelennek meg rajta
 
 Látszik a vízsugár, a rózsaszín hab, a forgó oldalsó és felső kefe, a szárító fúvókák, a végén pedig csillog a tiszta autó. A piszkosság a mosóban látszik százalékban.
 
-## 🍔 Burger Pont gyorsétterem
+## Burger Pont gyorsétterem
 
 Városokban és az autópályák mentén (a kutak közelében) saját tervezésű gyorsétterem várja a családot, autós kiszolgálóval. Kínálat: sajtburger, gyerekmenü játékkal, csirkefalat, sült krumpli, shake, kávé Apának, családi menü és fagyikehely.
 
-## 💰 Pénz: 500 000 Ft kezdő keret
+## Pénz: 500 000 Ft kezdő keret
 
 **Pontos könyvelés:** minden kiadás és bevétel egész forintra kerekítve, egy helyen kerül könyvelésre. A tankolás ára a liter (két tizedesre) és az aktuális literár szorzata, így a kijelzőn látott összeg pontosan egyezik a levont összeggel.
 
@@ -351,25 +355,25 @@ Minden tranzakció után a pénzkijelző egy pillanatra a levont vagy kapott ös
 - bírságok: traffipax, piros lámpa, matrica nélküli autópálya.
 
 **Pénzszerzés minijátékokkal:**
-- 🎟️ **Kaparós sorsjegy:** ujjal vagy egérrel kell lekaparni. Ha nyer, igazi ünneplés jön: konfettiágyúk lőnek a kártya két oldaláról, felhangzik az ujjongás és a tapsvihar, a telefon rezeg, és a család felkiált („Hurrá! Nyertünk!”, „Juhú!”). A nagy nyereménynél (20 000 Ft-tól) több a konfetti, hosszabb a taps, és Apa is megszólal.
-- 🤝 **Segítség az út szélén:** a lerobbant autósnak vagy a bajba jutott kamionosnak elég megállni mögötte vagy előtte és megnyomni a SEGÍTEK gombot (kézfogás), ezért jutalom jár.
-- 🥕 **Zöldséges:** a kútnál lévő boltban szín szerint válogatod a zöldséget és a gyümölcsöt.
+- **Kaparós sorsjegy:** ujjal vagy egérrel kell lekaparni. Ha nyer, igazi ünneplés jön: konfettiágyúk lőnek a kártya két oldaláról, felhangzik az ujjongás és a tapsvihar, a telefon rezeg, és a család felkiált („Hurrá! Nyertünk!”, „Juhú!”). A nagy nyereménynél (20 000 Ft-tól) több a konfetti, hosszabb a taps, és Apa is megszólal.
+- **Segítség az út szélén:** a lerobbant autósnak vagy a bajba jutott kamionosnak elég megállni mögötte vagy előtte és megnyomni a SEGÍTEK gombot (kézfogás), ezért jutalom jár.
+- **Zöldséges:** a kútnál lévő boltban szín szerint válogatod a zöldséget és a gyümölcsöt.
 
-## ⛽ Tankolás és bolt
+## Tankolás és bolt
 
 1. Állj meg a szélső (felső) sávban a kútnál.
 2. Válaszd ki a pisztolyt. A Diesel rossz választás!
 3. Tartsd nyomva a tankolás gombot: pörög a liter- és forintszámláló, tele tanknál kattan.
 4. Fizess, majd vásárolj a boltban: kaja, bébicsomag, fagyi, pótkerék, sorsjegy, vagy vállalj munkát.
 
-## 🚨 Rendkívüli helyzetek
+## Rendkívüli helyzetek
 
 - **Atti sír**, **Petrának rossz**, **Annának pisilni kell:** állj meg időben a szélső sávban.
 - **Defekt:** a kerék valóban lapos lesz (a felni leül, a gumi alul szétnyomódik), az autó azon a sarkon megroggyan, menet közben puffog és ráz. Állj meg a szélső sávban, és Apa végigcsinálja a kerékcserét: kiszáll, elhátrál a háromszöggel, kiveszi a pótkereket és az emelőt, letérdel, csavarkulccsal lazít, felpumpálja az autót, leveszi a lapos kereket, felteszi a pótkereket, meghúzza a csavarokat, leengedi az autót, elrakja a kereket, visszahozza a háromszöget és visszaül (kb. 13 mp). Pótkerék nélkül autómentőt kell hívni. A defekt ritka: kátyúnál jó úton kb. 3%, rossz úton kb. 7% az esélye (gyorsabban nagyobb), vadbalesetnél 15%, és egy defekt után legalább 10 percnyi vezetésig nem jön újabb.
 - **Traffipax**, **piros lámpa**, **dugó**, **útépítés**, **őz az úton**.
 - **Kifogyott a benzin:** az autómentő hoz 10 litert.
 
-## 💥 Törésteszt (Apa garázsa)
+## Törésteszt (Apa garázsa)
 
 Ütközésvizsgáló csarnok a családi autóval, a bevett biztonsági vizsgálatok mintájára: mérőcsíkos fal, nagysebességű kamerák, betontömb méhsejt-alumínium homlokkal. A székekben **törésteszt-bábuk** ülnek (sárga fej, fekete-sárga célkör, biztonsági öv, a gyerekek ülésmagasítóban).
 - **Három teszt:** frontális ütközés részleges átfedéssel (64 km/h), teljes szélességű merev fal (50 km/h), hátulról ütközés mozgó akadállyal (50 km/h). Automata módban a sebesség 30 és 130 km/h között állítható.
@@ -379,15 +383,15 @@ Minden tranzakció után a pénzkijelző egy pillanatra a levont vagy kapott ös
 - **Fékpróba:** ha a fal előtt 8 méteren belül megállsz, nem lesz ütközés, hanem fékpróba-értékelés: hány centire álltál meg, milyen sebességről kezdtél fékezni, mekkora lett a fékút, és mennyi utat tettél volna meg 1 másodperc reakcióidő alatt fékezés nélkül. A legközelebbi megállás megmarad.
 - **Öv nélküli teszt:** az „Öv ki” gombbal a bábuk biztonsági öv nélkül ülnek. Ütközéskor nem tartja meg őket semmi: a műszerfalnak és a szélvédőnek csapódnak, a szélvédő betörik, és az értékelés is sokkal rosszabb. Így látható, miért kell mindig bekötni magunkat.
 - **Valósághűbb mérések:** **lassulásgörbe** (g az idő függvényében, lassított felvételnél a görbe az ütközéssel együtt rajzolódik), valós időtartam (kb. 60–80 ms) és gyűrődési út. A csúcslassulás a sebességből és a gyűrődési útból számolódik (64 km/h-nál kb. 37 g). Kiírja az **ütközési energiát**, és hogy ez hány méteres zuhanásnak felel meg (64 km/h ≈ 16 m, kb. ötödik emelet). Kis sebességnél alig van törmelék, gőz és folyadékfolt.
-- **Beállítás menü (v2.36):** a törésteszt alsó sora egyszerűbb lett (Indítás, Ismétlés, teszt, ⚙ Beállítás, Főmenü), a ⚙ Beállításban van a vezetési mód, a sebesség (automatánál), az öv, az útburkolat és a csomag.
+- **Beállítás menü (v2.36):** a törésteszt alsó sora egyszerűbb lett (Indítás, Ismétlés, teszt, Beállítás, Főmenü), a Beállításban van a vezetési mód, a sebesség (automatánál), az öv, az útburkolat és a csomag.
 - **Útburkolat:** száraz, vizes vagy jeges-havas. A tapadás a fékutat és a gyorsítást is befolyásolja (ABS-szel kb. 9,2 / 6,6 / 2,9 m/s²): 80 km/h-ról szárazon kb. 25 m, vizesen kb. 33 m, jeges úton kb. 69 m a fékút (ehhez jön még a reakcióidő alatt megtett út). A padló vizesen csillog, jegesen fehér.
 - **Csomag:** +180 kg (tetőbox és bőröndök). Az autó lassabban gyorsul, ütközéskor nagyobb az energia és a gyűrődés, a **rögzítetlen bőrönd** pedig a csomagtartóból előrerepül a gyerekülések háttámlájának, ezért a gyermekvédelem pontszáma csökken.
 - **Visszajátszás közeli kamerával:** az eredmény után az „Ismétlés” gombbal az ütközés újra lejátszódik, még lassabban, 1,8-szoros nagyításban (az értékelés nem változik).
-- **Röntgen (v2.41, v2.42):** a ⚙ Beállításban bekapcsolva a karosszéria átlátszó, és látszik a hajtáslánc. A hűtő, az alváz és a lemezek gyűrődnek, a **motorblokk és a váltó merev**: nem nyomódik össze, hanem egyben tolódik hátra, nagy sebességnél a tűzfalon át az utastér felé. Frontálisan szétreped a hűtő, megsérül a motor (64 km/h-nál részben, 80-nál erősen, és nagy sebességnél eltörik a motortartó, a motor megsüllyed), eltörik és leng a féltengely, megreped a váltóház, nagyon erős ütésnél tönkremegy az akkumulátor. Hátulról ütközve összenyomódik a kipufogódob, megsérül a tank és a hátsó futómű. Ütközés után a motor leáll.
+- **Röntgen (v2.41, v2.42):** a Beállításban bekapcsolva a karosszéria átlátszó, és látszik a hajtáslánc. A hűtő, az alváz és a lemezek gyűrődnek, a **motorblokk és a váltó merev**: nem nyomódik össze, hanem egyben tolódik hátra, nagy sebességnél a tűzfalon át az utastér felé. Frontálisan szétreped a hűtő, megsérül a motor (64 km/h-nál részben, 80-nál erősen, és nagy sebességnél eltörik a motortartó, a motor megsüllyed), eltörik és leng a féltengely, megreped a váltóház, nagyon erős ütésnél tönkremegy az akkumulátor. Hátulról ütközve összenyomódik a kipufogódob, megsérül a tank és a hátsó futómű. Ütközés után a motor leáll.
 - **Élethűbb törés (v2.39):** az első kerék a gyűrődéssel hátratolódik és feljebb csúszik, a futómű elgörbül (a kerék megdől), nagy sebességnél a gumi szétdurran (hátsó ütközésnél a hátsó). A sérült motortérből olaj, hűtőfolyadék és ablakmosó-folyadék csöpög, nagyon erős ütésnél (és hátsó ütközésnél) a benzintank is szivárog. A cseppekből a padlón színes tócsák terülnek szét. Nagy sebességnél az A-oszlop megtörik, a tető felgyűrődik, és a B-oszlop is meggyűrődik.
 - **Csillagos értékelés (0–5):** felnőtt és gyermek utasok védelme, biztonsági rendszerek százalékban, bábu-ábra testtájanként színezve (zöld = jó … piros = rossz), lassulás, fejsérülési érték (HIC), utastér-behatolás. A legjobb eredmény tesztenként és sebességenként megmarad.
 
-## 🔨 Roncsoló műhely (Apa garázsa, v2.37)
+## Roncsoló műhely (Apa garázsa, v2.37)
 
 Az Apa garázsából (vagy a törésteszt „Roncsolás” gombjával) nyílik. Az üres autó (a bábukat kivették) a csarnokban áll, és tizenegy eszközzel lehet szétszedni. Az eszközök a bal oldali gombsorban vannak (v2.38: javítva, hogy a gombsor gombjai, az Új autó és a Vissza is működjenek).
 - **Kalapács:** koppintásra horpadás, sokadik ütésre ugyanott kiszakad a lemez. Az ablak megreped, majd kitörik.
@@ -421,30 +425,30 @@ Az Apa garázsából (vagy a törésteszt „Roncsolás” gombjával) nyílik. 
 
 A sérült autó egyetlen képbe van rajzolva, minden sérülés egy rajzművelet rajta, így telefonon is gyors.
 
-## 🚦 Forgalom
+## Forgalom
 
 Minden jármű valós méretarányban, részletesen kidolgozva látszik (v2.34: új, szebb távolsági busz panorámaablakokkal, utasokkal, lendületes festéssel, csomagtérajtókkal és ívelt szélvédővel; háromféle nyerges kamion: ponyvás, hűtős és tartályos, terelős fülkével, kipufogókéménnyel, oldalsó aláfutásgátlóval, jelzőfényekkel; a nagy járművek előre megrajzolt képből rajzolódnak, így gyorsabbak. A mellettünk haladó hosszú kamion előzéskor sem tűnik el, és takaráskor is csak kicsit lesz áttetsző; a motoros bukósisakban, idomos géppel; a tréler fényhíddal és lebillenő platóval) a családi autóhoz képest: kisautó, rendőrautó, mentő, furgon, lakóautó, busz (12 m), kamion (16,5 m), traktor és motor.
 
 Előfordulhat **baleset** az úton (rendőr, tűzoltóság, mentő, sérültek, égő roncs, dugó, lezárt sáv; lásd fent). Nagyon ritkán pedig **helyi rendőr** ér utol szirénával: le kell húzódni és megállni, ilyenkor jön az igazoltatás.
 
-## 🦌 Vadállatok
+## Vadállatok
 
 Az állatok **csak sötétben** jönnek elő: alkonyattól (napnyugta után) egészen reggel 6 óráig. Nappal és a naplemente fényeiben nincs állat az úton. Élő időjárásnál a város valós helyi ideje számít. Országúton és falvak mellett őz, vaddisznó, róka és mezei nyúl kel át az úton; „Vadveszély” táblák figyelmeztetnek. Az őz éjjel megbénul a fényszóróban, a nyúl cikázik. A duda elriasztja őket. Ha elütsz egy nagy vadat (őz, vaddisznó), az javítási költséggel (kb. 35–70 ezer Ft) jár, és nagy sebességnél defektet is okozhat. Éjjel a falvakban birka és tehén is átballaghat.
 
-## 🛣️ Útburkolati jelek
+## Útburkolati jelek
 
 A megállók előtt 200 és 90 méterrel festett felirat és kanyarodó nyíl jelzi a szélső sávban: BENZIN, BOLT, TRAFIK, ÚJSÁG, ÉTTEREM, P PIHENŐ. A lámpáknál STOP felirat és felfestett állóvonal van, a települések elején a sebességkorlát (50) az úton.
 
-## 🌳 Táj
+## Táj
 
 **Falusi rész:** a hosszabb országúti szakaszokon valódi falvak (pl. Balatonfenyves, Balatonmáriafürdő, Fenékpuszta, Jánosháza, Sárvár, Bucsu, Pohořelice, Rajhrad) gémeskúttal, baromfiudvarral, kapirgáló csirkékkel, tehénnel, szénaboglyával és veteményessel. Országúton tanyák is feltűnnek.
 
 Mezők (búza, napraforgó, repce, kukorica, szántás, levendula) szalmabálákkal, fasorok, nyárfák, nyírfák, bokrok, virágos fű, tanyák silóval, szélerőművek, Hollandiában szélmalmok, Toszkánában napsütötte dombok és búzamezők, Spanyolországban és Portugáliában száraz, napégette táj, északon (Dánia, Észak-Németország) fenyvesek, madarak, párás távoli dombok, és út menti kilométerkövek valós km-számmal.
 
-## 🚗 Az autó kezelése
+## Az autó kezelése
 
 - **Középkonzol:** a kapcsolók LED-del jelzik, mi van bekapcsolva (zöld, kék, borostyán), lenyomásra besüppednek. A pedálok lenyomásra előrebillennek és világítanak, a kormány sávváltáskor elfordul.
-- **Felső sáv:** ⏸ szünet és ⌂ **főmenü**. A főmenü gomb automatikusan elmenti a játékállást, a Folytatás gombbal pontosan onnan lehet továbbmenni. A játék akkor is ment, ha a telefon képernyője lezár vagy az alkalmazás a háttérbe kerül.
+- **Felső sáv:** szünet és ⌂ **főmenü**. A főmenü gomb automatikusan elmenti a játékállást, a Folytatás gombbal pontosan onnan lehet továbbmenni. A játék akkor is ment, ha a telefon képernyője lezár vagy az alkalmazás a háttérbe kerül.
 
 - **Világításkapcsoló:** kikapcsolva, helyzetjelző, tompított, reflektor.
 - **Fénykürt (villogtatás)** és **duda:** az előtted haladó autó lehúzódik.
@@ -462,7 +466,7 @@ Mezők (búza, napraforgó, repce, kukorica, szántás, levendula) szalmabálák
 - **Motorhang:** négyhengeres motor, fordulatszám és terhelés szerint változik.
 - **Mini műszerfal:** sebességmérő, fordulatszámmérő, fokozat, üzemanyagszint, sebességkorlátozás, átlagfogyasztás és visszajelző lámpák.
 
-## 🎮 Irányítás
+## Irányítás
 
 Érintőképernyőn bal alul vannak a **SÁV ▲ / SÁV ▼** sávváltó gombok (sávváltás-ikonnal), mellettük függőleges oszlopban a **világítás (HELYZ/TOMP/TÁV), vészvillogó és rádió** gombja, fölöttük a kormány (duda). Jobb oldalon: GPS, tempomat, kézifék, fék- és gázpedál.
 
@@ -498,7 +502,7 @@ Mindkét kiosztásban:
 | I, F1 | billentyűzet súgó |
 | ↑ ↓ + Enter, 1–9 | menük, boltok, minijátékok |
 
-## ⚡ Gyorsaság
+## Gyorsaság
 
 - **Kétlépcsős betöltés:** először csak a főképernyőhöz kellő rész töltődik be (kb. egy másodperc), a térkép, a boltok és a minijátékok a háttérben jönnek utána.
 - **Nincs élő elmosás:** a menük nem mossák el folyamatosan a mozgó képet (ez telefonon a leglassabb művelet volt).
@@ -515,13 +519,13 @@ Mindkét kiosztásban:
 - **Rossz úton** a kép egyenletesen, finoman rezeg, nem véletlenszerűen ugrál képkockánként; a kerekek forgása is folyamatos.
 - **Teljesítménymérő:** a Szünet menüben bekapcsolható; a kép tetején mutatja a kijelző frissítését (Hz), a kép/mp-t, a felbontást, a rajzolási időt, a leghosszabb képközt és az akadások számát.
 - **Akadásfigyelés:** csak a valóban késő képkocka számít akadásnak (két kép között több mint 26 ms). A telefonok saját 60/120 Hz-es váltogatása nem, így a játék nem veszi vissza feleslegesen a minőséget. Ritkán és csak egy-egy lépést vált (minden váltás újraépíti a képtárakat); ha egyszer vissza kellett vennie, utána nem próbál feljebb lépni. Nincs többé fél sebességű (30 kép/mp) mód.
-- **Letöltés a főmenüben:** a főmenübe érve a telefon azonnal letölti magának a teljes játékot; a főmenü alján látszik, ha kész („✓ teljes játék letöltve, offline is megy”). Utána internet nélkül is indul és végigjátszható.
+- **Letöltés a főmenüben:** a főmenübe érve a telefon azonnal letölti magának a teljes játékot; a főmenü alján látszik, ha kész („teljes játék letöltve, offline is megy”). Utána internet nélkül is indul és végigjátszható.
 - **Hangok egyetlen zajmintából:** a döccenés, csattanás, mennydörgés és a rádió dobjai (lábcin, pergő) egyetlen, egyszer elkészített zajmintát játszanak le, nem gyártanak minden hangnál új mintát (rádiózás közben ez másodpercenként több tucat volt).
 - **Nincs fölösleges oldalfrissítés:** a gombok feliratai csak akkor íródnak újra, ha tényleg változnak.
 - **Gyenge telefonon:** egyszerűbb díszítés, a kijelző minden 3. képkockán rajzolódik újra, végső esetben 30 kép/mp rajzolás 60-as játéklogikával.
 - **A telefonhoz igazodik:** a processzormagok száma és a memória alapján választ kezdő minőséget (2 GB alatt rögtön takarékos mód); figyeli a hosszú, akadó képkockákat is, és ha ilyen többször előfordul, azonnal visszavesz. Erős telefonon élesebb felbontásban rajzol (a kijelzőnél soha nem többet), gyengébbnél automatikusan visszavesz a felbontásból és az effektekből, és ha újra van tartalék, visszaemeli.
 
-## 📱 Telepítés, megosztás, frissítés
+## Telepítés, megosztás, frissítés
 
 **Android-alkalmazás (APK) – a legbiztosabb út, ha a telepített ikon nem indul:** töltsd le innen: https://github.com/strattila90-hue/Ede-kaland-/releases/download/apk/csaladi-vakacio.apk, koppints a letöltött fájlra, engedélyezd az „ismeretlen forrásból” telepítést, és telepítsd. Az alkalmazás a Chrome-tól független, a teljes játék benne van, ezért **első indításkor is azonnal offline** megy. Az utasok hangját a telefon saját felolvasója adja, a mentés a Letöltések mappába kerül, a Frissítés gomb az új APK-t tölti le (a régire rátelepíthető, a mentés megmarad). **Háttérfrissítés (v2.30-tól):** az alkalmazás indításkor és óránként magától letölti az új verziót a háttérben, és csak szól: „Frissítés kész”. A következő indításkor már az új verzió fut, vagy a Frissítés gombra koppintva azonnal átvált (a mentés megmarad). Ha magát az alkalmazás-keretet kell cserélni (ritka), az új APK-t is a háttérben tölti le, és egy koppintással telepíthető (az Android ezt a telepítést mindig jóváhagyatja). Az APK-t a GitHub minden feltöltéskor magától felépíti (`.github/workflows/apk.yml`, forrás: `android/`). Az alkalmazás mentése külön van a böngészős játékétól: átvinni a Mentések → fájlba mentés / betöltés gombokkal lehet.
 
@@ -533,9 +537,9 @@ Mindkét kiosztásban:
 
 A főmenüben bal oldalt három gomb van:
 
-- **⬇ Telepítés:** a kezdőképernyőre teszi a játékot. iPhone-on Safariban: Megosztás, majd „Főképernyőhöz adás”.
+- **Telepítés:** a kezdőképernyőre teszi a játékot. iPhone-on Safariban: Megosztás, majd „Főképernyőhöz adás”.
 - **↗ Megosztás:** elküldi a játék linkjét.
-- **📲 APK megosztása:** az Android-alkalmazásban magát a telepített APK-fájlt küldi el (Quick Share, Bluetooth, Messenger, e-mail…), így a másik telefonra internet nélkül is átkerül; ott a fájlra koppintva telepíthető. Böngészőben (és a régebbi alkalmazásban) az APK letöltési linkjét küldi el.
+- **APK megosztása:** az Android-alkalmazásban magát a telepített APK-fájlt küldi el (Quick Share, Bluetooth, Messenger, e-mail…), így a másik telefonra internet nélkül is átkerül; ott a fájlra koppintva telepíthető. Böngészőben (és a régebbi alkalmazásban) az APK letöltési linkjét küldi el.
 - **Telepítés megosztott linkről:** a Megosztás gomb olyan linket küld, amelyet megnyitva a játék azonnal felajánlja a telepítést, és amíg nincs telepítve, minden böngészős indításkor újra rákérdez.
 - **Android, Chrome/Edge (gépen is):** egy gombnyomás a „Telepítés most”, a böngésző saját telepítő ablaka jön fel.
 - **iPhone, iPad:** az Apple nem engedi az automatikus telepítést, ezért a játék megmutatja a három lépést (Megosztás → Főképernyőhöz adás → Hozzáadás), nyíllal a gomb felé.
@@ -546,7 +550,7 @@ Teljesen automatikus, jóváhagyás nélküli telepítést egyik böngésző sem
 **Offline magától:** az első indítás után a játék a háttérben letölti az összes fájlját, onnan internet nélkül is fut. Ha van új verzió, azt is magától letölti, és a következő indításkor már az fut.
 - **⟳ Frissítés:** százalékosan mutatja a letöltést. Ha van új verzió, a gomb kiemelve jelzi. Alatta látszik az aktuális verziószám.
 
-## 🚀 GitHub Pages
+## GitHub Pages
 
 **Settings → Pages → Deploy from a branch → `main` / `(root)`**
 
@@ -557,7 +561,7 @@ Utána a játék itt érhető el: `https://strattila90-hue.github.io/Ede-kaland-
 2. Futtasd: `python3 tools-version.py`. Ez frissíti a `version.json`-t és a service workert.
 3. Commit és push.
 
-## 🗂️ Fájlok
+## Fájlok
 
 | Fájl | Tartalom |
 |---|---|

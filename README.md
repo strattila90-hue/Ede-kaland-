@@ -1,12 +1,12 @@
-🇬🇧 English · [🇭🇺 Magyar](README.hu.md)
+English · [Magyar](README.hu.md)
 
-# 🚐 Family Vacation (Családi Vakáció)
+# Family Vacation (Családi Vakáció)
 
-A side-scrolling family road-trip game: drive a minivan with five family members from Komárom across Europe, with real distances, real fuel use and a real budget (in forints).
+A side-scrolling family road-trip game: drive a minivan with five family members from a Hungarian town of your choice (19 to pick from, Komárom by default) across Europe, with real distances, real fuel use and a real budget (in forints).
 
 ![Gameplay](docs/demo.gif)
 
-### [▶ Play now](https://strattila90-hue.github.io/Ede-kaland-/) · [📱 Download APK](https://github.com/strattila90-hue/Ede-kaland-/releases/download/apk/csaladi-vakacio.apk)
+### [▶ Play now](https://strattila90-hue.github.io/Ede-kaland-/) · [Download APK](https://github.com/strattila90-hue/Ede-kaland-/releases/download/apk/csaladi-vakacio.apk)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) [![Last commit](https://img.shields.io/github/last-commit/strattila90-hue/Ede-kaland-)](https://github.com/strattila90-hue/Ede-kaland-/commits) [![Repo size](https://img.shields.io/github/repo-size/strattila90-hue/Ede-kaland-)](https://github.com/strattila90-hue/Ede-kaland-) ![PWA](https://img.shields.io/badge/PWA-installable-5a0fc8) ![No build step](https://img.shields.io/badge/build-none-blue) ![Vanilla JS](https://img.shields.io/badge/vanilla-JS%20%2B%20canvas-f7df1e)
 
@@ -70,4 +70,4 @@ Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
-⭐ If you like it, please give it a star — it really helps!
+If you like it, please give it a star — it really helps!

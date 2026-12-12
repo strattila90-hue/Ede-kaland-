@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b0f17">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Családi autós kalandjáték: Komáromtól Európán át, valós távolságokkal, fogyasztással és forinttal.">
+<meta name="description" content="Családi autós kalandjáték: egy magyar városból Európán át, valós távolságokkal, fogyasztással és forinttal.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -376,10 +376,13 @@ body.tab #ctlrow{left:calc(30px + var(--sl) + var(--u)*2.24)!important}
 #crew .cc.on .chk{background:#5bd06a;color:#0b2a12}#crew .cc[data-w=apa] .chk{background:#ff9a3c;color:#3a1600;font-size:10px}
 #crew .cc.pop{animation:ccPop .3s cubic-bezier(.3,1.6,.5,1)}@keyframes ccPop{50%{transform:scale(1.08)}}
 #crew .cc.nope{animation:ccNo .35s}@keyframes ccNo{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#crew .home{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;margin-top:12px;font:800 14px/1.2 var(--ff);color:#b9c3cf}
+#crew .home select{min-height:44px;min-width:180px;padding:0 36px 0 14px;border-radius:12px;border:1px solid rgba(255,216,74,.45);background:#1c2232 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffd84a' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center/12px 8px;color:#fff;font:800 15px var(--ff);-webkit-appearance:none;appearance:none;cursor:pointer}
+#crew .home option{background:#1c2232;color:#fff}
 #crew .cnt{margin-top:12px;text-align:center;font:800 15px/1.2 var(--ff);color:#ffd84a}
 #crew .act{display:flex;gap:16px;margin-top:12px}#crew .act button{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line);color:#fff;font:800 15px var(--ff);cursor:pointer;background:rgba(255,255,255,.08)}
 #crew .act .cgo{flex:1.6;color:#1d1405;border-color:rgba(255,255,255,.5);background:linear-gradient(180deg,#fff0a0,#ffc93a 45%,#ff9a1f);box-shadow:0 8px 22px rgba(255,170,40,.35)}
-@media (max-height:420px){#crew .box{padding:11px 12px 10px}#crew h3{font-size:17px}#crew p{font-size:11.5px}#crew .cards{margin-top:8px;gap:7px}#crew .cc{padding:7px 3px 6px}#crew .cc canvas{width:min(50px,11vw);height:min(50px,11vw)}#crew .cnt{margin-top:7px;font-size:13.5px}#crew .act{margin-top:8px}#crew .act button{min-height:40px}}
+@media (max-height:420px){#crew .box{padding:11px 12px 10px}#crew h3{font-size:17px}#crew p{font-size:11.5px}#crew .cards{margin-top:8px;gap:7px}#crew .cc{padding:7px 3px 6px}#crew .cc canvas{width:min(50px,11vw);height:min(50px,11vw)}#crew .home{margin-top:8px}#crew .home select{min-height:40px}#crew .cnt{margin-top:7px;font-size:13.5px}#crew .act{margin-top:8px}#crew .act button{min-height:40px}}
 </style>
 </head>
 <body>

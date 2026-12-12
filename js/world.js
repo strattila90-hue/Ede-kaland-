@@ -728,3 +728,74 @@ function drawWashFront(g,t){const w=P.wash;if(!w||w.step!=='run')return;const gy
  if(w.drip>0.05){const n=LOWQ?6:12;for(let k=0;k<n;k++){const bx=PX+6+hsh(k*17)*100,ph2=((t*1.4+k*11)%30)/30,by=gy-48+hsh(k*5)*16+ph2*30;if(by<gy-2)line(g,'rgba(190,225,255,'+(0.65*w.drip)+')',bx,by,bx,by+2.4,0.6);}
   /* nedves fény a karosszérián */if(w.drip>0.3){g.save();g.globalAlpha=0.18*w.drip;for(let k=0;k<4;k++){const sx=PX+14+k*24;line(g,'#ffffff',sx,gy-46,sx+10,gy-24,1.2);}g.restore();}}
  if(w.foam>0){const a=w.foam,n=LOWQ?14:28;for(let k=0;k<n;k++){const bx=PX+4+hsh(k*7)*104,by=gy-50+hsh(k*13)*40;if((w.foamDir>0&&bx<x)||(w.foamDir<0&&bx>x))continue;disc(g,'rgba(255,255,255,'+(0.55*a)+')',bx,by,2+hsh(k)*2.4);disc(g,'rgba(255,190,225,'+(0.35*a)+')',bx+1,by-1,1.2);}}}
+
+/* ---------- KIINDULÓ VÁROS ----------
+   Az utazás bármelyik HOMES-beli magyar városból indulhat. Ilyenkor az első szakasz (otthon > Siófok) és az utolsó (Bécs > otthon)
+   útvonala innen jön; a többi 20 szakasz ugyanaz. Komárom az eredeti útvonal (HOME0). A választás az utazásban (G.trip.home) és a
+   profilban (PROF.home, a következő új játékhoz) mentődik; setHome() a LEGS két szélső elemét és a GPS-pontokat (LIVE_XY) írja át. */
+Object.assign(GEOC,{Debrecen:[47.531,21.627],Szeged:[46.253,20.141],Pécs:[46.072,18.233],Miskolc:[48.103,20.778],Nyíregyháza:[47.955,21.716],
+ Kecskemét:[46.907,19.692],Veszprém:[47.093,17.911],Sopron:[47.685,16.590],Eger:[47.903,20.377],Kaposvár:[46.359,17.796],Zalaegerszeg:[46.842,16.844],
+ Szolnok:[47.175,20.176],Békéscsaba:[46.679,21.091],Füzesabony:[47.751,20.411],Polgár:[47.868,21.118],Dunaföldvár:[46.807,18.926],Pápa:[47.330,17.467],
+ Mór:[47.374,18.204],Tab:[46.731,18.031],Szentlőrinc:[46.040,17.987],Eisenstadt:[47.846,16.528],Oberpullendorf:[47.503,16.503],'Wiener Neustadt':[47.815,16.244],
+ Kőszeg:[47.389,16.541],Vasvár:[47.050,16.800],Cegléd:[47.173,19.800],Kunszentmárton:[46.837,20.288],Balatonfűzfő:[47.063,18.037],Paks:[46.622,18.858],
+ Szekszárd:[46.350,18.709],Mezőkövesd:[47.807,20.567],Hatvan:[47.668,19.669]});
+Object.assign(ALT,{Debrecen:121,Szeged:79,Pécs:153,Miskolc:130,Nyíregyháza:115,Kecskemét:120,Veszprém:250,Sopron:213,Eger:180,Kaposvár:152,Zalaegerszeg:170,
+ Szolnok:89,Békéscsaba:87,Füzesabony:120,Dunaföldvár:100,Pápa:150,Mór:200,Tab:140,Szentlőrinc:125,Eisenstadt:182,Oberpullendorf:270,Kőszeg:270,Vasvár:200,
+ Cegléd:100,Kunszentmárton:85,Balatonfűzfő:110});
+Object.assign(CITYCC,{Eisenstadt:'AT',Oberpullendorf:'AT','Wiener Neustadt':'AT'});
+const HOME0={from:LEGS[0].from,path:LEGS[0].path,segs:LEGS[0].segs,to:LEGS[LEGS.length-1].to,bpath:LEGS[LEGS.length-1].path,bsegs:LEGS[LEGS.length-1].segs};
+/* közös darabok: Bécsből a határig, Budapestről a Balatonig, Győrből Veszprémen át Siófokig */
+const H_VIE=[['town','Bécs','good',10],['motorway','A4','good',60,'AT']],H_SIO=[['country','','good',2],['town','Siófok','good',4]],
+ H_GYV=[['country','','medium',40],['town','Pápa','medium',3],['country','','medium',42],['town','Veszprém','good',4]],
+ H_VSI=[['country','','good',18],['village','Balatonfűzfő','good',3],['country','','good',30],['town','Siófok','good',4]],
+ H_KSI=[['country','','medium',62],['town','Dunaföldvár','medium',3],['country','','medium',70],['town','Siófok','good',4]];
+const HP_VIE=['Bécs','Parndorf','Hegyeshalom','Mosonmagyaróvár','Győr'],HP_BUD=HP_VIE.concat(['Tatabánya','Budapest']);
+const HOMES={
+ Komárom:null,
+ Budapest:{path:['Budapest','Székesfehérvár','Siófok'],segs:[['town','Budapest','good',12],['motorway','M7','good',98,'HU']].concat(H_SIO),
+  bpath:HP_BUD,bsegs:H_VIE.concat([['motorway','M1','good',165,'HU'],['town','Budapest','good',10]])},
+ Debrecen:{path:['Debrecen','Polgár','Füzesabony','Budapest','Székesfehérvár','Siófok'],segs:[['town','Debrecen','good',6],['motorway','M35','good',55,'HU'],['motorway','M3','good',130,'HU'],['motorway','M0','good',30,'HU'],['motorway','M7','good',95,'HU']].concat(H_SIO),
+  bpath:HP_BUD.concat(['Füzesabony','Polgár','Debrecen']),bsegs:H_VIE.concat([['motorway','M1','good',165,'HU'],['motorway','M0','good',30,'HU'],['motorway','M3','good',130,'HU'],['motorway','M35','good',55,'HU'],['town','Debrecen','good',6]])},
+ Szeged:{path:['Szeged','Kecskemét','Dunaföldvár','Siófok'],segs:[['town','Szeged','good',6],['motorway','M5','good',85,'HU'],['town','Kecskemét','good',4]].concat(H_KSI),
+  bpath:HP_BUD.concat(['Kecskemét','Szeged']),bsegs:H_VIE.concat([['motorway','M1','good',165,'HU'],['motorway','M0','good',25,'HU'],['motorway','M5','good',157,'HU'],['town','Szeged','good',6]])},
+ Pécs:{path:['Pécs','Szentlőrinc','Kaposvár','Tab','Siófok'],segs:[['town','Pécs','cobble',5],['country','','medium',20],['village','Szentlőrinc','medium',2],['country','','medium',42],['town','Kaposvár','good',4],['country','','medium',38],['village','Tab','medium',2],['country','','medium',30],['town','Siófok','good',4]],
+  bpath:HP_BUD.concat(['Paks','Szekszárd','Pécs']),bsegs:H_VIE.concat([['motorway','M1','good',165,'HU'],['motorway','M0','good',20,'HU'],['motorway','M6','good',185,'HU'],['town','Pécs','cobble',5]])},
+ Győr:{path:['Győr','Pápa','Veszprém','Balatonfűzfő','Siófok'],segs:[['town','Győr','good',5]].concat(H_GYV,H_VSI),
+  bpath:HP_VIE,bsegs:H_VIE.concat([['motorway','M1','good',48,'HU'],['town','Győr','good',6]])},
+ Miskolc:{path:['Miskolc','Mezőkövesd','Füzesabony','Budapest','Székesfehérvár','Siófok'],segs:[['town','Miskolc','good',6],['motorway','M30','good',30,'HU'],['motorway','M3','good',140,'HU'],['motorway','M0','good',30,'HU'],['motorway','M7','good',95,'HU']].concat(H_SIO),
+  bpath:HP_BUD.concat(['Hatvan','Füzesabony','Mezőkövesd','Miskolc']),bsegs:H_VIE.concat([['motorway','M1','good',165,'HU'],['motorway','M0','good',30,'HU'],['motorway','M3','good',140,'HU'],['motorway','M30','good',30,'HU'],['town','Miskolc','good',6]])},
+ Nyíregyháza:{path:['Nyíregyháza','Polgár','Füzesabony','Budapest','Székesfehérvár','Siófok'],segs:[['town','Nyíregyháza','good',5],['motorway','M3','good',230,'HU'],['motorway','M0','good',30,'HU'],['motorway','M7','good',95,'HU']].concat(H_SIO),
+  bpath:HP_BUD.concat(['Hatvan','Füzesabony','Polgár','Nyíregyháza']),bsegs:H_VIE.concat([['motorway','M1','good',165,'HU'],['motorway','M0','good',30,'HU'],['motorway','M3','good',230,'HU'],['town','Nyíregyháza','good',5]])},
+ Kecskemét:{path:['Kecskemét','Dunaföldvár','Siófok'],segs:[['town','Kecskemét','good',5]].concat(H_KSI),
+  bpath:HP_BUD.concat(['Kecskemét']),bsegs:H_VIE.concat([['motorway','M1','good',165,'HU'],['motorway','M0','good',25,'HU'],['motorway','M5','good',72,'HU'],['town','Kecskemét','good',5]])},
+ Székesfehérvár:{path:['Székesfehérvár','Siófok'],segs:[['town','Székesfehérvár','good',6],['motorway','M7','good',42,'HU']].concat(H_SIO),
+  bpath:HP_VIE.concat(['Tatabánya','Mór','Székesfehérvár']),bsegs:H_VIE.concat([['motorway','M1','good',112,'HU'],['country','','medium',28],['village','Mór','medium',3],['country','','medium',24],['town','Székesfehérvár','good',6]])},
+ Tatabánya:{path:['Tatabánya','Mór','Székesfehérvár','Siófok'],segs:[['town','Tatabánya','good',5],['country','','medium',22],['village','Mór','medium',3],['country','','medium',28],['town','Székesfehérvár','good',6],['motorway','M7','good',42,'HU']].concat(H_SIO),
+  bpath:HP_VIE.concat(['Tatabánya']),bsegs:H_VIE.concat([['motorway','M1','good',112,'HU'],['town','Tatabánya','good',5]])},
+ Veszprém:{path:['Veszprém','Balatonfűzfő','Siófok'],segs:[['town','Veszprém','good',4]].concat(H_VSI),
+  bpath:HP_VIE.concat(['Pápa','Veszprém']),bsegs:H_VIE.concat([['motorway','M1','good',48,'HU']],H_GYV)},
+ Sopron:{path:['Sopron','Győr','Pápa','Veszprém','Balatonfűzfő','Siófok'],segs:[['town','Sopron','cobble',4],['motorway','M85','good',88,'HU'],['town','Győr','good',5]].concat(H_GYV,H_VSI),
+  bpath:['Bécs','Eisenstadt','Sopron'],bsegs:[['town','Bécs','good',10],['motorway','A3','good',45,'AT'],['country','','good',18,'AT'],['village','Eisenstadt','good',3],['country','','good',12,'HU'],['town','Sopron','cobble',4]]},
+ Szombathely:{path:['Szombathely','Vasvár','Zalaegerszeg','Keszthely','Siófok'],segs:[['town','Szombathely','good',5],['country','','medium',26],['village','Vasvár','medium',2],['country','','medium',24],['town','Zalaegerszeg','good',5],['country','','medium',40],['town','Keszthely','good',4],['country','','good',10],['motorway','M7','good',60,'HU']].concat(H_SIO),
+  bpath:['Bécs','Wiener Neustadt','Oberpullendorf','Kőszeg','Szombathely'],bsegs:[['town','Bécs','good',10],['motorway','A2','good',50,'AT'],['country','','good',40,'AT'],['village','Oberpullendorf','good',2],['country','','good',14,'HU'],['village','Kőszeg','cobble',3],['country','','good',18],['town','Szombathely','good',5]]},
+ Zalaegerszeg:{path:['Zalaegerszeg','Keszthely','Siófok'],segs:[['town','Zalaegerszeg','good',5],['country','','medium',40],['town','Keszthely','good',4],['country','','good',10],['motorway','M7','good',60,'HU']].concat(H_SIO),
+  bpath:['Bécs','Wiener Neustadt','Oberpullendorf','Kőszeg','Szombathely','Vasvár','Zalaegerszeg'],bsegs:[['town','Bécs','good',10],['motorway','A2','good',50,'AT'],['country','','good',40,'AT'],['village','Oberpullendorf','good',2],['country','','good',14,'HU'],['village','Kőszeg','cobble',3],['country','','good',18],['town','Szombathely','good',4],['country','','medium',26],['village','Vasvár','medium',2],['country','','medium',24],['town','Zalaegerszeg','good',5]]},
+ Kaposvár:{path:['Kaposvár','Tab','Siófok'],segs:[['town','Kaposvár','good',5],['country','','medium',38],['village','Tab','medium',2],['country','','medium',30],['town','Siófok','good',4]],
+  bpath:HP_VIE.concat(['Pápa','Veszprém','Balatonfűzfő','Siófok','Tab','Kaposvár']),bsegs:H_VIE.concat([['motorway','M1','good',48,'HU']],H_GYV,H_VSI,[['country','','medium',30],['village','Tab','medium',2],['country','','medium',38],['town','Kaposvár','good',5]])},
+ Szolnok:{path:['Szolnok','Cegléd','Budapest','Székesfehérvár','Siófok'],segs:[['town','Szolnok','good',5],['country','','medium',30],['town','Cegléd','medium',3],['motorway','M4','good',60,'HU'],['motorway','M0','good',25,'HU'],['motorway','M7','good',95,'HU']].concat(H_SIO),
+  bpath:HP_BUD.concat(['Cegléd','Szolnok']),bsegs:H_VIE.concat([['motorway','M1','good',165,'HU'],['motorway','M0','good',25,'HU'],['motorway','M4','good',60,'HU'],['town','Cegléd','medium',3],['country','','medium',30],['town','Szolnok','good',5]])},
+ Eger:{path:['Eger','Füzesabony','Budapest','Székesfehérvár','Siófok'],segs:[['town','Eger','cobble',5],['country','','medium',18],['village','Füzesabony','medium',2],['motorway','M3','good',110,'HU'],['motorway','M0','good',30,'HU'],['motorway','M7','good',95,'HU']].concat(H_SIO),
+  bpath:HP_BUD.concat(['Hatvan','Füzesabony','Eger']),bsegs:H_VIE.concat([['motorway','M1','good',165,'HU'],['motorway','M0','good',30,'HU'],['motorway','M3','good',110,'HU'],['village','Füzesabony','medium',2],['country','','medium',18],['town','Eger','cobble',5]])},
+ Békéscsaba:{path:['Békéscsaba','Kunszentmárton','Kecskemét','Dunaföldvár','Siófok'],segs:[['town','Békéscsaba','good',5],['country','','medium',60],['village','Kunszentmárton','medium',2],['country','','medium',55],['town','Kecskemét','good',4]].concat(H_KSI),
+  bpath:HP_BUD.concat(['Kecskemét','Kunszentmárton','Békéscsaba']),bsegs:H_VIE.concat([['motorway','M1','good',165,'HU'],['motorway','M0','good',25,'HU'],['motorway','M5','good',72,'HU'],['town','Kecskemét','good',4],['country','','medium',55],['village','Kunszentmárton','medium',2],['country','','medium',60],['town','Békéscsaba','good',5]])}};
+const HOME_LIST=Object.keys(HOMES).sort((a,b)=>a.localeCompare(b,'hu'));
+let HOME='Komárom';
+const homeLabel=n=>{n=n||HOME;return n==='Komárom'?'Komárom, Táncsics Mihály utca':n;};
+const homeArt=n=>/^[AÁEÉIÍOÓÖŐUÚÜŰ]/.test(n||HOME)?'Az':'A';
+function setHome(n){if(!(n in HOMES))n='Komárom';HOME=n;const L0=LEGS[0],LN=LEGS[LEGS.length-1],h=HOMES[n];
+ if(!h)Object.assign(L0,{from:HOME0.from,path:HOME0.path,segs:HOME0.segs}),Object.assign(LN,{to:HOME0.to,path:HOME0.bpath,segs:HOME0.bsegs});
+ else Object.assign(L0,{from:n,path:h.path,segs:h.segs}),Object.assign(LN,{to:n+' (haza)',path:h.bpath,segs:h.bsegs});
+ for(const L of [L0,LN]){L.km=L.segs.reduce((s,q)=>s+q[3],0);L.pts=L.path.map(p=>typeof p==='string'?GEOC[p]:p);}
+ LIVE_XY[0]=GEOC[n];LIVE_XY[LIVE_XY.length-1]=GEOC[n];
+ try{TITLE_LEG.segs[0].name=n;}catch(e){}/* a game.js később tölt be: első hívásnál még nincs */
+ return n;}
