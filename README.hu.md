@@ -10,7 +10,7 @@
 
 ---
 
-# Családi Vakáció – v2.57.1
+# Családi Vakáció – v2.57.2
 
 <img src="icons/icon-192.png" width="96" alt="Ikon">
 

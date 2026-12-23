@@ -455,8 +455,8 @@ body.tab #ctlrow{left:calc(30px + var(--sl) + var(--u)*2.24)!important}
  /* önjavítás: ha a menü kódja nem tudott elindulni (pl. félbemaradt frissítés miatt keveredett régi és új fájl), egyszer mindent tisztán újratölt */
  function heal(){let done=false;try{done=sessionStorage.getItem('cv-heal')==='1';sessionStorage.setItem('cv-heal','1');}catch(e){}
   if(done||!navigator.onLine){txt.textContent='Hiba az indításkor. Indítsd újra a játékot.';return;}txt.textContent='Frissítés, egy pillanat...';
-  const sw=navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))):Promise.resolve();
-  const cc=window.caches?caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))):Promise.resolve();
+  const sw=navigator.serviceWorker?navigator.serviceWorker.getRegistration().then(r=>r&&r.unregister()):Promise.resolve();
+  const cc=window.caches?caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('csaladi-vakacio')).map(k=>caches.delete(k)))):Promise.resolve();
   Promise.all([sw,cc]).catch(()=>{}).then(()=>location.reload());}
  window.addEventListener('load',()=>setTimeout(()=>{try{if(window.APP_OK)sessionStorage.removeItem('cv-heal');}catch(e){}},5000));
  next();})();

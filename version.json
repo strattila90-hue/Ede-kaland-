@@ -1,8 +1,8 @@
 {
- "version": "2.57.1",
+ "version": "2.57.2",
  "apk": 3,
  "files": {
-  "index.html": 63731,
+  "index.html": 63751,
   "manifest.webmanifest": 863,
   "sw.js": 1503,
   "js/core.js": 45015,
@@ -21,7 +21,7 @@
   "js/time.js": 49188,
   "js/eras.js": 78486,
   "js/game.js": 191025,
-  "js/app.js": 61621,
+  "js/app.js": 61643,
   "icons/icon-192.png": 64616,
   "icons/icon-512.png": 357052,
   "icons/icon-maskable-512.png": 261938

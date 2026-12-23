@@ -113,8 +113,8 @@ async function swInstallNew(){if(!('serviceWorker' in navigator))return false;co
  await new Promise(res=>{const done=()=>{if(w.state==='activated'||w.state==='redundant')res();};w.addEventListener('statechange',done);done();setTimeout(res,20000);});return true;}
 async function cacheMatches(v){try{const c=await caches.open('csaladi-vakacio');for(const n of Object.keys(v.files||{})){const r=await c.match(n,{ignoreSearch:true});if(!r)return false;const b=await r.blob();if(v.files[n]&&b.size!==v.files[n])return false;}return true;}catch(e){return false;}}
 async function cleanReinstall(why){elog('info','Tiszta újratelepítés: '+why,true);if(G.state==='play'&&P)try{save(P.dist);}catch(e){}
- try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));}catch(e){}
- try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}catch(e){}
+ try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.unregister();}catch(e){}
+ try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('csaladi-vakacio')).map(k=>caches.delete(k)));}catch(e){}
  location.reload();}
 /* APK: a játékfájlok az alkalmazásban vannak; frissítéskor az új APK-t töltjük le (ugyanazzal az aláírással, a mentés megmarad) */
 async function apkUpdate(){if(NUPD()){if(UPD==='content'){try{if(G.state==='play'&&P)save(P.dist);}catch(e){}elog('info','Váltás az új verzióra: v'+UPDV,true);NTV.reloadGame();return;}
